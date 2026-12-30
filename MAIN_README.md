@@ -282,7 +282,7 @@ All references to these colors throughout your project are automatically updated
 
 ## License
 
-This tool is part of the NuxtTemplate project.
+This tool is part of the FooBar UI project.
 
 ---
 

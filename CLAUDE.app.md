@@ -1,6 +1,6 @@
 # Instructions for coding agents: apps built on FooBar UI
 
-<!-- Copy this file into an app made from the FooBar UI template (for example foobar-edu-frontend) as CLAUDE.md,
+<!-- Copy this file into an app made from the FooBar UI library (for example foobar-edu-frontend) as CLAUDE.md,
      then fill in the "Project specifics" section. Everything else applies as is. -->
 
 This app is built on **FooBar UI**, a themeable Nuxt component library. The library components are copied into the app
@@ -9,7 +9,7 @@ working in light and dark mode.
 
 ## Project specifics (fill in per project)
 
-- **Library components**: directly in `app/components/` (`buttons/`, `containers/`, `inputs/`, `text/`, `motion/`, `logos/`), the same folders as the template ⇒ `<ButtonsButton>`, `<InputsText>`, `<ContainersBlock>`.
+- **Library components**: directly in `app/components/` (`buttons/`, `containers/`, `inputs/`, `text/`, `motion/`, `logos/`), the same folders as FooBar UI ⇒ `<ButtonsButton>`, `<InputsText>`, `<ContainersBlock>`.
 - **App shell components**: `app/components/app/` (settings, tooltip, popups, dialogs, debugger) ⇒ `<AppSettings>`, `<AppPromptDialog>`.
 - **Feature components**: `app/components/EC/pages/<feature>/` ⇒ `<ECPages<Feature>…>`.
 - **Commands**:
@@ -35,7 +35,7 @@ Check `nuxt.config.ts` before relying on Nuxt defaults. Apps may switch some Nux
 - **Library components** (the shared folder above) are generic. They know nothing about the app's data, routes or stores, except the theme store.
   - Don't add feature logic or one-off props to them.
   - When a library component is missing something general, extend it carefully. Keep its API backwards compatible and its props documented, because every screen uses it.
-  - If the fix belongs in the library itself, say so, so it can also go to the FooBar UI template.
+  - If the fix belongs in the library itself, say so, so it can also go to FooBar UI.
 - **Feature components** live in a folder per feature or page. A piece used by two features moves up into a shared folder.
 - **Pages** stay thin. They compose feature components and read stores. Data loading, mapping and rules go into stores and utils.
 - **Stores** hold app state and the actions that talk to the backend or storage. One store per domain (user, courses, exams…).
@@ -131,7 +131,7 @@ The file order is script, template, then style. Use `<style scoped>` only for tr
 - Remove every listener, timer, observer and animation frame in `onBeforeUnmount`.
 - Use template refs instead of `document.querySelector`. Use the DOM only to measure.
 - Use pointer events for dragging, throttled with `requestAnimationFrame`.
-- Use the template helpers where they exist: `JSONIFY` for deep copies, `STRINGIFY` for comparisons, `wait(seconds)`, `debouncedWatch` for watchers that save to stores.
+- Use the FooBar UI helpers where they exist: `JSONIFY` for deep copies, `STRINGIFY` for comparisons, `wait(seconds)`, `debouncedWatch` for watchers that save to stores.
 
 ### Stores and data
 

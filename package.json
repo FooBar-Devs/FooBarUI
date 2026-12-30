@@ -1,5 +1,5 @@
 {
-    "name": "foobar-template",
+    "name": "foobar-ui",
     "type": "module",
     "private": true,
     "scripts": {

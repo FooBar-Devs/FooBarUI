@@ -1,4 +1,4 @@
-// Release notes of FooBar UI (this template), newest first. The first entry is the current app version (APP_VERSION).
+// Release notes of FooBar UI, newest first. The first entry is the current app version (APP_VERSION).
 // Built from the git history: one release per day with commits (the newest one also holds the uncommitted work, dated
 // today), versions 0.x until the first stable release. A day with a new feature or an improvement bumps the minor, a
 // day of fixes only the patch. commits: that day's commits, oldest first, each with its short hash, day and subject as
@@ -545,7 +545,7 @@ export const versionHistory: VersionEntry[] = [
         date: '2025-11-07',
         commits: [
             { hash: 'b69a684', date: '2025-11-07', message: 'Initial commit' },
-            { hash: 'bfe6ff2', date: '2025-11-07', message: 'feat: initialize foobar-template with Nuxt 4 and TypeScript support' },
+            { hash: 'bfe6ff2', date: '2025-11-07', message: 'feat: initialize foobar-ui with Nuxt 4 and TypeScript support' },
             { hash: '8a09f6d', date: '2025-11-07', message: 'Merge pull request #2 from FooBar-Devs/jcrljenko-setup-nuxt' },
             { hash: '4728d9f', date: '2025-11-07', message: 'chore: add Tailwind CSS as a dev dependency and configure VSCode settings' },
             { hash: 'cf760ce', date: '2025-11-07', message: 'Merge pull request #4 from FooBar-Devs/azuzic-adding-tailwind' },

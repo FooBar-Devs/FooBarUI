@@ -10,8 +10,8 @@ exposed methods, lets you review/edit everything in a GUI, then generates:
   * an entry in app/utils/docs/navigation.ts (sidebar + index cards)
 
 Usage:
-    python3 scripts/docs_generator.py            # run from foobar-template/
-    python3 scripts/docs_generator.py --root /path/to/foobar-template
+    python3 scripts/docs_generator.py            # run from foobar-ui/
+    python3 scripts/docs_generator.py --root /path/to/foobar-ui
 
 Requires PySide6 (Qt):  pip install PySide6   (Arch: sudo pacman -S pyside6)
 
@@ -1529,7 +1529,7 @@ QCheckBox::indicator:checked, QTableWidget::indicator:checked {{ image: url({che
 def main():
     parser = argparse.ArgumentParser(description="Generate FooBar UI docs pages.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent,
-                        help="Path to foobar-template (default: parent of this script's folder)")
+                        help="Path to foobar-ui (default: parent of this script's folder)")
     args = parser.parse_args()
     root = args.root.resolve()
     if not (root / "app" / "components").is_dir():

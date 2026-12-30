@@ -298,13 +298,13 @@ export const guideVersions = {
     <div class="flex gap-4">
         <DocsArticle title="Code Guidelines" :tag="false">
             <template #header>
-                How the code in this template is organized and written. New components, pages and stores should
+                How the code in FooBar UI is organized and written. New components, pages and stores should
                 follow the same structure, so any file can be read the same way as the ones already in the project.
             </template>
 
             <!-- STACK -->
             <DocsArticleSection id="stack" title="Stack">
-                <DocsPanel icon="tabler:stack-2" eyebrow="technology" title="What the template is built with" body-class="p-0">
+                <DocsPanel icon="tabler:stack-2" eyebrow="technology" title="What FooBar UI is built with" body-class="p-0">
                     <table class="w-full text-xs">
                         <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="s in stack" :key="s.name">
@@ -327,7 +327,7 @@ export const guideVersions = {
                     Every component carries its own version; see <a href="#versioning" class="text-link">Component Versions</a>.
                 </template>
 
-                <DocsCodeExample eyebrow="Tree" title="Folders" description="foobar-template/" language="typescript">
+                <DocsCodeExample eyebrow="Tree" title="Folders" description="foobar-ui/" language="typescript">
                     {{ structure }}
                 </DocsCodeExample>
             </DocsArticleSection>
