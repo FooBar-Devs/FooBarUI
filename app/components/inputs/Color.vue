@@ -385,8 +385,8 @@
     </div>
 </template>
 
-<style lang="scss">
-    // Overrides for the picker library's internals (one block for light and dark, colours come from --UI-cp-* variables)
+<style>
+    /* Overrides for the picker library's internals (one block for light and dark, colours come from --UI-cp-* variables) */
     .ui-color-picker .ck-cp-container {
         backdrop-filter: blur(8px);
         background-color: var(--cp-container-bg);

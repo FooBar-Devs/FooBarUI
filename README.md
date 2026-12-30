@@ -26,6 +26,9 @@ npm 12 blocks git packages by default, and the colour picker is one, so the firs
 `npm install --allow-git=all --allow-remote=all`. In dev, a linked layer logs that some `optimizeDeps.include` entries could
 not be resolved; that is harmless.
 
+If `npm run typecheck` in the app complains about layer files, the app and the linked layer each have their own Vue. Add to
+the app's `nuxt.config.ts`: `typescript: { tsConfig: { compilerOptions: { paths: { vue: ['../node_modules/vue'] } } } }`.
+
 Components (`<ButtonsButton>`, `<InputsText>`…), composables, stores, themes and translations are then available without
 imports. The layer also brings an app shell (`app.vue`: settings, quick actions, tooltip, popups).
 

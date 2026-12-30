@@ -83,7 +83,7 @@ export const applyThemeToRoot = (colors: RootColor[], dark: boolean, radiusScale
     const root = document.documentElement;
     for (const { property, value } of colors) {
         root.style.setProperty(property, value);
-        // rgb / hex colours also as bare channels (--x-rgb: 1, 2, 3), for the rgba(var(--x-rgb), a) rules of markdown.scss
+        // rgb / hex colours also as bare channels (--x-rgb: 1, 2, 3), for the rgba(var(--x-rgb), a) rules of markdown.css
         const channels = colorChannels(value);
         if (channels) root.style.setProperty(`${property}-rgb`, channels);
     }

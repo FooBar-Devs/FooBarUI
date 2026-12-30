@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @import "./root.css";
-@import "./markdown.scss";
-@import "./atom-one-dark.scss";
-@import "./atom-one-light.scss";
+@import "./markdown.css";
+@import "./atom-one-dark.css";
+@import "./atom-one-light.css";
 
 /* the layer's own files: Tailwind does not scan node_modules by itself */
 @source "../../";
