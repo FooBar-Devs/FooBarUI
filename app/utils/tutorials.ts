@@ -32,7 +32,7 @@ export function appTourSteps(): TutorialStep[] {
         step('language', { target: '#quick-action-language', before: showQuickActions }),
         step('search', { target: '#quick-action-search', before: showQuickActions }),
         step('bug', { target: '#quick-action-bug', before: showQuickActions }),
-        step('version', { target: '#quick-action-version', before: showQuickActions }),
+        step('version', { target: '#quick-action-version', optional: true, before: showQuickActions }),
         step('settings', { target: '#TUTORIAL_settings', placement: 'left', before: openSettings }),
         step('themes', { target: '#tutorial-theme-selector', optional: true, before: openSettings }),
         step('editor', { target: '#tutorial-visual-editor', optional: true, before: openSettings }),

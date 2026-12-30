@@ -1,7 +1,7 @@
-// Checks app/utils/componentVersions.ts against the files:
+// Checks docs/app/utils/componentVersions.ts against the files:
 // - every component and guide in the registry exists, and the `<!-- @version x.y.z -->` comment on the first line of its
-//   file matches the registry (components: relative to app/components, guides: relative to app/pages);
-// - every other component (outside components/docs) carries a `<!-- @version-of Parent -->` comment naming a
+//   file matches the registry (components: relative to app/components, guides: relative to docs/app/pages);
+// - every other component carries a `<!-- @version-of Parent -->` comment naming a
 //   registered component.
 // Run: npm run versions:check
 import fs from 'node:fs';
@@ -9,8 +9,9 @@ import path from 'node:path';
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'app');
 const componentsDir = path.join(root, 'components');
-const pagesDir = path.join(root, 'pages');
-const registry = fs.readFileSync(path.join(root, 'utils', 'componentVersions.ts'), 'utf8');
+const docsRoot = path.join(root, '..', 'docs', 'app');
+const pagesDir = path.join(docsRoot, 'pages');
+const registry = fs.readFileSync(path.join(docsRoot, 'utils', 'componentVersions.ts'), 'utf8');
 
 // the guide list starts at `export const guideVersions`; everything before it is components
 const guideStart = registry.indexOf('export const guideVersions');
@@ -52,7 +53,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })
 
 for (const abs of walk(componentsDir)) {
     const rel = path.relative(componentsDir, abs).split(path.sep).join('/');
-    if (!rel.endsWith('.vue') || rel.startsWith('docs/') || components.has(rel)) continue;
+    if (!rel.endsWith('.vue') || components.has(rel)) continue;
     const parent = firstLine(abs).match(/^<!-- @version-of (\w+)/)?.[1];
     if (!parent) fail(`${rel}: not in the registry and has no <!-- @version-of Parent --> comment`);
     else if (!names.has(parent)) fail(`${rel}: @version-of ${parent} is not a registered component`);

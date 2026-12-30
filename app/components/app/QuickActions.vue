@@ -1,6 +1,6 @@
-<!-- @version 1.5.0 (AppQuickActions, see utils/componentVersions.ts) -->
+<!-- @version 1.5.1 (AppQuickActions, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { APP_VERSION } from '~/utils/versionHistory';
+    import { appVersion } from '../../utils/versionHistory';
 
     const themeStore = useThemeStore();
     const versionHistory = useVersionHistory();
@@ -109,7 +109,7 @@
 
             <!-- slides with translate (GPU, no layout per frame); inert while hidden: not tabbable, not read out -->
             <div id="quick-actions" role="group" :aria-label="$t('actions.quickActions.label')" :inert="hidden"
-                class="relative grid grid-cols-3 gap-2 transition-[translate,opacity] duration-500"
+                class="relative grid grid-cols-4 gap-2 transition-[translate,opacity] duration-500"
                 :class="hidden ? 'pointer-events-none translate-x-full opacity-0' : 'translate-x-0 pointer-events-auto'">
 
                 <div v-for="action in actions" :key="action.key" class="relative" :class="action.class">
@@ -126,13 +126,13 @@
                     </span>
                 </div>
 
-                <!-- Version history button (small pill with the current version) -->
-                <ButtonsButton id="quick-action-version" slim color="neutral" :underline="false" class="h-5! px-1.5! text-2xs! tabular-nums col-span-2 col-start-3"
+                <!-- Version history button (small pill with the current version); only for an app with release notes -->
+                <ButtonsButton v-if="appVersion()" id="quick-action-version" slim color="neutral" :underline="false" class="h-5! px-1.5! text-2xs! tabular-nums col-span-2 col-start-3"
                     :aria-pressed="versionHistory.visible.value" aria-haspopup="dialog"
-                    :aria-label="$t('actions.version.label', { version: APP_VERSION })"
+                    :aria-label="$t('actions.version.label', { version: appVersion() })"
                     v-tip="versionHistory.visible.value ? $t('actions.version.close') : $t('actions.version.open')"
                     @click="versionHistory.toggle()">
-                    v{{ APP_VERSION }}
+                    v{{ appVersion() }}
                 </ButtonsButton>
 
             </div>

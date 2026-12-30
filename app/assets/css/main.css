@@ -4,6 +4,9 @@
 @import "./atom-one-dark.scss";
 @import "./atom-one-light.scss";
 
+/* the layer's own files: Tailwind does not scan node_modules by itself */
+@source "../../";
+
 @plugin "tailwind-scrollbar";
 /* dark: inside .dark (on <html>, or on a part of the page), unless a nearer .light puts that part back in light mode */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));

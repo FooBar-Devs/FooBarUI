@@ -1,7 +1,7 @@
 <!-- @version 1.2.1 (ContainersPanels, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
-    import { getTabDrag } from '~/components/buttons/Tabs.vue';
+    import { getTabDrag } from '../buttons/Tabs.vue';
 
     // Dockable panels like VS Code / Blender: groups of tabs that can be reordered, moved between groups, merged,
     // split by dropping a tab on a group's edge, resized, folded and maximized. Never torn out into windows.

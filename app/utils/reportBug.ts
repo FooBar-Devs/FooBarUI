@@ -1,6 +1,6 @@
 // Bug report helpers: screen capture, screenshot encoding and the e-mail (EmailJS) template and sending.
 // Used by AppReportBugDialog and AppReportBugPreview.
-import type { ScreenshotJob, ScreenshotResult } from '~/workers/screenshot.worker';
+import type { ScreenshotJob, ScreenshotResult } from '../workers/screenshot.worker';
 
 // #region SCREEN CAPTURE
 
@@ -215,7 +215,7 @@ import type { ScreenshotJob, ScreenshotResult } from '~/workers/screenshot.worke
 
 // #region E-MAIL
 
-    export const BUG_REPORT_APP_NAME = 'FooBar UI';
+    export const bugReportAppName = () => useAppConfig().foobar.name;
 
     // template variables (the {{names}} in BUG_REPORT_EMAIL_TEMPLATE)
     export type BugReportParams = {

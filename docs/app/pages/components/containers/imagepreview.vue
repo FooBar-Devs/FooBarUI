@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import type { ImageFit } from '~/utils/images/image';
+    import type { ImageFit } from '#layers/foobar-ui/app/utils/images/image';
 
     // example images (public/images/docs, see CREDITS.md): public-domain Bob Ross photos, CC0 Kenney sprites
     const photo = '/images/docs/bob-ross-alaska-painting.jpg';

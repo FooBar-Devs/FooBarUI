@@ -1,7 +1,7 @@
 <!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Help popover with instructions and shortcuts, in its own ContainersBlock (outside the header Block, which clips its content).
-    import { useVisualImageEditor } from '~/composables/useVisualImageEditor';
+    import { useVisualImageEditor } from '../../../../composables/useVisualImageEditor';
 
     const {
         infoOpen,

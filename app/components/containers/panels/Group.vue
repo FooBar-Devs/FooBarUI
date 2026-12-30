@@ -1,7 +1,7 @@
 <!-- @version-of ContainersPanels (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { getTabDrag, endTabDrag } from '~/components/buttons/Tabs.vue';
-    import type { TabItem } from '~/components/buttons/Tabs.vue';
+    import { getTabDrag, endTabDrag } from '../../buttons/Tabs.vue';
+    import type { TabItem } from '../../buttons/Tabs.vue';
 
     // A group of ContainersPanels: a panel-look tab bar (ButtonsTabs: reorder, move to and from other groups) with the
     // group actions, and the body that shows the active panel. While a tab is dragged, the body shows drop zones:

@@ -2,7 +2,7 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
     // T: the list item type (questions, groups, slides…); the picker never looks inside an item except for itemKey
     import type { ComponentPublicInstance } from 'vue';
-    import { inputBaseProps } from '~/utils/inputs/props';
+    import { inputBaseProps } from '../../utils/inputs/props';
 
     const props = defineProps({
         // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim

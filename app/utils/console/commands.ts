@@ -1,7 +1,7 @@
 // Built-in console commands (engine.ts). Development tool: English, precise, everything scriptable.
 // "help" lists them, "help <command>" shows usage and subcommands.
 import { getActivePinia, type StoreGeneric } from 'pinia';
-import { versionHistory, APP_VERSION, changeText, releaseDate } from '~/utils/versionHistory';
+import { appReleases, appVersion, changeText, releaseDate } from '../versionHistory';
 
 // #region HELPERS
     const allStores = (): Map<string, StoreGeneric> =>
@@ -357,7 +357,7 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
         // #region NAVIGATION & APP
             {
                 name: 'go', aliases: ['cd'], description: 'Navigates to a route.', usage: '<path>   e.g. go /components/app/themes',
-                complete: (args) => args.length ? [] : ['/', ...docsItems.map((item) => item.path).filter((path): path is string => !!path)],
+                complete: (args) => args.length ? [] : ['/', ...runnerPages().map((item) => item.path).filter((path): path is string => !!path)],
                 run: async ({ positional }, ctx) => {
                     const path = need(positional[0], 'go <path>');
                     await ctx.router.push(path.startsWith('/') ? path : `/${path}`);
@@ -366,7 +366,7 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
             },
             {
                 name: 'routes', description: 'Lists the docs pages (and the current route).',
-                run: (_, ctx) => `current: ${ctx.router.currentRoute.value.fullPath}\n\n${table(docsItems.filter((item) => item.path).map((item) => [item.path!, item.title]))}`,
+                run: (_, ctx) => `current: ${ctx.router.currentRoute.value.fullPath}\n\n${table(runnerPages().filter((item) => item.path).map((item) => [item.path!, item.title]))}`,
             },
             {
                 name: 'lang', aliases: ['language'], description: 'Interface language: list, current, set.',
@@ -418,7 +418,11 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
             { name: 'reload', description: 'Reloads the page.', run: () => { location.reload(); } },
             {
                 name: 'version', description: 'App version and the latest release notes.',
-                run: () => `v${APP_VERSION} (${releaseDate(versionHistory[0]!)})\n${versionHistory[0]!.changes.map((change) => `  ${change.type.padEnd(11)} ${changeText(change)}`).join('\n')}`,
+                run: () => {
+                    const latest = appReleases()[0];
+                    if (!latest) return 'no release notes (app.config.ts: foobar.versionHistory)';
+                    return `v${appVersion()} (${releaseDate(latest)})\n${latest.changes.map((change) => `  ${change.type.padEnd(11)} ${changeText(change)}`).join('\n')}`;
+                },
             },
             {
                 name: 'commands', description: 'Lists the app commands (runner actions); filter with a query.', usage: '[query]',

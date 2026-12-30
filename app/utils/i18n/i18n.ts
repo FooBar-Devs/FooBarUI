@@ -1,7 +1,7 @@
 // Translation helpers for code outside components (stores, utils, commands, popups). Components use $t / useI18n().
 // The i18n instance is handed over by plugins/i18n.ts at start-up.
 import type { Composer } from 'vue-i18n';
-import type hrMessages from '~~/i18n/locales/hr.json';
+import type hrMessages from '../../../i18n/locales/hr.json';
 
 // every message key, from the reference language (hr.json): a typo or a removed key is a type error
 type Leaves<T, Prefix extends string = ''> = {

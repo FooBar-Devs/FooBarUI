@@ -5,7 +5,7 @@
     // Added to Crepe: text colours (theme colours, in the selection toolbar) and raw HTML shown as it renders.
     import { Crepe, CrepeFeature } from '@milkdown/crepe';
     import '@milkdown/crepe/theme/common/style.css';
-    import type { MarkdownTextColor } from '~/utils/inputs/markdownColors';
+    import type { MarkdownTextColor } from '../../../utils/inputs/markdownColors';
     import type { Ctx as CrepeCtx } from '@milkdown/kit/ctx';
     import type { ToolbarFeatureConfig } from '@milkdown/crepe/feature/toolbar';
     import { editorViewCtx, serializerCtx } from '@milkdown/kit/core';

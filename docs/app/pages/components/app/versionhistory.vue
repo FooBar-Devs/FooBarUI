@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { versionHistory, APP_VERSION, changeText, releaseDate, commitDate } from '~/utils/versionHistory';
+    import { versionHistory } from '~/utils/versionHistory';
 
     const history = useVersionHistory();
     const latest = versionHistory[0]!;
@@ -30,8 +30,8 @@
         ];
 
         const documentedExports = [
-            { property: 'versionHistory', description: 'All releases, newest first (utils/versionHistory.ts).', type: 'VersionEntry[]', default: '', required: false },
-            { property: 'APP_VERSION', description: 'The current version: the newest entry. Shown in the quick actions and sent with bug reports.', type: 'string', default: `'${APP_VERSION}'`, required: false },
+            { property: 'foobar.versionHistory', description: 'All releases, newest first. The app sets them in app/app.config.ts; empty hides the version button.', type: 'VersionEntry[]', default: '', required: false },
+            { property: 'appVersion()', description: 'The current version: the newest entry. Shown in the quick actions and sent with bug reports.', type: 'string', default: `'${appVersion()}'`, required: false },
             { property: 'changeText(change)', description: 'A change line in the current language (Croatian fallback).', type: 'string', default: '', required: false },
             { property: 'releaseDate(entry)', description: 'The release day formatted for the current language.', type: 'string', default: '', required: false },
             { property: 'commitDate(commit)', description: "A commit's day, short, in the current language (9. pro 2026. / Dec 9, 2026).", type: 'string', default: '', required: false },
@@ -70,7 +70,7 @@ export const versionHistory: VersionEntry[] = [
     },
     // ...older releases
 ];
-// APP_VERSION is now '0.24.0' everywhere`,
+// appVersion() is now '0.24.0' everywhere`,
     };
 </script>
 
@@ -87,7 +87,7 @@ export const versionHistory: VersionEntry[] = [
                 <template #description>
                     One release per day with commits: add an entry at the top of <b>versionHistory</b> with that day's
                     commits and notes (a new feature or an improvement bumps the minor, a day of fixes only the patch).
-                    Nothing else changes: the pill, the dialog and bug reports read <b>APP_VERSION</b> from it.
+                    Nothing else changes: the pill, the dialog and bug reports read <b>appVersion()</b> from it.
                 </template>
                 <DocsCodeExample eyebrow="Pattern" title="New release" description="Newest first." language="typescript">{{ code.release }}</DocsCodeExample>
                 <ButtonsButton slim class="w-fit" @click="history.open()">

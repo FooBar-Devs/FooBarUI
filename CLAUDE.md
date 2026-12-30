@@ -1,7 +1,7 @@
 # FooBar UI: instructions for coding agents
 
 This is a themeable Vue component library and docs site. These rules are condensed from the guideline pages in
-`app/pages/components/guidelines/` (`code.vue`, `ui.vue`). Follow them for every new or changed component, page or store.
+`docs/app/pages/components/guidelines/` (`code.vue`, `ui.vue`). Follow them for every new or changed component, page or store.
 Translations and i18n are out of scope for this file.
 
 ## Stack
@@ -16,6 +16,12 @@ Translations and i18n are out of scope for this file.
 
 ## Project structure
 
+The repository is a **Nuxt layer**: `app/`, `i18n/`, `public/` and `nuxt.config.ts` are what other apps get.
+
+- Never use `~` or `@` paths in the layer: there they point to the app that extends it. Use relative imports.
+- Nothing in `app/` may use code from `docs/`. What an app tells the layer goes through `app/app.config.ts` (`foobar`).
+- Packages the layer needs at build or run time go into `dependencies`, also Nuxt modules.
+
 ```
 app/
 ├─ app.vue                 app shell: quick actions, settings, tooltip, popups, pages
@@ -27,14 +33,14 @@ app/
 │  ├─ inputs/              form controls (Text, Number, Dropdown, CheckBox, Color…)
 │  │  └─ helpers/          building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
 │  ├─ text/                inline text elements (Mark, Line)
-│  ├─ containers/          Block, Card, ResizableDiv, BGEffect, ImagePreview…
-│  └─ docs/                the documentation site (shell, article, components)
+│  └─ containers/          Block, Card, ResizableDiv, BGEffect, ImagePreview…
 ├─ composables/            shared reactive helpers (useTooltip, usePopups…)
-├─ pages/                  routes; docs pages live in pages/components/…
 ├─ plugins/                third-party registration, directives (v-tip)
 ├─ stores/                 Pinia stores (themeStore, globalStore)
 ├─ types/                  global .d.ts types (declare global)
-└─ utils/                  pure helpers, grouped in folders (themes/, effects/, messages/, docs/, inputs/…)
+└─ utils/                  pure helpers, grouped in folders (themes/, effects/, messages/, inputs/…)
+docs/                      the documentation: a separate Nuxt app that extends the layer (not in the package)
+└─ app/                    pages/components/…, components/docs/, utils/docs/, componentVersions, versionHistory
 scripts/docs_generator.py  GUI that generates a first docs page for a component
 ```
 
@@ -45,13 +51,13 @@ A feature made of several components gets its own kebab-case folder. Its root fi
 ## Auto-imports: do not import these manually
 
 - **Components**: the name is the folder path plus the file name in PascalCase, so `components/inputs/helpers/Label.vue` becomes `<InputsHelpersLabel>`. If a file name starts with its folder name, that part is not repeated.
-- **Docs components**: `components/docs/components/*` get the `Docs` prefix without the path, for example `<DocsPanel>` and `<DocsPropsTable>`.
+- **Docs components**: `docs/app/components/docs/components/*` get the `Docs` prefix without the path, for example `<DocsPanel>` and `<DocsPropsTable>`.
 - **Composables and utils**: every export of `composables/**/*.ts` and `utils/**/*.ts` is global, at any depth. Export names must be unique across the project. Exported types are global too.
 - **Stores**: `useThemeStore()` and the other stores are available everywhere.
 - **Types**: global types are declared in `types/*.d.ts` inside `declare global`.
 - Import only from libraries, and for types. The exception is `defineProps`, which is hoisted, so values spread into it must be imported explicitly (for example `inputBaseProps`).
 - Moving a component to another folder changes its name. Update every usage and its docs page.
-- After adding or removing files in `utils/` or `composables/`, run `npx nuxi prepare` so the generated types pick them up.
+- After adding or removing files in `utils/` or `composables/`, run `npx nuxt prepare docs` so the generated types pick them up.
 
 ## Naming
 
@@ -344,7 +350,7 @@ Use one filled primary button per view. Other actions are outline buttons.
 
 ## Documenting components
 
-- Every reusable component has a page in `app/pages/components/…` and an entry with an icon in `app/utils/docs/navigation.ts`.
+- Every reusable component has a page in `docs/app/pages/components/…` and an entry with an icon in `docs/app/utils/docs/navigation.ts`.
 - Every navigation section gets its own page automatically (`/components/section/<slug>`, the slug made from the title by `docsSectionSlug`), so section titles must stay unique.
 - Generate a first version with `python3 scripts/docs_generator.py`, then refine it.
 - Page order:
@@ -354,8 +360,8 @@ Use one filled primary button per view. Other actions are outline buttons.
   4. **Slots**, **Events** and **Methods**, when the component has them.
   5. **Props**: one row per prop, matching the component's comments and defaults.
 - Keep the `pageSections` list (On This Page) in sync with the sections.
-- User-visible changes get a line in `app/utils/versionHistory.ts` (newest release first). Mark developer-only lines with `dev: true`. There is one release per day with commits (a new feature or an improvement bumps the minor, a day of fixes only the patch; uncommitted work sits in the newest release, dated today). A release lists that day's commits oldest first as `{ hash, date: 'YYYY-MM-DD', message }` taken from git (`git show -s --format='%h %ad %s' --date=short <hash>`).
-- Every component has its own semver in `app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: any other change, a fix or a small visual tweak). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Every change bumps, at least the patch, even a one-class style tweak. Changes made together are one bump (the highest kind wins); a later change bumps again, also within the same app release. Name the new number in the version history line. Child components carry `<!-- @version-of Parent -->`, and a change in them bumps the parent. Guide pages (UI and Code Guidelines, Languages, Themes) are versioned the same way in `guideVersions` (files relative to `app/pages`). The nav entry's `component` (or `guide`) field shows the version in the docs. Check with `npm run versions:check`. Full rules: Code Guidelines ⇒ Component Versions.
+- User-visible changes get a line in `docs/app/utils/versionHistory.ts` (newest release first). Mark developer-only lines with `dev: true`. There is one release per day with commits (a new feature or an improvement bumps the minor, a day of fixes only the patch; uncommitted work sits in the newest release, dated today). A release lists that day's commits oldest first as `{ hash, date: 'YYYY-MM-DD', message }` taken from git (`git show -s --format='%h %ad %s' --date=short <hash>`).
+- Every component has its own semver in `docs/app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: any other change, a fix or a small visual tweak). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Every change bumps, at least the patch, even a one-class style tweak. Changes made together are one bump (the highest kind wins); a later change bumps again, also within the same app release. Name the new number in the version history line. Child components carry `<!-- @version-of Parent -->`, and a change in them bumps the parent. Guide pages (UI and Code Guidelines, Languages, Themes) are versioned the same way in `guideVersions` (files relative to `app/pages`). The nav entry's `component` (or `guide`) field shows the version in the docs. Check with `npm run versions:check`. Full rules: Code Guidelines ⇒ Component Versions.
 
 ## Formatting
 
@@ -370,7 +376,7 @@ Use one filled primary button per view. Other actions are outline buttons.
 
 ## Verify before you finish
 
-- Type check: `npm run typecheck` (vue-tsc on .nuxt/tsconfig.app.json; the vue-router/volar "Resolve plugin path failed" line is a harmless warning)
+- Type check: `npm run typecheck` (vue-tsc on docs/.nuxt/tsconfig.app.json; the vue-router/volar "Resolve plugin path failed" line is a harmless warning)
 - Component versions: `npm run versions:check`
 - Look at UI changes in the running app (`npm run dev`, http://localhost:3000) in light and dark mode.
 

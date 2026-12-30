@@ -3,8 +3,8 @@
     // The code view of InputsMarkdownEditor: Markdown and raw HTML in Monaco, with a formatting toolbar. Embedded images show
     // as short tokens.
     import type { editor as MonacoEditor } from 'monaco-editor';
-    import type { MarkdownFormat } from '~/utils/inputs/markdownFormat';
-    import type { MarkdownTextColor } from '~/utils/inputs/markdownColors';
+    import type { MarkdownFormat } from '../../../utils/inputs/markdownFormat';
+    import type { MarkdownTextColor } from '../../../utils/inputs/markdownColors';
 
     interface ToolbarAction { format: MarkdownFormat; icon: string; label: string; shortcut?: string }
 

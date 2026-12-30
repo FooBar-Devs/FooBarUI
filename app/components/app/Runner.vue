@@ -1,6 +1,6 @@
-<!-- @version 1.1.1 (AppRunner, see utils/componentVersions.ts) -->
+<!-- @version 1.1.2 (AppRunner, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    // Runner (Spotlight / KRunner style): Ctrl+K or the search quick action. Finds app commands, themes and docs pages,
+    // Runner (Spotlight / KRunner style): Ctrl+K or the search quick action. Finds app commands, themes and the app's pages (app.config.ts ⇒ foobar.pages),
     // calculates ("= 2*21" or just "2*21"), and in development runs console commands ("> theme set Matrix").
     const router = useRouter();
     const themeStore = useThemeStore();
@@ -66,7 +66,7 @@
         }
 
         function pageResults(text: string): RunnerResult[] {
-            return [{ title: t('runner.home'), description: t('runner.homeDescription'), path: '/', icon: 'tabler:home' }, ...docsItems]
+            return [{ title: t('runner.home'), description: t('runner.homeDescription'), path: '/', icon: 'tabler:home' }, ...runnerPages()]
                 .filter((item) => item.path)
                 .map((item) => ({
                     id: `page:${item.path}`, group: t('runner.groups.pages'), title: item.title, subtitle: item.path, icon: item.icon,

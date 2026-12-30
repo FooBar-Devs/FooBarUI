@@ -1,6 +1,6 @@
 <!-- @version-of AppReportBugDialog (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { renderBugReportEmail, type BugReportParams } from '~/utils/reportBug';
+    import { renderBugReportEmail, type BugReportParams } from '../../../utils/reportBug';
 
     // Preview of the bug report e-mail (the EmailJS template filled with the report), opened over the bug report form
     const props = defineProps({

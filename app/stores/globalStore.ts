@@ -1,3 +1,4 @@
+import type {} from 'pinia-plugin-persistedstate'; // the persist option's types, also when the layer is linked into an app
 // App-wide state that does not belong to a feature store. Today: the debugger's preferences (dev builds only).
 export const useGlobalStore = defineStore("globalStore", () => {
     const debugOpen = ref(false);           // AppDebugger panel (not persisted: always starts closed)

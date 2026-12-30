@@ -1,7 +1,7 @@
 <!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Right sidebar: properties of the selected image (position, size, opacity, blur, fit, blend, raw CSS).
-    import { useVisualImageEditor } from '~/composables/useVisualImageEditor';
+    import { useVisualImageEditor } from '../../../../composables/useVisualImageEditor';
 
     const {
         current,

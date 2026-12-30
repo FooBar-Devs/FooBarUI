@@ -5,9 +5,9 @@ FooBar UI - docs page generator.
 Reads a component from app/components, extracts its props, events, slots and
 exposed methods, lets you review/edit everything in a GUI, then generates:
 
-  * a docs page in app/pages/components/...  (basic usage, live example,
+  * a docs page in docs/app/pages/components/...  (basic usage, live example,
     slots, events, methods and props sections)
-  * an entry in app/utils/docs/navigation.ts (sidebar + index cards)
+  * an entry in docs/app/utils/docs/navigation.ts (sidebar + index cards)
 
 Usage:
     python3 scripts/docs_generator.py            # run from foobar-ui/
@@ -370,7 +370,7 @@ def params_to_str(params: list[Param]) -> str:
 
 def nuxt_tag_name(root: Path, file: Path) -> str:
     """Component name as Nuxt registers it (from .nuxt when available)."""
-    dts = root / ".nuxt" / "components.d.ts"
+    dts = root / "docs" / ".nuxt" / "components.d.ts"
     if dts.exists():
         rel = file.resolve()
         for m in re.finditer(r'export const (\w+): typeof import\("([^"]+)"\)',
@@ -1023,8 +1023,9 @@ def build_window(root_dir: Path):
 
     app_dir = root_dir / "app"
     comp_dir = app_dir / "components"
-    pages_dir = app_dir / "pages" / "components"
-    nav_file = app_dir / "utils" / "docs" / "navigation.ts"
+    docs_dir = root_dir / "docs" / "app"
+    pages_dir = docs_dir / "pages" / "components"
+    nav_file = docs_dir / "utils" / "docs" / "navigation.ts"
     types = TypeResolver(app_dir)
 
     components = sorted(

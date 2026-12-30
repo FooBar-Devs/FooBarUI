@@ -1,10 +1,10 @@
 <!-- @version 1.0.1 (AppReportBugDialog, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { APP_VERSION } from '~/utils/versionHistory';
+    import { appVersion } from '../../../utils/versionHistory';
     import {
-        BUG_REPORT_APP_NAME, canCaptureScreen, canvasToObjectUrl, captureScreen, cropCanvas, imageFileToCanvas,
+        bugReportAppName, canCaptureScreen, canvasToObjectUrl, captureScreen, cropCanvas, imageFileToCanvas,
         encodeScreenshot, isEmailJsConfigured, pickImageFile, sendBugReport, type BugReportParams, type EncodedScreenshot,
-    } from '~/utils/reportBug';
+    } from '../../../utils/reportBug';
 
     // choosing ⇒ (capturing ⇒ selecting) ⇒ form ⇒ preview ⇒ sending
     type Step = 'choosing' | 'capturing' | 'selecting' | 'form' | 'preview' | 'sending';
@@ -234,7 +234,7 @@
         // version, theme, window and language: what usually matters for reproducing a UI bug
         // the e-mail goes to the developers: its template and these values stay in English, whatever the UI language
         const appContext = () => [
-            `v${APP_VERSION}`,
+            `v${appVersion()}`,
             `theme: ${themeStore.selectedTheme.name} (${themeStore.isDarkMode ? 'dark' : 'light'})`,
             `window: ${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`,
             `language: ${appLocale()} (browser ${navigator.language})`,
@@ -244,7 +244,7 @@
             if (!canPreview.value) return;
             error.value = '';
             preview.value = {
-                app_name: BUG_REPORT_APP_NAME,
+                app_name: bugReportAppName(),
                 bug_title: title.value.trim(),
                 bug_description: description.value.trim() || 'No description provided.',
                 name: sender.value.name.trim() || 'Anonymous',

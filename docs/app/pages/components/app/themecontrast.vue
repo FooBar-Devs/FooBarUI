@@ -1,7 +1,7 @@
 <!-- @version 2.6.4 (GuideThemeContrast, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import type { TabItem } from '~/components/buttons/Tabs.vue';
-    import type { MarkColor } from '~/components/text/Mark.vue';
+    import type { TabItem } from '#layers/foobar-ui/app/components/buttons/Tabs.vue';
+    import type { MarkColor } from '#layers/foobar-ui/app/components/text/Mark.vue';
     import type { ComponentPublicInstance } from 'vue';
     import { ContainersCard } from '#components';
 

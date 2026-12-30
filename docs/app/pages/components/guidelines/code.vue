@@ -51,7 +51,6 @@ app/
 │  ├─ containers/           layout containers (Block, ResizableDiv, BGEffect, ImagePreview)
 │  └─ docs/                 documentation site (shell, article, components)
 ├─ composables/             shared reactive helpers (useTooltip, usePopups)
-├─ pages/                   routes; docs pages live in pages/components/…
 ├─ plugins/                 third-party component registration
 ├─ stores/                  Pinia stores (themeStore)
 ├─ types/                   global .d.ts types (declare global)
@@ -61,7 +60,7 @@ scripts/
 
     const autoImports = [
         { what: 'Components', rule: 'Name = folder path + file name in PascalCase: components/inputs/helpers/Label.vue -> <InputsHelpersLabel>. A file name that starts with its folder name is not repeated.' },
-        { what: 'Docs components', rule: 'components/docs/components/* get the Docs prefix without the path: <DocsPanel>, <DocsPropsTable>.' },
+        { what: 'Docs components', rule: 'docs/app/components/docs/components/* get the Docs prefix without the path: <DocsPanel>, <DocsPropsTable>.' },
         { what: 'Composables', rule: 'Exports of composables/*.ts and composables/*/*.ts are global (setTooltip, pushPopup).' },
         { what: 'Utils', rule: 'Exports of utils/*.ts and utils/*/*.ts are global (JSONIFY, parseCssStyle, docsSections). Keep export names unique.' },
         { what: 'Stores', rule: 'useThemeStore() is available everywhere.' },
@@ -128,7 +127,7 @@ scripts/
 <style scoped> ... </style>`;
 
     const propsExample = `
-import { inputBaseProps } from '~/utils/inputs/props';
+import { inputBaseProps } from '../../utils/inputs/props';
 
 const props = defineProps({
     // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
@@ -243,7 +242,7 @@ const pageSections = [
     ];
 
     const versionRegistryExample = `
-// app/utils/componentVersions.ts
+// docs/app/utils/componentVersions.ts
 export const componentVersions = {
     InputsText:   { version: '1.4.0', since: '0.2.0',  file: 'inputs/Text.vue' },  // file: relative to app/components
     InputsFile:   { version: '1.0.0', since: '0.13.0', file: 'inputs/File.vue' },
@@ -251,7 +250,7 @@ export const componentVersions = {
 };
 
 export const guideVersions = {
-    GuideCode:    { version: '1.1.0', since: '0.9.0',  file: 'components/guidelines/code.vue' },  // relative to app/pages
+    GuideCode:    { version: '1.1.0', since: '0.9.0',  file: 'components/guidelines/code.vue' },  // relative to docs/app/pages
     …
 };`;
 
@@ -264,7 +263,7 @@ export const guideVersions = {
 <!-- a part of a bigger component (app/components/containers/panels/Group.vue) -->
 <!-- @version-of ContainersPanels (versioned with its parent, see utils/componentVersions.ts) -->
 
-<!-- app/utils/docs/navigation.ts: shows the version in the docs navigation and next to the page title -->
+<!-- docs/app/utils/docs/navigation.ts: shows the version in the docs navigation and next to the page title -->
 { title: 'File Input', path: '/components/inputs/file', component: 'InputsFile', icon: 'tabler:file-upload' },
 { title: 'Code Guidelines', path: '/components/guidelines/code', guide: 'GuideCode', icon: 'tabler:code' },`;
 
@@ -512,8 +511,8 @@ export const guideVersions = {
             <!-- DOCS WORKFLOW -->
             <DocsArticleSection id="docs-workflow" title="Documenting Components">
                 <template #description>
-                    Every reusable component has a page in <b>app/pages/components/…</b> and an entry (with an icon) in
-                    <b>app/utils/docs/navigation.ts</b>. Generate a first version with
+                    Every reusable component has a page in <b>docs/app/pages/components/…</b> and an entry (with an icon) in
+                    <b>docs/app/utils/docs/navigation.ts</b>. Generate a first version with
                     <b>python3 scripts/docs_generator.py</b>, then refine the texts.
                 </template>
 
@@ -555,12 +554,12 @@ export const guideVersions = {
                 </DocsPanel>
 
                 <ol class="flex flex-col gap-1 text-xs list-decimal pl-4">
-                    <li>When you change a component, raise its number in <b>app/utils/componentVersions.ts</b>. Only the highest part counts: a change with a fix and a new prop is a minor; reset the lower parts (1.3.1 ⇒ 1.4.0 ⇒ 2.0.0).</li>
+                    <li>When you change a component, raise its number in <b>docs/app/utils/componentVersions.ts</b>. Only the highest part counts: a change with a fix and a new prop is a minor; reset the lower parts (1.3.1 ⇒ 1.4.0 ⇒ 2.0.0).</li>
                     <li>Write the same number in the <b>&lt;!-- @version x.y.z --&gt;</b> comment on the first line of the component's file.</li>
                     <li><b>Every change bumps, at least the patch</b>: even a one-class style tweak (a colour, a line height, a blur) raises x.y.<b>Z</b>. Changes made together are one bump (the highest kind among them); a later change bumps again, also within the same app release.</li>
                     <li>A new component starts at <b>1.0.0</b> with <b>since</b> set to the current app version, gets the comment, and its nav entry gets <b>component</b> (guides: <b>guide</b>).</li>
                     <li>Child parts of a component (<b>panels/Group.vue</b>, <b>ContextMenuList.vue</b>) are not versioned on their own; they carry <b>&lt;!-- @version-of Parent --&gt;</b> and a change in them bumps the parent.</li>
-                    <li>Mention the change and the new number in <b>app/utils/versionHistory.ts</b> (e.g. "ContainersBlock 3.0.0: …"), especially for a major.</li>
+                    <li>Mention the change and the new number in <b>docs/app/utils/versionHistory.ts</b> (e.g. "ContainersBlock 3.0.0: …"), especially for a major.</li>
                     <li>Run <b>npm run versions:check</b>: it fails when a comment and the registry disagree, a file is missing, or a component has no comment.</li>
                 </ol>
 

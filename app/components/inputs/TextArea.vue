@@ -1,6 +1,6 @@
 <!-- @version 1.4.0 (InputsTextArea, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { inputBaseProps } from '~/utils/inputs/props';
+    import { inputBaseProps } from '../../utils/inputs/props';
 
     // attributes (autocomplete, @keydown, aria-*, ...) go to the <textarea>; class/style stay on the root
     defineOptions({ inheritAttrs: false });

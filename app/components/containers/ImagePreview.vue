@@ -1,6 +1,6 @@
 <!-- @version 1.2.0 (ContainersImagePreview, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import type { ImageFit } from '~/utils/images/image';
+    import type { ImageFit } from '../../utils/images/image';
 
     const props = defineProps({
         // image source and text alternative

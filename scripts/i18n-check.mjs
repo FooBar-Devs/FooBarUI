@@ -40,6 +40,7 @@ const walk = (dir) => readdirSync(dir).forEach((name) => {
     else if (/\.(vue|ts)$/.test(name)) files.push(path);
 });
 walk(join(root, 'app'));
+walk(join(root, 'docs/app'));
 // source without // comment lines (examples in comments are not real usages)
 const source = (file) => readFileSync(file, 'utf8').split('\n').filter((line) => !/^\s*\/\//.test(line)).join('\n');
 const used = new Map();

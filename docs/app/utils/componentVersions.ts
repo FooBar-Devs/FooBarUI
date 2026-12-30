@@ -7,7 +7,7 @@
 //   patch   bug fix only
 //
 // since    the app version the component first appeared in
-// file     path relative to app/components (guides: relative to app/pages)
+// file     path relative to app/components (guides: relative to docs/app/pages)
 //
 // Starting numbers come from the version history: 1.0.0 at introduction, +1 minor for every later release that improved
 // the component, +1 patch for a fix-only release, +1 major when it was moved or renamed.
@@ -74,8 +74,8 @@ export const componentVersions = {
     AppTutorial:               { version: '1.1.1', since: '0.20.0', file: 'app/Tutorial.vue'                   },
     AppBackground:             { version: '2.0.1', since: '0.5.0',  file: 'app/Background.vue'                 },
     AppSettings:               { version: '1.8.6', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
-    AppQuickActions:           { version: '1.5.0', since: '0.2.0',  file: 'app/QuickActions.vue'               },
-    AppRunner:                 { version: '1.1.1', since: '0.20.0', file: 'app/Runner.vue'                     },
+    AppQuickActions:           { version: '1.5.1', since: '0.2.0',  file: 'app/QuickActions.vue'               },
+    AppRunner:                 { version: '1.1.2', since: '0.20.0', file: 'app/Runner.vue'                     },
     AppReportBugDialog:        { version: '1.0.1', since: '0.20.0', file: 'app/report-bug/ReportBugDialog.vue' },
     AppVersionHistoryDialog:   { version: '1.2.0', since: '0.20.0', file: 'app/VersionHistoryDialog.vue'       },
     AppDebugger:               { version: '1.2.2', since: '0.20.0', file: 'app/debugger/Debugger.vue'          },

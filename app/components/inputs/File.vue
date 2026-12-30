@@ -1,6 +1,6 @@
 <!-- @version 1.3.0 (InputsFile, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { inputBaseProps } from '~/utils/inputs/props';
+    import { inputBaseProps } from '../../utils/inputs/props';
 
     // attributes (capture, aria-*, ...) go to the native <input type="file">; class/style stay on the root
     defineOptions({ inheritAttrs: false });

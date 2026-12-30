@@ -1,6 +1,6 @@
 <!-- @version 1.4.0 (InputsText, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { inputBaseProps } from '~/utils/inputs/props';
+    import { inputBaseProps } from '../../utils/inputs/props';
 
     // attributes (autocomplete, inputmode, @keydown, aria-*, ...) go to the <input>; class/style stay on the root
     defineOptions({ inheritAttrs: false });

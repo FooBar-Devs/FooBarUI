@@ -1,8 +1,8 @@
 <!-- @version 1.4.0 (InputsCheckBox, see utils/componentVersions.ts) -->
 <script setup lang="ts" generic="T extends boolean | CheckBoxGroupValue[] = boolean">
     // T: the v-model type, boolean for a single checkbox or an array in group mode (so a boolean v-model stays boolean)
-    import { inputBaseProps } from '~/utils/inputs/props';
-    import type { CheckBoxGroupValue } from '~/utils/inputs/props';
+    import { inputBaseProps } from '../../utils/inputs/props';
+    import type { CheckBoxGroupValue } from '../../utils/inputs/props';
 
     // attributes (aria-*, data-*, @focus, ...) go to the <input>; class/style stay on the root
     defineOptions({ inheritAttrs: false });

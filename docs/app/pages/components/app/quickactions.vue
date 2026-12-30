@@ -10,7 +10,7 @@
             { property: 'dark', description: 'Light / dark mode; the reveal grows from the button (themeStore.toggleTheme(elementOrigin(button))).', type: 'tabler:sun / moon', default: '#quick-action-dark', required: false },
             { property: 'bug', description: 'Opens / closes the bug report (useReportBug().toggle).', type: 'tabler:bug / bug-off', default: '#quick-action-bug', required: false },
             { property: 'settings', description: 'Opens / closes the settings panel (themeStore.settingsOpen).', type: 'tabler:settings / settings-off', default: '#quick-action-settings', required: false },
-            { property: 'version', description: 'Pill with the current version; opens the version history (useVersionHistory().toggle).', type: 'v{APP_VERSION}', default: '#quick-action-version', required: false },
+            { property: 'version', description: 'Pill with the current version; opens the version history (useVersionHistory().toggle).', type: 'v{appVersion()}', default: '#quick-action-version', required: false },
         ];
 
         const documentedState = [

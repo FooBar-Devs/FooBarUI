@@ -6,7 +6,7 @@
     // and maximized.
     // codeOnly leaves only the code, without panels (for a place that has its own preview).
     // The value is Markdown; images are embedded as compressed base64 data URLs.
-    import type { ImageCompression } from '~/utils/inputs/markdownImages';
+    import type { ImageCompression } from '../../utils/inputs/markdownImages';
 
     type EditMode = 'visual' | 'code';
 

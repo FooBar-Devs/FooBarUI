@@ -1,6 +1,6 @@
 <!-- @version 1.5.0 (InputsColor, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { inputStateProps } from '~/utils/inputs/props';
+    import { inputStateProps } from '../../utils/inputs/props';
 
     const themeStore = useThemeStore();
 

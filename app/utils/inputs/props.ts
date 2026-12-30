@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 // Props shared by the form inputs (Text, TextArea, Number, Dropdown, CheckBox, RadioGroup, Color, File).
 // Spread them into defineProps so every input has the same names, types, defaults and comments:
 //     const props = defineProps({ ...inputBaseProps, ...ownProps });
-// Import them explicitly (import { inputBaseProps } from '~/utils/inputs/props'), defineProps is hoisted.
+// Import them explicitly (import { inputBaseProps } from './props'), defineProps is hoisted.
 
 // side of the error message under a field (the hint takes the other side)
 export type ErrorPosition = 'left' | 'right';

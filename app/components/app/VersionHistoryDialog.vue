@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
-    import { versionHistory, APP_VERSION, changeText, releaseDate, commitDate } from '~/utils/versionHistory';
+    import { appReleases, appVersion, changeText, releaseDate, commitDate } from '../../utils/versionHistory';
 
     const { visible, close } = useVersionHistory();
 
@@ -19,7 +19,7 @@
     const closeRef = useTemplateRef<ComponentPublicInstance>('closeButton');
 
     // releases with the changes shown in this build (dev-only lines in development); empty releases are dropped
-    const entries = computed(() => versionHistory
+    const entries = computed(() => appReleases()
         .map((entry) => ({ ...entry, changes: entry.changes.filter((change) => !change.dev || import.meta.dev) }))
         .filter((entry) => entry.changes.length));
 
@@ -63,7 +63,7 @@
 
                                 <div class="flex items-center gap-2">
                                     <h3 :id="`version-${entry.version}`" class="font-bold text-sm">v{{ entry.version }}</h3>
-                                    <TextMark v-if="entry.version === APP_VERSION" color="primary">{{ $t('common.current') }}</TextMark>
+                                    <TextMark v-if="entry.version === appVersion()" color="primary">{{ $t('common.current') }}</TextMark>
                                     <!-- commit count: opens / closes the release's commit list -->
                                     <button v-if="entry.commits?.length" type="button"
                                         class="ml-auto flex items-center gap-0.5 px-1 -mx-1 rounded-sm text-xs tabular-nums cursor-pointer opacity-50 transition-300 outline-none

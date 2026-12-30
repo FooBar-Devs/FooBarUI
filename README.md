@@ -1,75 +1,48 @@
-# Nuxt Minimal Starter
+# FooBar UI
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+A themeable Nuxt component library, packaged as a [Nuxt layer](https://nuxt.com/docs/getting-started/layers).
 
-## Setup
+| Folder | What it is |
+|---|---|
+| `app/`, `i18n/`, `public/`, `nuxt.config.ts` | the layer: what an app gets |
+| `docs/` | the documentation, a separate app built on the layer (not in the package) |
+| `scripts/` | checks and the docs page generator |
 
-Make sure to install dependencies:
+## Use it in an app
+
+```jsonc
+// package.json: the layer next to the app on the same disk
+"dependencies": { "foobar-ui": "file:../FooBarUI" }
+```
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+    extends: ['foobar-ui'],
+});
+```
+
+npm 12 blocks git packages by default, and the colour picker is one, so the first install needs
+`npm install --allow-git=all --allow-remote=all`. In dev, a linked layer logs that some `optimizeDeps.include` entries could
+not be resolved; that is harmless.
+
+Components (`<ButtonsButton>`, `<InputsText>`…), composables, stores, themes and translations are then available without
+imports. The layer also brings an app shell (`app.vue`: settings, quick actions, tooltip, popups).
+
+- **Replace a component**: add a file at the same path in the app, for example `app/components/buttons/Button.vue`.
+- **Use your own shell**: add your own `app/app.vue`.
+- **Name, release notes, pages in the runner (Ctrl+K)**: `foobar` in the app's `app/app.config.ts`.
+- **Import a type or value from the layer**: `#layers/foobar-ui/app/…`.
+- npm ignores `overrides` of installed packages: copy them from this `package.json` into the app's.
+
+## Work on the library
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+npm run dev             # the documentation, http://localhost:3000
+npm run typecheck
+npm run versions:check
+npm run i18n:check
 ```
 
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Local settings go into `docs/.env` (see `docs/.env.example`).

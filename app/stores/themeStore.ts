@@ -1,3 +1,4 @@
+import type {} from 'pinia-plugin-persistedstate'; // the persist option's types, also when the layer is linked into an app
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
 

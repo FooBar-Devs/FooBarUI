@@ -1,6 +1,6 @@
 <!-- @version 1.4.0 (InputsNumber, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { inputBaseProps } from '~/utils/inputs/props';
+    import { inputBaseProps } from '../../utils/inputs/props';
 
     // attributes (aria-*, data-*, @keydown, ...) go to the <input>; class/style stay on the root
     defineOptions({ inheritAttrs: false });

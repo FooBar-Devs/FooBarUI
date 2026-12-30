@@ -85,6 +85,7 @@ export function builtInAppCommands(): AppCommand[] {
         {
             id: 'version.history', group: APP, icon: 'tabler:history', title: () => translate('versionHistory.title'),
             subtitle: () => translate('commands.versionHint'), keywords: ['verzija', 'changelog', 'novosti', 'version'],
+            when: () => !!appVersion(),
             run: () => versionHistory.open(),
         },
         {

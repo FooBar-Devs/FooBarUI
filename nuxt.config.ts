@@ -1,13 +1,26 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { createResolver } from 'nuxt/kit';
 import tailwindcss from '@tailwindcss/vite';
 
+const { resolve } = createResolver(import.meta.url);
+
+// FooBar UI is a Nuxt layer: an app uses it with `extends: ['foobar-ui']`. Paths here must not use ~ (in a layer it points
+// to the app that extends it). The documentation is a separate app in docs/.
 export default defineNuxtConfig({
+    $meta: { name: 'foobar-ui' },
+
     compatibilityDate: '2026-08-19',
     ssr: false,
 
     devtools: { enabled: false },
 
     hooks: {
+        // the layer's global types (app/types): TypeScript skips node_modules, so an app that installs the layer has to be
+        // pointed to them
+        'prepare:types'({ references }) {
+            for (const name of ['messages', 'theme', 'versionHistory'])
+                references.push({ path: resolve(`./app/types/${name}.d.ts`) });
+        },
         'vite:extendConfig'(config, { isClient }) {
             if (!isClient) return;
             // nuxt-monaco-editor (InputsMonacoEditorWrapper) marks Monaco for transpilation, which Nuxt also excludes
@@ -33,7 +46,7 @@ export default defineNuxtConfig({
         },
     },
 
-    css: ['~/assets/css/main.css'],
+    css: [resolve('./app/assets/css/main.css')],
     
     // auto-import from subfolders too (composables/foo/bar.ts, utils/console/engine.ts …), at any depth
     imports: {
@@ -42,11 +55,6 @@ export default defineNuxtConfig({
             'utils/**/*.ts',
         ],
     },
-
-    components: [
-        { path: '~/components/docs/components', pathPrefix: false, prefix: 'Docs' },
-        '~/components',
-    ],
 
     app: {
         pageTransition: { name: 'page', mode: 'out-in' },
@@ -109,12 +117,27 @@ export default defineNuxtConfig({
         experimental: { typedOptionsAndMessages: 'default' }, // $t / useI18n keys typed from hr.json
     },
 
+    // relative: looked up in the layer and in the app that extends it (the default is the app's folder only)
+    pinia: {
+        storesDirs: ['stores'],
+    },
+
     // schemas use yup directly (no toTypedSchema), so the @vee-validate/yup adapter is not needed
     veeValidate: {
         typedSchemaPackage: 'none',
     },
 
-    modules: ['@nuxt/icon', '@nuxt/fonts', '@nuxtjs/i18n', '@pinia/nuxt', 'pinia-plugin-persistedstate', '@vee-validate/nuxt', 'nuxt-monaco-editor', '@vueuse/nuxt'],
+    modules: ['@nuxt/icon', '@nuxt/fonts', '@nuxtjs/i18n', '@pinia/nuxt', 'pinia-plugin-persistedstate', '@vee-validate/nuxt', 'nuxt-monaco-editor', '@vueuse/nuxt',
+        // utils/utils.ts has its own debouncedWatch (with a key): leave VueUse's one out of the auto-imports, or Nuxt warns
+        // about the duplicate. VueUse's is only an alias of watchDebounced, which stays. After @vueuse/nuxt: its hook runs first
+        (_options, nuxt) => {
+            nuxt.hook('imports:sources', (sources) => {
+                const vueuse = sources.find((source) => 'from' in source && source.from === '@vueuse/core');
+                if (vueuse && 'imports' in vueuse) vueuse.imports = vueuse.imports.filter((item) =>
+                    !(typeof item === 'object' && 'name' in item && item.name === 'debouncedWatch'));
+            });
+        },
+    ],
     vite: {
         plugins: [
             tailwindcss(),

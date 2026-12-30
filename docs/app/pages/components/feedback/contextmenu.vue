@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import type { TabItem } from '~/components/buttons/Tabs.vue';
+    import type { TabItem } from '#layers/foobar-ui/app/components/buttons/Tabs.vue';
 
     // #region DEMO STATE
 
