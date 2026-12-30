@@ -1,41 +1,59 @@
 # Instructions for coding agents: apps built on FooBar UI
 
-<!-- Copy this file into an app made from the FooBar UI library (for example foobar-edu-frontend) as CLAUDE.md,
-     then fill in the "Project specifics" section. Everything else applies as is. -->
+<!-- Copy this file as CLAUDE.md into an app that uses the FooBar UI layer (for example one made from FoobarTemplate),
+     then fill in the "Project specifics" section. Everything else applies as is.
+     An app that still has the components copied into app/components/ (foobar-edu-frontend) must keep its own version. -->
 
-This app is built on **FooBar UI**, a themeable Nuxt component library. The library components are copied into the app
-and used everywhere. Build screens from them, follow the same code and UI rules, and keep every screen themeable and
-working in light and dark mode.
+This app is built on **FooBar UI**, a themeable Nuxt component library that it uses as a **Nuxt layer**. The library's
+components are not in this repository: they come from the `foobar-ui` package. Build screens from them, follow the same
+code and UI rules, and keep every screen themeable and working in light and dark mode.
 
 ## Project specifics (fill in per project)
 
-- **Library components**: directly in `app/components/` (`buttons/`, `containers/`, `inputs/`, `text/`, `motion/`, `logos/`), the same folders as FooBar UI ⇒ `<ButtonsButton>`, `<InputsText>`, `<ContainersBlock>`.
-- **App shell components**: `app/components/app/` (settings, tooltip, popups, dialogs, debugger) ⇒ `<AppSettings>`, `<AppPromptDialog>`.
-- **Feature components**: `app/components/EC/pages/<feature>/` ⇒ `<ECPages<Feature>…>`.
+- **Where the layer comes from**: `foobar-ui` in `package.json`; `file:../FooBarUI` is the folder next to this app, on whatever branch is checked out there.
+- **Feature components**: `app/components/<feature>/` ⇒ `<<Feature>…>`.
 - **Commands**:
   - type check: `npm run typecheck`
-  - tests: `npm test` (`test:node` for plain `*.test.mjs`, `test:nuxt` for `*.nuxt.test.ts`)
+  - tests: (none yet)
   - dev server: `npm run dev`
 - **UI language**: Croatian (`<html lang="hr">`). Code comments and dev docs are in English.
+
+## The FooBar UI layer
+
+`extends: ['foobar-ui']` in `nuxt.config.ts` brings the components, composables, utils, stores, themes, translations, Nuxt modules, Tailwind and an app shell. All of it is auto-imported.
+
+- **Read its source** in `node_modules/foobar-ui/app/` to see a component's props, slots and events. They are commented in each file.
+- **Never edit `node_modules/foobar-ui`.** When it is linked (`file:../FooBarUI`), that changes the library itself, for every app. Change the library only when the user asks for it, and then follow `CLAUDE.md` in its repository.
+- **Don't copy a library component into the app** to change how it looks in one place. Use its props, slots and class props first.
+- **Override** a component only when the app really needs a different one: a file at the same path replaces it everywhere, for example `app/components/buttons/Button.vue` ⇒ `<ButtonsButton>`. Keep the props, slots and events, because the library's own components use it too. An override gets no more library updates, so tell the user when you add one.
+- **Don't reuse a library name by accident.** A component in `app/components/` with the same name as a library one replaces it, and so can an exported util or composable.
+- **App shell**: the layer's `app.vue` has the settings, quick actions, tooltip, popups, dialogs and `<NuxtPage/>`. Add `app/app.vue` only to change the shell, and start from the layer's file: without `<AppTooltip/>`, `<AppPopups/>`, `<AppPromptDialog/>` and `<AppContextMenu/>` those features show nothing.
+- **What the app tells the layer** is in `app/app.config.ts` ⇒ `foobar`:
+  - `name`: sent with bug reports.
+  - `pages`: pages in the runner (Ctrl+K).
+  - `versionHistory`: release notes; empty hides the version button.
+- **Paths**: `~` is this app, never the layer. Import a type or value from the layer with `#layers/foobar-ui/app/…`, for example `#layers/foobar-ui/app/components/buttons/Tabs.vue`.
+- **Own CSS**: put it in `app/assets/css/app.css` and list it in `nuxt.config.ts` (`css: ['~/assets/css/app.css']`). Don't import `tailwindcss` or the layer's `main.css` again. Tailwind classes work in every app file without setup.
+- **Own translations**: add `i18n/locales/hr.json` and `en.json`, and list them in `nuxt.config.ts` ⇒ `i18n.locales` (`{ code: 'hr', file: 'hr.json' }`). They are merged with the layer's messages, so put the app's keys under their own top-level key.
+- **Packages**: the app installs only what its own code imports.
 
 ## Stack
 
 - Nuxt 4 in SPA mode (`ssr: false`), file-based routing, auto-imports.
 - Vue 3 with `<script setup lang="ts">` in every component.
-- Tailwind CSS 4 with CSS-first config in `app/assets/css/main.css` (`@theme`, `@utility`, `@custom-variant`). There is no Tailwind JS config.
+- Tailwind CSS 4 with CSS-first config in the layer's `app/assets/css/main.css` (`@theme`, `@utility`, `@custom-variant`). There is no Tailwind JS config.
 - Pinia setup stores, persisted to localStorage with pinia-plugin-persistedstate.
 - VeeValidate + yup for forms.
 - @nuxt/icon with Tabler only: `<Icon name="tabler:…"/>`.
 - VueUse is auto-imported.
 
-Check `nuxt.config.ts` before relying on Nuxt defaults. Apps may switch some Nuxt 4 defaults back (`experimental`) and may limit which folders are auto-imported.
+These come from the layer. Check its `nuxt.config.ts` and the app's own before relying on Nuxt defaults; the app's settings win.
 
 ## Where code goes
 
-- **Library components** (the shared folder above) are generic. They know nothing about the app's data, routes or stores, except the theme store.
-  - Don't add feature logic or one-off props to them.
-  - When a library component is missing something general, extend it carefully. Keep its API backwards compatible and its props documented, because every screen uses it.
-  - If the fix belongs in the library itself, say so, so it can also go to FooBar UI.
+- **Library components** live in the layer and are generic. They know nothing about the app's data, routes or stores, except the theme store.
+  - Don't put feature logic into an override of them; wrap them in a feature component instead.
+  - When a library component has a bug or misses something general, say so, so it can be changed in FooBar UI and every app gets it.
 - **Feature components** live in a folder per feature or page. A piece used by two features moves up into a shared folder.
 - **Pages** stay thin. They compose feature components and read stores. Data loading, mapping and rules go into stores and utils.
 - **Stores** hold app state and the actions that talk to the backend or storage. One store per domain (user, courses, exams…).
@@ -47,7 +65,7 @@ Check `nuxt.config.ts` before relying on Nuxt defaults. Apps may switch some Nux
 ## Before you build: reuse
 
 - Look for an existing library or app component before writing markup. Never copy a component's markup into a page; use or extend the component.
-- Repeated class combinations become an `@utility` in `main.css`, placed in the matching section.
+- Repeated class combinations become a class in the app's own CSS. If other apps would use it too, suggest an `@utility` in the layer.
 - A pattern that repeats across features becomes a shared component.
 
 ### Which component
@@ -67,16 +85,18 @@ Check `nuxt.config.ts` before relying on Nuxt defaults. Apps may switch some Nux
 | Glass background in a custom surface | Containers BGEffect |
 | Custom form control | Inputs Helpers InputWrapper (+ Label, Messages) |
 
-The names above are folder + file, so `Buttons Button` is `<ButtonsButton>`. If a project keeps the library in a subfolder, its path becomes a prefix (`components/ui/buttons/Button.vue` ⇒ `<UiButtonsButton>`).
+The names above are folder + file, so `Buttons Button` is `<ButtonsButton>`.
 
 ## Code rules
 
 ### Auto-imports and names
 
-- Components, composables, utils and stores are auto-imported as configured in `nuxt.config.ts`. Don't import them manually. Import only from libraries, and for types.
+- Components, composables, utils and stores are auto-imported, the layer's and the app's. Don't import them manually.
+- In the app, only files directly in `utils/` and `composables/` are auto-imported. For subfolders, set `imports: { dirs: ['composables/**/*.ts', 'utils/**/*.ts'] }` in `nuxt.config.ts`.
+- Import only from libraries, and for types.
 - A component's name is its folder path plus the file name in PascalCase. Moving a file renames the component, so update every usage.
 - Exported names in auto-imported folders must be unique across the project.
-- After adding or removing auto-imported files, run `npx nuxi prepare`.
+- After adding or removing auto-imported files, run `npx nuxt prepare`.
 
 ### Naming
 
@@ -186,7 +206,7 @@ The file order is script, template, then style. Use `<style scoped>` only for tr
 - Show hierarchy with weight and opacity before size.
 - Use the 4px scale, with `gap` on parents instead of margins on children: `gap-1`–`2` inside groups, `gap-3`–`4` between groups, `p-3`–`4` in panels.
 - Use the normal size for main forms and content, and `slim` for panels, toolbars and settings. Don't mix sizes in one row.
-- Use the layout utilities from `main.css` (`flex-center`, `wh-full`, `flex-col-full`…).
+- Use the layout utilities from the layer's `main.css` (`flex-center`, `wh-full`, `flex-col-full`…).
 
 ### Interaction and feedback
 
@@ -236,7 +256,7 @@ The file order is script, template, then style. Use `<style scoped>` only for tr
 
 ## Definition of done
 
-- [ ] Built from library components; no copied markup.
+- [ ] Built from library components; no copied markup, no edits in `node_modules/foobar-ui`, and every override is reported.
 - [ ] Colours come only from UI tokens as light/dark pairs; works in both modes and with two themes.
 - [ ] Hover, focus, disabled, loading and error states exist.
 - [ ] Tooltips and popups use the app's tooltip and popups; no `title`, `alert` or `confirm`.
