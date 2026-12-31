@@ -640,6 +640,28 @@
             "atLimit": "Dosegnut je maksimalan broj znakova.",
             "nearLimit": "Blizu maksimalnog broja znakova."
         },
+        "date": {
+            "open": "Otvori kalendar",
+            "close": "Zatvori kalendar",
+            "today": "Danas",
+            "clear": "Očisti",
+            "chooseMonth": "Odaberi mjesec",
+            "chooseYear": "Odaberi godinu",
+            "previousMonth": "Prethodni mjesec",
+            "nextMonth": "Sljedeći mjesec",
+            "previousYear": "Prethodna godina",
+            "nextYear": "Sljedeća godina",
+            "previousYears": "Prethodne godine",
+            "nextYears": "Sljedeće godine",
+            "from": "Datumi od {min}",
+            "until": "Datumi do {max}",
+            "between": "Datumi od {min} do {max}",
+            "format": {
+                "day": "dd",
+                "month": "mm",
+                "year": "gggg"
+            }
+        },
         "color": {
             "color": "Boja",
             "value": "{label} (vrijednost)",

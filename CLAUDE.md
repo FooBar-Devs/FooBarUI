@@ -30,7 +30,7 @@ app/
 │  ├─ app/                 app shell pieces: single files flat (Tooltip, Runner, Background…), features with parts in
 │  │                       their own folder (context-menu/, debugger/, popups/, report-bug/, settings/ with theme/)
 │  ├─ buttons/             Button, ToggleButton, CollapseButton, Tabs
-│  ├─ inputs/              form controls (Text, Number, Dropdown, CheckBox, Color…)
+│  ├─ inputs/              form controls (Text, Number, Date, Dropdown, CheckBox, Color…)
 │  │  └─ helpers/          building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
 │  ├─ text/                inline text elements (Mark, Line)
 │  └─ containers/          Block, Card, ResizableDiv, BGEffect, ImagePreview…
@@ -268,6 +268,7 @@ const { value: inputValue, errorMessage, handleBlur, handleChange } = useField(n
 | Need | Use |
 |---|---|
 | Text, number, multi-line or colour input | `InputsText`, `InputsNumber`, `InputsTextArea`, `InputsColor` |
+| A date | `InputsDate` |
 | Pick one or many from a list | `InputsDropdown` (multiselect for many) |
 | Yes/no option in a form | `InputsCheckBox` |
 | Binary mode switch with an icon | `ButtonsToggleButton` |

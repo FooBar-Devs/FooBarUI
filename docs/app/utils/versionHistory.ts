@@ -7,9 +7,11 @@
 // are optional and fall back to it (a new line can be added in Croatian only).
 export const versionHistory: VersionEntry[] = [
     {
-        version: '0.28.1',
+        version: '0.29.0',
         date: '2026-12-31',
         changes: [
+            { type: 'new', text: { hr: 'InputsDate 1.0.0: polje za datum s kalendarom (dani, mjeseci, godine), upisom u obliku jezika aplikacije, najranijim i najkasnijim datumom i upravljanjem tipkovnicom', en: 'InputsDate 1.0.0: a date field with a calendar (days, months, years), typing in the format of the app\'s language, an earliest and latest date, and keyboard control' } },
+            { type: 'improvement', dev: true, text: { hr: 'UI Guidelines 1.2.1: InputsDate u tablici za odabir komponenti', en: 'UI Guidelines 1.2.1: InputsDate in the table for choosing components' } },
             { type: 'fix', text: { hr: 'AppPopups 1.2.1: gumb „Zatvori sve” preveden je na jezik aplikacije', en: 'AppPopups 1.2.1: the "Close all" button follows the language of the app' } },
         ],
     },

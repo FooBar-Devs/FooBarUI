@@ -28,6 +28,7 @@ export const componentVersions = {
     InputsText:                { version: '1.4.0', since: '0.2.0',  file: 'inputs/Text.vue'                    },
     InputsTextArea:            { version: '1.4.0', since: '0.4.0',  file: 'inputs/TextArea.vue'                },
     InputsNumber:              { version: '1.4.0', since: '0.5.0',  file: 'inputs/Number.vue'                  },
+    InputsDate:                { version: '1.0.0', since: '0.29.0', file: 'inputs/Date.vue'                    },
     InputsCheckBox:            { version: '1.4.0', since: '0.4.0',  file: 'inputs/CheckBox.vue'                },
     InputsRadioGroup:          { version: '1.4.0', since: '0.21.0', file: 'inputs/RadioGroup.vue'              },
     InputsDropdown:            { version: '1.7.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
@@ -86,7 +87,7 @@ export const componentVersions = {
 // (major: a rule changes so existing code breaks it, minor: new rule or section, patch: correction);
 // `file` is relative to app/pages and carries the same `<!-- @version x.y.z -->` comment.
 export const guideVersions = {
-    GuideUI:                   { version: '1.2.0', since: '0.18.0', file: 'components/guidelines/ui.vue'       },
+    GuideUI:                   { version: '1.2.1', since: '0.18.0', file: 'components/guidelines/ui.vue'       },
     GuideCode:                 { version: '1.1.1', since: '0.18.0', file: 'components/guidelines/code.vue'     },
     GuideI18n:                 { version: '1.0.0', since: '0.20.0', file: 'components/guidelines/i18n.vue'     },
     GuideThemes:               { version: '1.1.0', since: '0.20.0', file: 'components/app/themes.vue'          },

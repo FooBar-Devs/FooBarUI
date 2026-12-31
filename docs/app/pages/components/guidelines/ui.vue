@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (GuideUI, see utils/componentVersions.ts) -->
+<!-- @version 1.2.1 (GuideUI, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'principles', title: 'Principles' },
@@ -86,6 +86,7 @@
 
     const componentChoices = [
         { need: 'Text, number, multi-line or color input', use: 'InputsText · InputsNumber · InputsTextArea · InputsColor' },
+        { need: 'A date', use: 'InputsDate' },
         { need: 'Pick one or many from a list', use: 'InputsDropdown (multiselect for many)' },
         { need: 'Yes/no option inside a form', use: 'InputsCheckBox' },
         { need: 'Binary mode switch with an icon (e.g. theme)', use: 'ButtonsToggleButton' },

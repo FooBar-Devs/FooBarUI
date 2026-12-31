@@ -90,6 +90,13 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:number-123',
             },
             {
+                title: 'Date Input',
+                description: 'Date field with a calendar, typing in the format of the language, limits & vee-validate integration.',
+                path: '/components/inputs/date',
+                component: 'InputsDate',
+                icon: 'tabler:calendar',
+            },
+            {
                 title: 'Checkbox Input',
                 description: 'Single-line checkbox input with vee-validate integration.',
                 path: '/components/inputs/checkbox',

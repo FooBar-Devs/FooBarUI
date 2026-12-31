@@ -640,6 +640,28 @@
             "atLimit": "The maximum number of characters is reached.",
             "nearLimit": "Close to the maximum number of characters."
         },
+        "date": {
+            "open": "Open the calendar",
+            "close": "Close the calendar",
+            "today": "Today",
+            "clear": "Clear",
+            "chooseMonth": "Choose a month",
+            "chooseYear": "Choose a year",
+            "previousMonth": "Previous month",
+            "nextMonth": "Next month",
+            "previousYear": "Previous year",
+            "nextYear": "Next year",
+            "previousYears": "Previous years",
+            "nextYears": "Next years",
+            "from": "Dates from {min}",
+            "until": "Dates until {max}",
+            "between": "Dates from {min} to {max}",
+            "format": {
+                "day": "dd",
+                "month": "mm",
+                "year": "yyyy"
+            }
+        },
         "color": {
             "color": "Colour",
             "value": "{label} (value)",
