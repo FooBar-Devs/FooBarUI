@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (AppPopups, see utils/componentVersions.ts) -->
+<!-- @version 1.2.1 (AppPopups, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Live popups (bottom-left). Pointer or keyboard focus on them pauses every timer, so there is time to read.
     const hovered = ref(false);
@@ -29,7 +29,7 @@
             <div v-if="popups.length > 1" class="popup-item grid">
                 <div class="min-h-0 overflow-hidden p-1">
                     <ButtonsButton slim outline color="neutral" class="pointer-events-auto text-xs! backdrop-blur-lg" @click="clearPopups">
-                        Zatvori sve ({{ popups.length }})
+                        {{ $t('popups.dismissAll', { count: popups.length }) }}
                     </ButtonsButton>
                 </div>
             </div>

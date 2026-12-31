@@ -184,7 +184,8 @@
     },
     "popups": {
         "region": "Notifications",
-        "dismiss": "Close notification"
+        "dismiss": "Close notification",
+        "dismissAll": "Close all ({count})"
     },
     "error": {
         "notFound": "Page not found",

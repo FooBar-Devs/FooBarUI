@@ -7,6 +7,13 @@
 // are optional and fall back to it (a new line can be added in Croatian only).
 export const versionHistory: VersionEntry[] = [
     {
+        version: '0.28.1',
+        date: '2026-12-31',
+        changes: [
+            { type: 'fix', text: { hr: 'AppPopups 1.2.1: gumb „Zatvori sve” preveden je na jezik aplikacije', en: 'AppPopups 1.2.1: the "Close all" button follows the language of the app' } },
+        ],
+    },
+    {
         version: '0.28.0',
         date: '2026-12-30',
         commits: [

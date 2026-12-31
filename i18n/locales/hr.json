@@ -184,7 +184,8 @@
     },
     "popups": {
         "region": "Obavijesti",
-        "dismiss": "Zatvori obavijest"
+        "dismiss": "Zatvori obavijest",
+        "dismissAll": "Zatvori sve ({count})"
     },
     "error": {
         "notFound": "Stranica nije pronađena",
