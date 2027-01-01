@@ -22,6 +22,7 @@
         { property: 'uppercase', description: 'Upper-case text. Turn off for values like types, file names or mixed-case labels.', type: 'boolean', default: true, required: false },
         { property: 'icon', description: 'Leading Iconify icon.', type: 'string', default: "''", required: false },
         { property: 'removable', description: 'Shows an x button that emits remove (tags, active filters).', type: 'boolean', default: false, required: false },
+        { property: 'removeTabindex', description: 'Tabindex of the x button; -1 in a group of marks that moves the focus between them itself.', type: 'number', default: 0, required: false },
         { property: 'removeLabel', description: 'Accessible name and tooltip of the x button.', type: 'string', default: "'Ukloni'", required: false },
     ];
 

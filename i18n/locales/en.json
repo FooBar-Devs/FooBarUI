@@ -902,17 +902,33 @@
         "rating": {
             "label": "Rating",
             "none": "No rating",
-            "value": "{value} of {max}"
+            "value": "{value} of {max}",
+            "count": "ratings: {n}",
+            "clear": "Clear the rating"
         },
         "chipPicker": {
             "add": "Add",
-            "addOne": "Add {name}",
             "search": "Search",
             "noMatches": "No results.",
             "nothingLeft": "Everything is already added.",
+            "nothing": "There is nothing to choose from.",
             "more": "{n} more, narrow the search.",
-            "open": "Open",
-            "copy": "Copy the name"
+            "create": "Add “{name}”",
+            "loading": "Loading…",
+            "list": "Chosen",
+            "remove": "Remove {name}",
+            "openOne": "Open {name}",
+            "copy": "Copy the name",
+            "missing": "It no longer exists.",
+            "full": "No more than {max} can be chosen.",
+            "showMore": "Show {n} more",
+            "showLess": "Show less"
+        },
+        "loading": {
+            "text": "Loading…",
+            "error": "It could not be loaded.",
+            "retry": "Try again",
+            "empty": "There is nothing here."
         },
         "pageLoading": {
             "title": "Loading the page…",

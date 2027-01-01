@@ -902,17 +902,33 @@
         "rating": {
             "label": "Ocjena",
             "none": "Bez ocjene",
-            "value": "{value} od {max}"
+            "value": "{value} od {max}",
+            "count": "broj ocjena: {n}",
+            "clear": "Obriši ocjenu"
         },
         "chipPicker": {
             "add": "Dodaj",
-            "addOne": "Dodaj {name}",
             "search": "Pretraži",
             "noMatches": "Nema rezultata.",
             "nothingLeft": "Sve je već dodano.",
+            "nothing": "Nema stavki za odabir.",
             "more": "Još {n}, suzite pretragu.",
-            "open": "Otvori",
-            "copy": "Kopiraj naziv"
+            "create": "Dodaj „{name}”",
+            "loading": "Učitavanje…",
+            "list": "Odabrano",
+            "remove": "Ukloni {name}",
+            "openOne": "Otvori {name}",
+            "copy": "Kopiraj naziv",
+            "missing": "Više ne postoji.",
+            "full": "Najveći dopušteni broj odabranih: {max}.",
+            "showMore": "Prikaži još {n}",
+            "showLess": "Prikaži manje"
+        },
+        "loading": {
+            "text": "Učitavanje…",
+            "error": "Učitavanje nije uspjelo.",
+            "retry": "Pokušaj ponovno",
+            "empty": "Nema ničega za prikaz."
         },
         "pageLoading": {
             "title": "Učitavanje stranice…",

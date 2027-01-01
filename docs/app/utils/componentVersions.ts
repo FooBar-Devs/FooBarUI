@@ -42,9 +42,8 @@ export const componentVersions = {
     InputsMarkdown:            { version: '1.2.0', since: '0.25.0', file: 'inputs/Markdown.vue'                },
     InputsMarkdownEditor:      { version: '1.2.1', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
     InputsMonacoEditorWrapper: { version: '1.0.1', since: '0.25.0', file: 'inputs/MonacoEditorWrapper.vue'     },
-    InputsRating:              { version: '0.1.0', since: '0.30.3', file: 'inputs/Rating.vue', wip: true },
-    InputsChipPicker:          { version: '0.1.0', since: '0.30.3', file: 'inputs/ChipPicker.vue', wip: true },
-    InputsLoading:             { version: '0.1.0', since: '0.30.3', file: 'inputs/Loading.vue', wip: true },
+    InputsRating:              { version: '1.0.0', since: '0.30.3', file: 'inputs/rating/Rating.vue' },
+    InputsChipPicker:          { version: '1.0.0', since: '0.30.3', file: 'inputs/chip-picker/ChipPicker.vue' },
 
     // Input helpers
     InputsHelpersInputWrapper: { version: '2.2.0', since: '0.5.0',  file: 'inputs/helpers/InputWrapper.vue'    },
@@ -60,15 +59,16 @@ export const componentVersions = {
     ButtonsCollapseButton:     { version: '2.1.0', since: '0.2.0',  file: 'buttons/CollapseButton.vue'         },
 
     // Text
-    TextMark:                  { version: '1.1.0', since: '0.14.0', file: 'text/Mark.vue'                      },
+    TextMark:                  { version: '1.2.0', since: '0.14.0', file: 'text/Mark.vue'                      },
     TextLine:                  { version: '1.1.0', since: '0.4.0',  file: 'text/Line.vue'                      },
-    TextPing:                  { version: '0.1.0', since: '0.30.3', file: 'text/Ping.vue', wip: true },
+    TextPing:                  { version: '1.0.0', since: '0.30.3', file: 'text/Ping.vue' },
 
     // Motion
     MotionCollapse:            { version: '0.1.0', since: '0.30.3', file: 'motion/Collapse.vue', wip: true },
     MotionSwap:                { version: '0.1.0', since: '0.30.3', file: 'motion/Swap.vue', wip: true },
 
     // Data
+    DataLoading:               { version: '1.0.0', since: '0.30.3', file: 'data/loading/Loading.vue' },
     DataProgressBar:           { version: '0.1.0', since: '0.30.3', file: 'data/ProgressBar.vue', wip: true },
     DataProgressCircle:        { version: '0.1.0', since: '0.30.3', file: 'data/ProgressCircle.vue', wip: true },
     DataCountdown:             { version: '0.1.0', since: '0.30.3', file: 'data/Countdown.vue', wip: true },

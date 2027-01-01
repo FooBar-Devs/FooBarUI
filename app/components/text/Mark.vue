@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (TextMark, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (TextMark, see utils/componentVersions.ts) -->
 <script lang="ts">
     // Mark colours (module-level: built once for all instances)
     const MarkColors = {
@@ -34,6 +34,7 @@
         icon:       { type: String,  default: '',    required: false },   // leading Iconify icon
         removable:  { type: Boolean, default: false, required: false },   // x button that emits remove (tags, filters)
         removeLabel:{ type: String,  default: '', required: false },       // accessible name / tooltip of the x button (default: "Remove", translated)
+        removeTabindex: { type: Number, default: 0, required: false },     // tabindex of the x button (-1: a group of marks that moves the focus itself)
     });
 
     const emit = defineEmits<{ (e: 'remove'): void; }>();
@@ -64,7 +65,7 @@
         <slot/>
 
         <!-- remove -->
-        <button v-if="removable" type="button" :aria-label="removeLabel || $t('ui.mark.remove')" v-tip="removeLabel || $t('ui.mark.remove')"
+        <button v-if="removable" type="button" :tabindex="removeTabindex" :aria-label="removeLabel || $t('ui.mark.remove')" v-tip="removeLabel || $t('ui.mark.remove')"
             class="flex-center shrink-0 -mr-1 text-xs rounded-full opacity-60 hover:opacity-100 cursor-pointer transition-opacity
                 outline-none focus-visible:ring-1 focus-visible:ring-current"
             @click.stop="emit('remove')">

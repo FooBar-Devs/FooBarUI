@@ -165,24 +165,17 @@ export const docsSections: DocsNavSection[] = [
             },
             {
                 title: 'Rating',
-                description: 'A value as stars or growing bars: halves, a decimal maximum, colours along the scale, keyboard.',
+                description: 'A value as stars, any icon, bars, a line, numbers or faces: halves, names, colours along the scale, validation.',
                 path: '/components/inputs/rating',
                 component: 'InputsRating',
                 icon: 'tabler:star',
             },
             {
                 title: 'Chip Picker',
-                description: 'Chosen things as chips with a remove button, and a search to add more.',
+                description: 'Several things out of many as chips: a search, new ones, limits, reordering, groups, a server search.',
                 path: '/components/inputs/chippicker',
                 component: 'InputsChipPicker',
                 icon: 'tabler:tags',
-            },
-            {
-                title: 'Loading Swap',
-                description: 'Replaces a button with a spinner in the same place while something is being saved.',
-                path: '/components/inputs/loading',
-                component: 'InputsLoading',
-                icon: 'tabler:loader-2',
             },
         ],
     },
@@ -284,7 +277,7 @@ export const docsSections: DocsNavSection[] = [
             },
             {
                 title: 'Ping',
-                description: 'A pulsing dot that points to something new.',
+                description: 'A dot, number, icon or short text on a corner that points to something new.',
                 path: '/components/text/ping',
                 component: 'TextPing',
                 icon: 'tabler:point',
@@ -317,6 +310,13 @@ export const docsSections: DocsNavSection[] = [
         icon: 'tabler:chart-donut',
         description: 'Values, progress and time',
         items: [
+            {
+                title: 'Loading',
+                description: 'Content that is fetched: a spinner, overlay, skeleton or a line, then an error with a retry, or nothing.',
+                path: '/components/data/loading',
+                component: 'DataLoading',
+                icon: 'tabler:loader-2',
+            },
             {
                 title: 'Progress Bar',
                 description: 'A value on a horizontal scale: one colour or red to green, with a marker.',
