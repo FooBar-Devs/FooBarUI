@@ -7,8 +7,26 @@
 // are optional and fall back to it (a new line can be added in Croatian only).
 export const versionHistory: VersionEntry[] = [
     {
+        version: '0.30.0',
+        date: '2027-01-01',
+        changes: [
+            { type: 'new', text: { hr: 'InputsDate 1.1.0: prop time (datum i vrijeme; vrijednost je timestamp): vrijeme se upisuje uz datum ili bira ispod kalendara, a min i max mogu biti i točan trenutak', en: 'InputsDate 1.1.0: time prop (date and time; the value is a timestamp): the time is typed after the date or picked under the calendar, and min and max can also be an exact moment' } },
+            { type: 'improvement', text: { hr: 'InputsMarkdown 1.2.0: brži prikaz: svaki tekst obradi se jednom i zapamti, a izmjena prepisuje samo dijelove koji su se promijenili, pa se slike i videi ne učitavaju ponovno dok se tipka; gumb za kopiranje koda prati jezik i boje teme i dostupan je tipkovnicom', en: 'InputsMarkdown 1.2.0: faster: each text is rendered once and kept, and a change rewrites only the parts that differ, so pictures and videos do not reload while typing; the copy button of a code block follows the language and the theme and can be reached with the keyboard' } },
+            { type: 'fix', text: { hr: 'Istaknuti kod ponovno ima boje u svijetlom načinu', en: 'Highlighted code has its colours again in light mode' } },
+            { type: 'improvement', dev: true, text: { hr: 'applyCopyCode() je uklonjen: gumb za kopiranje dodaje renderMarkdown() (utils/text/markdownRender.ts)', en: 'applyCopyCode() is removed: renderMarkdown() (utils/text/markdownRender.ts) adds the copy button' } },
+            { type: 'improvement', text: { hr: 'InputsDate 1.1.1: kalendar je na kartici (ContainersCard), pa prati prozirnost i zamućenje kartica iz postavki', en: 'InputsDate 1.1.1: the calendar is on a card (ContainersCard), so it follows the card opacity and blur of the settings' } },
+            { type: 'fix', text: { hr: 'InputsDate 1.1.1: kalendar se pri prvom otvaranju odmah pojavi uz polje, umjesto da doklizi iz gornjeg lijevog kuta', en: 'InputsDate 1.1.1: on its first opening the calendar appears right at the field instead of sliding in from the top left corner' } },
+            { type: 'fix', text: { hr: 'InputsDate 1.1.0: kalendar koji se zatvara više ne prima klikove', en: 'InputsDate 1.1.0: a closing calendar no longer takes clicks' } },
+            { type: 'improvement', dev: true, text: { hr: 'UI Guidelines 1.2.2: prop time u tablici za odabir komponenti', en: 'UI Guidelines 1.2.2: the time prop in the table for choosing components' } },
+        ],
+    },
+    {
         version: '0.29.0',
         date: '2026-12-31',
+        commits: [
+            { hash: '8479519', date: '2026-12-31', message: 'fix: translate the close all button of the popups' },
+            { hash: 'e4b8357', date: '2026-12-31', message: 'feat: add InputsDate, a date field with a calendar' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'InputsDate 1.0.0: polje za datum s kalendarom (dani, mjeseci, godine), upisom u obliku jezika aplikacije, najranijim i najkasnijim datumom i upravljanjem tipkovnicom', en: 'InputsDate 1.0.0: a date field with a calendar (days, months, years), typing in the format of the app\'s language, an earliest and latest date, and keyboard control' } },
             { type: 'improvement', dev: true, text: { hr: 'UI Guidelines 1.2.1: InputsDate u tablici za odabir komponenti', en: 'UI Guidelines 1.2.1: InputsDate in the table for choosing components' } },
@@ -19,7 +37,12 @@ export const versionHistory: VersionEntry[] = [
         version: '0.28.0',
         date: '2026-12-30',
         commits: [
+            { hash: '711b130', date: '2026-12-30', message: 'moving stuff' },
             { hash: 'be6f0be', date: '2026-12-30', message: 'moving and renaming stuff' },
+            { hash: 'ab7ca65', date: '2026-12-30', message: 'feat: turn FooBar UI into a Nuxt layer' },
+            { hash: '76ad4d1', date: '2026-12-30', message: 'feat: add dark and light theme styles for code highlighting and markdown' },
+            { hash: '4124b3c', date: '2026-12-30', message: 'fix: update styles and dependencies for consistency; switch from SCSS to CSS for markdown and color components' },
+            { hash: '0895ed8', date: '2026-12-30', message: 'docs: update CLAUDE.app.md for the layer, refresh lockfile' },
         ],
         changes: [
             { type: 'new', dev: true, text: { hr: 'FooBar UI je Nuxt layer (extends: [\'foobar-ui\']); dokumentacija je zasebna aplikacija u mapi docs/', en: 'FooBar UI is a Nuxt layer (extends: [\'foobar-ui\']); the documentation is a separate app in docs/' } },
@@ -30,6 +53,10 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.27.0',
         date: '2026-12-26',
+        commits: [
+            { hash: '6cc3daf', date: '2026-12-26', message: 'chore: update component versions and improve InputsFile handling' },
+            { hash: 'b08cb8e', date: '2026-12-26', message: 'feat(block): update ContainersBlock to version 4.0.3; enhance collapsible behavior by maintaining content size during animations' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'InputsFile 1.3.0: sličice slika u popisu (prop thumbnails), ikona prema vrsti datoteke (dokument, tablica, arhiva, kod, PDF, zvuk, video…), lijepljenje datoteka i snimki zaslona s Ctrl+V dok je polje u fokusu (prop paste), ograničenje ukupne veličine (prop maxTotalSize, razlog odbijanja total) i sažetak ispod popisa (broj datoteka, ukupna veličina s trakom popunjenosti i Ukloni sve; prop summary); sve je animirano: povlačenje datoteka preko polja (isprekidani rub kruži oko polja, polje se oboji i podigne, ikona poskakuje), dodavanje (kvačica i „Datoteka dodana” / „N datoteka dodano” u boji potvrde, pa natrag na običan tekst; čitači zaslona to čuju), odbijanje (tresenje u boji greške), datoteke koje ulaze jedna za drugom i izlaze ulijevo, a ostale se pomaknu; poruka o odbijenoj datoteci više ne nestaje kad su u istom ispuštanju i dopuštene datoteke; gumb za uklanjanje ima tooltip', en: 'InputsFile 1.3.0: image thumbnails in the list (thumbnails prop), an icon by file type (document, spreadsheet, archive, code, PDF, audio, video…), pasting files and screenshots with Ctrl+V while the field has focus (paste prop), a total size limit (maxTotalSize prop, rejection reason total) and a summary under the list (file count, total size with a fill bar, and Remove all; summary prop); everything is animated: dragging files over the field (the dashed border runs around it, the field is tinted and lifts, the icon bobs), adding (a check and "File added" / "N files added" in the confirm colour, then back to the normal text; screen readers hear it), rejecting (a shake in the error colour), files entering one after another and leaving to the left while the others move up; the message about a rejected file no longer disappears when the same drop also has allowed files; the remove button has a tooltip' } },
             { type: 'fix', text: { hr: 'Prečaci tipkovnice (Ctrl+K, izbornik desnog klika, konzola debuggera, ListPicker, Markdown editor, vizualni editor slika) više ne bacaju grešku kad preglednik pošalje tipku bez naziva (npr. automatsko popunjavanje): AppRunner 1.1.1, AppContextMenu 1.1.1, AppDebugger 1.2.2, InputsListPicker 1.2.2, InputsMarkdownEditor 1.2.1, AppSettings 1.8.6', en: 'Keyboard shortcuts (Ctrl+K, the context menu, the debugger console, ListPicker, the Markdown editor, the visual image editor) no longer throw when the browser sends a key without a name (e.g. autofill): AppRunner 1.1.1, AppContextMenu 1.1.1, AppDebugger 1.2.2, InputsListPicker 1.2.2, InputsMarkdownEditor 1.2.1, AppSettings 1.8.6' } },

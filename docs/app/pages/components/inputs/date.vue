@@ -2,7 +2,9 @@
     import * as Yup from 'yup';
 
     const exampleValue = ref<string | null>('2026-12-31');
-    const value = ref<string | null>(null);
+    const momentExample = ref<number | null>(new Date(2026, 11, 31, 14, 30).getTime());
+    const value = ref<string | number | null>(null);
+    const time = ref(false);
     const min = ref<string | null>(null);
     const max = ref<string | null>(null);
     const weekStart = ref<number | null>(null);
@@ -29,14 +31,17 @@
     ];
 
     const schema = Yup.object({
-        docsDateValue: Yup.string().nullable().required('Date is required'),
+        docsDateValue: Yup.mixed().nullable().required('Date is required'),
     });
+
+    // the value is a string without time and a number with it, so it starts over
+    watch(time, () => { value.value = null; });
 
     const documentedProps = [
         {
             property: 'v-model / modelValue',
-            description: 'Date as a \'YYYY-MM-DD\' string, null when empty. It has no time or time zone, so the day never shifts.',
-            type: ['string', 'null'],
+            description: 'Date as a \'YYYY-MM-DD\' string, null when empty. It has no time or time zone, so the day never shifts. With time: a timestamp in milliseconds.',
+            type: ['string', 'number', 'null'],
             default: null,
             required: false,
         },
@@ -146,16 +151,23 @@
             required: false,
         },
         {
+            property: 'time',
+            description: 'Picks a time too: after the date in the field and under the calendar. The value is then a timestamp (ms), shown in the time zone of the user.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
             property: 'min',
-            description: 'Earliest allowed date (\'YYYY-MM-DD\'). Earlier days cannot be picked, an earlier typed date becomes this one.',
-            type: 'string',
+            description: 'Earliest allowed date (\'YYYY-MM-DD\'), or an exact moment (timestamp). Earlier days cannot be picked, an earlier typed date becomes this one.',
+            type: ['string', 'number'],
             default: null,
             required: false,
         },
         {
             property: 'max',
-            description: 'Latest allowed date (\'YYYY-MM-DD\'). Later days cannot be picked, a later typed date becomes this one.',
-            type: 'string',
+            description: 'Latest allowed date (\'YYYY-MM-DD\', with time until the end of that day), or an exact moment (timestamp). Later days cannot be picked, a later typed date becomes this one.',
+            type: ['string', 'number'],
             default: null,
             required: false,
         },
@@ -180,6 +192,14 @@
     v-model="date"
     name="date"
     label="Date"
+/>`;
+
+    const timeExample =
+`<InputsDate
+    v-model="startsAt"
+    name="startsAt"
+    label="Starts at"
+    time
 />`;
 
     const validationExampleValue = ref<string | null>(null);
@@ -219,8 +239,9 @@
         { keys: '⇑ / ⇓', action: 'Open the calendar' },
         { keys: 'Arrows', action: 'Move by a day or a week (by a month or year in those views)' },
         { keys: 'PageUp / PageDown', action: 'Previous / next month, with Shift a year' },
+        { keys: 'Arrows (time)', action: 'In the hours and minutes: change the time' },
         { keys: 'Home / End', action: 'First / last day of the week' },
-        { keys: 'Enter', action: 'Pick the marked day, or apply the typed text' },
+        { keys: 'Enter', action: 'Pick the marked day (with time: then the hour and the minutes), or apply the typed text' },
         { keys: 'Escape', action: 'Close the calendar' },
     ];
 
@@ -231,7 +252,7 @@
     ];
 
     const documentedMethods = [
-        { method: 'update(value)', description: 'Sets the date, keeps it within min/max and emits v-model. A string that is not a date is ignored; null clears the input.', parameters: [{ name: 'value', type: 'string | null', description: 'New date (YYYY-MM-DD), or null to clear.', required: true, default: '' }], returns: 'void' },
+        { method: 'update(value)', description: 'Sets the date, keeps it within min/max and emits v-model. A value that is not a date is ignored; null clears the input.', parameters: [{ name: 'value', type: 'string | number | null', description: 'New date (YYYY-MM-DD; with time a timestamp), or null to clear.', required: true, default: '' }], returns: 'void' },
         { method: 'open()', description: 'Opens the calendar. It closes when the input loses focus, so call focus() first.', parameters: [], returns: 'void' },
         { method: 'close()', description: 'Closes the calendar.', parameters: [], returns: 'void' },
         { method: 'focus()', description: 'Focuses the input.', parameters: [], returns: 'void' },
@@ -239,6 +260,7 @@
 
     const pageSections = [
         { id: 'basic-usage', title: 'Basic Usage' },
+        { id: 'date-and-time', title: 'Date & Time' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'keyboard', title: 'Typing & Keyboard' },
         { id: 'validation', title: 'Validation' },
@@ -254,7 +276,7 @@
 
             <template #header>
                 <b>InputsDate</b> is a date field with a calendar. The date can be typed in the format of the app's
-                language or picked by day, month and year; the value is always a <b>YYYY-MM-DD</b> string.
+                language or picked by day, month and year; the value is a <b>YYYY-MM-DD</b> string, or a timestamp with <b>time</b>.
             </template>
 
             <!-- BASIC USAGE -->
@@ -268,6 +290,21 @@
                 </DocsCodeExample>
 
                 <InputsDate v-model="exampleValue" name="basicDate" label="Date"/>
+            </DocsArticleSection>
+
+            <!-- DATE & TIME -->
+            <DocsArticleSection id="date-and-time" title="Date & Time">
+                <template #description>
+                    With <b>time</b> the value is a timestamp in milliseconds. The time can be typed after the date
+                    (<b>31.12.2026 14:30</b>, <b>2:30 PM</b>) or set under the calendar: with the buttons or the mouse wheel,
+                    or by clicking a number to see all hours and minutes. A date without a time gets the current time.
+                </template>
+
+                <DocsCodeExample eyebrow="Example" title="Date and Time" description="A moment, for example the start of an exam.">
+                    {{ timeExample }}
+                </DocsCodeExample>
+
+                <InputsDate v-model="momentExample" name="momentDate" label="Starts at" time/>
             </DocsArticleSection>
 
             <!-- LIVE EXAMPLE -->
@@ -289,6 +326,7 @@
                             <InputsText slim label="Hint" v-model="hint" name="dateHint"/>
                             <InputsText slim label="Placeholder" v-model="placeholder" name="datePlaceholder"/>
 
+                            <InputsCheckBox slim v-model="time" label="Time" name="dateTime"/>
                             <InputsCheckBox slim v-model="required" label="Required" name="dateRequired"/>
                             <InputsCheckBox slim v-model="disabled" label="Disabled" name="dateDisabled"/>
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="dateReadonly"/>
@@ -311,6 +349,7 @@
                             <InputsDate
                                 v-model="value"
                                 name="docsDateValue"
+                                :time="time"
                                 :label="label"
                                 :description="description"
                                 :hint="hint"

@@ -1,5 +1,16 @@
-.light {
-    pre code.hljs {
+/* Code in light mode. The light root has no class of its own, so light is "not inside .dark", or inside a nearer .light
+   (like the dark: variant). The box is for highlighted code: a plain <pre> keeps its own look */
+.light pre,
+pre:has(> code.hljs):not(.dark, .dark *) {
+    padding: 1em;
+    margin: 0.5em 0;
+    overflow: auto;
+    background: color-mix(in srgb, var(--color-UI-bg-light) 50%, transparent);
+    border-radius: 4px;
+}
+
+pre:is(:not(.dark, .dark *), .light *) {
+    code.hljs {
 		color: var(--color-UI-text-dark);
 		background: none;
 		font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
@@ -19,14 +30,6 @@
 		-ms-hyphens: none;
 		hyphens: none;
     }
-    pre {
-		padding: 1em;
-		margin: 0.5em 0;
-		overflow: auto;
-		background: color-mix(in srgb, var(--color-UI-bg-light) 5%, transparent);
-        border-radius: 4px;
-    }
-    
     .hljs-comment,
     .hljs-quote {
         color: var(--color-UI-text-dark);

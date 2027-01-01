@@ -268,7 +268,7 @@ const { value: inputValue, errorMessage, handleBlur, handleChange } = useField(n
 | Need | Use |
 |---|---|
 | Text, number, multi-line or colour input | `InputsText`, `InputsNumber`, `InputsTextArea`, `InputsColor` |
-| A date | `InputsDate` |
+| A date, or a date and time | `InputsDate`, `time` |
 | Pick one or many from a list | `InputsDropdown` (multiselect for many) |
 | Yes/no option in a form | `InputsCheckBox` |
 | Binary mode switch with an icon | `ButtonsToggleButton` |

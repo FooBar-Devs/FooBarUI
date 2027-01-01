@@ -656,10 +656,23 @@
             "from": "Datumi od {min}",
             "until": "Datumi do {max}",
             "between": "Datumi od {min} do {max}",
+            "now": "Sada",
+            "done": "Gotovo",
+            "time": "Vrijeme",
+            "chooseHour": "Odaberi sat",
+            "chooseMinute": "Odaberi minute",
+            "previousHour": "Sat manje",
+            "nextHour": "Sat više",
+            "previousMinute": "Minuta manje",
+            "nextMinute": "Minuta više",
+            "switchPeriod": "Promijeni AM / PM",
+            "backToDays": "Natrag na dane",
             "format": {
                 "day": "dd",
                 "month": "mm",
-                "year": "gggg"
+                "year": "gggg",
+                "hour": "hh",
+                "minute": "mm"
             }
         },
         "color": {
@@ -773,7 +786,10 @@
             "appFont": "Kao u aplikaciji",
             "fontFamily": "Vrsta fonta",
             "letterSpacing": "Razmak između slova",
-            "settings": "Postavke teksta"
+            "settings": "Postavke teksta",
+            "copyCode": "Kopiraj kôd",
+            "codeCopied": "Kôd kopiran",
+            "copyFailed": "Kopiranje nije uspjelo"
         },
         "markdownEditor": {
             "bold": "Podebljano",

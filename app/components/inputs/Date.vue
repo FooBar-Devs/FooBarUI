@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (InputsDate, see utils/componentVersions.ts) -->
+<!-- @version 1.1.1 (InputsDate, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '../../utils/inputs/props';
 
@@ -9,8 +9,8 @@
         // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
         ...inputBaseProps,
 
-        // v-model value: 'YYYY-MM-DD', null when empty
-        modelValue: { type: [String, null] as PropType<string | null>, default: null, required: false },
+        // v-model value: 'YYYY-MM-DD', with time a timestamp in ms; null when empty
+        modelValue: { type: [String, Number, null] as PropType<string | number | null>, default: null, required: false },
 
         // form field props
         name:        { type: String,  default: "",    required: false }, // input name/id (also used for form + validation)
@@ -20,14 +20,15 @@
         icon:        { type: String,  default: "",    required: false }, // Iconify icon
 
         // date behavior props
-        min:         { type: String,  default: null,  required: false }, // earliest allowed date ('YYYY-MM-DD')
-        max:         { type: String,  default: null,  required: false }, // latest allowed date ('YYYY-MM-DD')
+        time:        { type: Boolean, default: false, required: false }, // picks a time too, the value is then a timestamp (ms)
+        min:         { type: [String, Number], default: null, required: false }, // earliest allowed date ('YYYY-MM-DD') or moment (timestamp)
+        max:         { type: [String, Number], default: null, required: false }, // latest allowed date ('YYYY-MM-DD', the whole day) or moment (timestamp)
         weekStart:   { type: Number,  default: null,  required: false }, // first day of the week, 0 = Sunday … 6 = Saturday (null = by language)
         clearable:   { type: Boolean, default: false, required: false }, // shows a Clear button in the calendar
     });
 
     // Vue v-model emit definition
-    const emit = defineEmits<{ (e: 'update:modelValue', value: string | null): void }>();
+    const emit = defineEmits<{ (e: 'update:modelValue', value: string | number | null): void }>();
 
     const themeStore = useThemeStore();
     const { t } = useI18n();
@@ -45,19 +46,22 @@
 
     // form field integration (vee-validate useField)
     const {
-        value: inputValue, // reactive input value ('YYYY-MM-DD' or null)
+        value: inputValue, // reactive input value ('YYYY-MM-DD', a timestamp or null)
         errorMessage,      // validation error message
         handleBlur,        // blur handler for validation trigger
-    } = useField<string | null>(name, undefined, {
+    } = useField<string | number | null>(name, undefined, {
         initialValue: props.modelValue,
     });
 
-    type View = 'days' | 'months' | 'years';
+    type View = 'days' | 'months' | 'years' | 'hours' | 'minutes';
 
     const WEEK_DAYS = 7;
     const GRID_DAYS = 42;      // 6 weeks, so the calendar keeps its height in every month
     const YEARS_PER_PAGE = 12;
-    const GRID_COLUMNS = 3;    // columns of the month and year views
+    const GRID_COLUMNS = 3;    // columns of the month, year and minute views
+    const HOUR_COLUMNS = 4;    // columns of the hour view
+    const MINUTE_STEP = 5;     // minutes between the cells of the minute view (any minute can be typed or stepped to)
+    const MINUTE_MS = 60_000;
     const GAP = 6;             // px between the input and the calendar
     const MARGIN = 8;          // px kept from the window edges
 
@@ -71,6 +75,7 @@
     const today = ref(todayIsoDate());                      // refreshed on every opening
     const cursor = ref(today.value);                        // date the calendar is at: decides the month shown, moved by the keyboard
     const cursorVisible = ref(false);                       // the keyboard moves the cursor: show it, Enter picks it
+    const nowMinutes = ref(0);                              // time of the last opening, used until a time is picked
     const draft = ref<string | null>(null);                 // text being typed; null when the field shows the formatted value
 
     // ------------------------------------------------------------------ language & limits
@@ -85,51 +90,104 @@
     // Numeric date, as shown in the field
     const formatShort = (value: string | null) => format(value, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+    const SHORT_MOMENT = { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' } as const;
+
+    // Numeric date and time of a timestamp, as shown in the field; '' when it is not one
+    const formatMoment = (value: unknown) => splitTimestamp(value)
+        ? new Intl.DateTimeFormat(language.value, SHORT_MOMENT).format(value as number) : '';
+
     // The date format as a placeholder (dd. mm. yyyy.), made from the language's own order and separators
     const formatHint = computed(() => {
-        const labels: Record<string, string> = { day: t('ui.date.format.day'), month: t('ui.date.format.month'), year: t('ui.date.format.year') };
-        return new Intl.DateTimeFormat(language.value, { day: '2-digit', month: '2-digit', year: 'numeric' })
+        const labels: Record<string, string> = {
+            day: t('ui.date.format.day'), month: t('ui.date.format.month'), year: t('ui.date.format.year'),
+            hour: t('ui.date.format.hour'), minute: t('ui.date.format.minute'), dayPeriod: 'AM/PM',
+        };
+        return new Intl.DateTimeFormat(language.value, props.time ? SHORT_MOMENT : { day: '2-digit', month: '2-digit', year: 'numeric' })
             .formatToParts(new Date()).map((part) => labels[part.type] ?? part.value).join('');
     });
 
-    const displayValue = computed(() => draft.value ?? formatShort(inputValue.value));
+    // The value split into its date and its time (minutes after midnight; null without one)
+    const selected = computed<{ date: string; minutes: number | null } | null>(() => {
+        if (props.time) return splitTimestamp(inputValue.value);
+        return isIsoDate(inputValue.value) ? { date: inputValue.value, minutes: null } : null;
+    });
+
+    const displayValue = computed(() => {
+        if (draft.value !== null) return draft.value;
+        return props.time ? formatMoment(inputValue.value) : formatShort(selected.value?.date ?? null);
+    });
+
+    // One limit: its date, and the first and last moment it allows (a date stands for its whole day)
+    const readLimit = (value: unknown, fallback: string) => {
+        const moment = splitTimestamp(value);
+        if (moment) return { date: moment.date, from: value as number, until: value as number, given: true };
+        const given = isIsoDate(value);
+        const date = given ? value : fallback;
+        return { date, from: toTimestamp(date, 0), until: toTimestamp(date, MINUTES_PER_DAY - 1) + MINUTE_MS - 1, given };
+    };
 
     // min/max, swapped if given the wrong way round; without them the whole supported range
     const bounds = computed(() => {
-        const min = isIsoDate(props.min) ? props.min : MIN_ISO_DATE;
-        const max = isIsoDate(props.max) ? props.max : MAX_ISO_DATE;
-        if (min > max) {
-            if (import.meta.dev) console.warn(`[InputsDate:${name.value}] min (${min}) is after max (${max}), swapping them.`);
-            return { min: max, max: min };
+        let min = readLimit(props.min, MIN_ISO_DATE);
+        let max = readLimit(props.max, MAX_ISO_DATE);
+        if (props.time ? min.from > max.until : min.date > max.date) {
+            if (import.meta.dev) console.warn(`[InputsDate:${name.value}] min (${props.min}) is after max (${props.max}), swapping them.`);
+            [min, max] = [max, min];
         }
-        return { min, max };
+        return { min: min.date, max: max.date, from: min.from, until: max.until, hasMin: min.given, hasMax: max.given };
     });
 
     // Keeps a date within min/max
     const clamp = (value: string) => clampIsoDate(value, bounds.value.min, bounds.value.max);
 
-    // Why a date outside min/max cannot be picked
+    // Keeps a moment within min/max
+    const clampMoment = (value: number) => Math.min(Math.max(value, bounds.value.from), bounds.value.until);
+
+    // Why a date outside min/max cannot be picked (with the time, where a limit has one)
     const limitText = computed(() => {
-        const min = isIsoDate(props.min), max = isIsoDate(props.max);
-        const params = { min: formatShort(bounds.value.min), max: formatShort(bounds.value.max) };
-        if (min && max) return t('ui.date.between', params);
-        return min ? t('ui.date.from', params) : t('ui.date.until', params);
+        const { min, max, from, until, hasMin, hasMax } = bounds.value;
+        const exact = props.time && (typeof props.min === 'number' || typeof props.max === 'number');
+        const params = {
+            min: exact ? formatMoment(from) : formatShort(min),
+            max: exact ? formatMoment(until) : formatShort(max),
+        };
+        if (hasMin && hasMax) return t('ui.date.between', params);
+        return hasMin ? t('ui.date.from', params) : t('ui.date.until', params);
     });
 
     // ------------------------------------------------------------------ v-model
 
     // Central update function (syncs local + parent state): keeps the date within min/max, ignores text that is not a date.
     // keepDraft: called while typing, so the typed text stays as it is
-    const update = (value: string | null, keepDraft = false) => {
-        if (value !== null && !isIsoDate(value)) return;
-        const newValue = value === null ? null : clamp(value);
+    const update = (value: string | number | null, keepDraft = false) => {
+        if (value !== null && !(props.time ? splitTimestamp(value) : isIsoDate(value))) return;
+        const newValue = typeof value === 'number' ? clampMoment(value) : value === null ? null : clamp(value);
 
         if (!keepDraft) draft.value = null;
         inputValue.value = newValue;
         if (newValue !== props.modelValue) emit('update:modelValue', newValue);
     };
 
+    // The value for a date: with time a timestamp, at the given time or the one the field is at
+    const valueOf = (date: string, minutes: number | null = null) =>
+        props.time ? toTimestamp(date, minutes ?? currentMinutes.value) : date;
+
     // ------------------------------------------------------------------ typing
+
+    // Reads the typed text as a date, and with time also its time
+    const parseDraft = (text: string) => {
+        if (props.time) return parseTypedDateTime(text, partOrder.value);
+        const date = parseTypedDate(text, partOrder.value);
+        return date ? { date, minutes: null } : null;
+    };
+
+    // Whether the text may still become something else when typed on, so it waits for the commit: a two-digit year
+    // (31.12.20|26), and with time a missing time, minutes (14:|30) or AM / PM
+    const isUnfinished = (text: string, minutes: number | null) => {
+        if (!/\d{4}/.test(text)) return true;
+        if (!props.time) return false;
+        return minutes === null || !/(\d{2}|\d[:.])\d{2}\s*([ap]\.?\s?m\.?)?$/i.test(text.trim()) || (dayPeriods.value && !/m\.?$/i.test(text.trim()));
+    };
 
     // Keeps the typed text and applies it as soon as it is a whole, allowed date
     const handleInput = (event: Event) => {
@@ -138,11 +196,12 @@
         cursorVisible.value = false;
 
         if (!text.trim()) return update(null, true);
-        // a two-digit year may be the start of a longer one (31.12.20|26), so it waits for the commit
-        const value = /\d{4}/.test(text) ? parseTypedDate(text, partOrder.value) : null;
-        if (!value || value !== clamp(value)) return;
+        const typed = parseDraft(text);
+        if (!typed || isUnfinished(text, typed.minutes)) return;
+        const value = valueOf(typed.date, typed.minutes);
+        if (value !== (typeof value === 'number' ? clampMoment(value) : clamp(value))) return;
         update(value, true);
-        cursor.value = value;
+        cursor.value = typed.date;
         view.value = 'days';
     };
 
@@ -150,11 +209,12 @@
     const commitDraft = () => {
         if (draft.value === null) return;
         if (!draft.value.trim()) return update(null);
-        const value = parseTypedDate(draft.value, partOrder.value);
+        if (!show.value) refreshNow(); // a date typed without a time gets the current one
+        const typed = parseDraft(draft.value);
         draft.value = null;
-        if (!value) return;
-        update(value);
-        cursor.value = clamp(value);
+        if (!typed) return;
+        update(valueOf(typed.date, typed.minutes));
+        cursor.value = clamp(typed.date);
     };
 
     // Leaving the field applies the text, then validates
@@ -168,8 +228,8 @@
     // Opens the calendar at the selected date (or today)
     const open = () => {
         if (props.disabled || props.readonly || show.value) return;
-        today.value = todayIsoDate();
-        cursor.value = clamp(isIsoDate(inputValue.value) ? inputValue.value : today.value);
+        refreshNow();
+        cursor.value = clamp(selected.value?.date ?? today.value);
         cursorVisible.value = false;
         view.value = 'days';
         show.value = true;
@@ -217,7 +277,7 @@
             name: format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
             outside: monthKey(date) !== monthKey(first),
             blocked: date !== clamp(date),
-            selected: date === inputValue.value,
+            selected: date === selected.value?.date,
             today: date === today.value,
         }));
         return Array.from({ length: GRID_DAYS / WEEK_DAYS }, (_, index) => days.slice(index * WEEK_DAYS, (index + 1) * WEEK_DAYS));
@@ -226,7 +286,7 @@
     // Months of the year, or years of the page: each with the date the cursor goes to
     const periods = computed(() => {
         const { min, max } = bounds.value;
-        const selected = inputValue.value ?? '';
+        const picked = selected.value?.date ?? '';
 
         if (view.value === 'months') {
             const month = Number(cursor.value.slice(5, 7));
@@ -239,7 +299,7 @@
                     label: format(date, { month: 'short' }),
                     name: format(date, { month: 'long', year: 'numeric' }),
                     blocked: key < monthKey(min) || key > monthKey(max),
-                    selected: monthKey(selected) === key,
+                    selected: monthKey(picked) === key,
                     current: monthKey(today.value) === key,
                     cursor: monthKey(cursor.value) === key,
                 };
@@ -255,7 +315,7 @@
                 label: String(year),
                 name: String(year),
                 blocked: year < yearOf(min) || year > yearOf(max),
-                selected: yearOf(selected) === year,
+                selected: yearOf(picked) === year,
                 current: yearOf(today.value) === year,
                 cursor: yearOf(cursor.value) === year,
             };
@@ -266,11 +326,14 @@
     const title = computed(() => {
         if (view.value === 'days') return format(cursor.value, { month: 'long', year: 'numeric' });
         if (view.value === 'months') return String(yearOf(cursor.value));
+        if (view.value === 'hours') return t('ui.date.chooseHour');
+        if (view.value === 'minutes') return t('ui.date.chooseMinute');
         return `${yearPage(cursor.value)} – ${yearPage(cursor.value) + YEARS_PER_PAGE - 1}`;
     });
 
     // What the title button does ('' in the last level)
     const titleTip = computed(() => {
+        if (isTimeView.value) return t('ui.date.backToDays');
         if (view.value === 'days') return t('ui.date.chooseMonth');
         return view.value === 'months' ? t('ui.date.chooseYear') : '';
     });
@@ -278,6 +341,7 @@
     // Goes from days to months to years
     const zoomOut = () => {
         if (view.value === 'years') return;
+        if (isTimeView.value) { view.value = 'days'; return; }
         view.value = view.value === 'days' ? 'months' : 'years';
     };
 
@@ -289,12 +353,13 @@
 
     // The cursor one page (month, year or 12 years) earlier or later
     const pageTarget = (direction: 1 | -1) => {
-        const months = { days: 1, months: 12, years: YEARS_PER_PAGE * 12 }[view.value];
+        const months = { days: 1, months: 12, years: YEARS_PER_PAGE * 12, hours: 0, minutes: 0 }[view.value];
         return clamp(addIsoMonths(cursor.value, direction * months));
     };
 
     // Whether there is anything to show on the page before / after this one
     const hasPage = (direction: 1 | -1) => {
+        if (isTimeView.value) return false;
         const target = pageTarget(direction);
         if (view.value === 'days') return monthKey(target) !== monthKey(cursor.value);
         if (view.value === 'months') return yearOf(target) !== yearOf(cursor.value);
@@ -304,6 +369,8 @@
     // The arrows next to the title
     const pageButtons = computed(() => {
         const labels = {
+            hours: ['', ''],
+            minutes: ['', ''],
             days:   [t('ui.date.previousMonth'), t('ui.date.nextMonth')],
             months: [t('ui.date.previousYear'),  t('ui.date.nextYear')],
             years:  [t('ui.date.previousYears'), t('ui.date.nextYears')],
@@ -319,11 +386,13 @@
         if (hasPage(direction)) cursor.value = pageTarget(direction);
     };
 
-    // Picks a day and closes the calendar
-    const pick = (date: string) => {
+    // Picks a day and closes the calendar; with time it stays open for the time (the keyboard goes on to the hours)
+    const pick = (date: string, byKeyboard = false) => {
         if (date !== clamp(date)) return;
-        update(date);
-        close();
+        update(valueOf(date));
+        cursor.value = date;
+        if (!props.time) close();
+        else if (byKeyboard) view.value = 'hours';
     };
 
     // Clears the value and closes the calendar
@@ -332,13 +401,110 @@
         close();
     };
 
+    // ------------------------------------------------------------------ time
+
+    const isTimeView = computed(() => view.value === 'hours' || view.value === 'minutes');
+    const dayPeriods = computed(() => usesDayPeriod(language.value));
+
+    // Time the field is at: the picked one, or the current time until there is one
+    const currentMinutes = computed(() => selected.value?.minutes ?? nowMinutes.value);
+
+    // Reads the clock again
+    function refreshNow() {
+        const now = splitTimestamp(Date.now())!;
+        today.value = now.date;
+        nowMinutes.value = now.minutes;
+    }
+
+    const twoDigits = (value: number) => String(value).padStart(2, '0');
+    const periodOf = (minutes: number) => minutes < MINUTES_PER_DAY / 2 ? 'AM' : 'PM';
+
+    // Hour of a time as the language writes it: 14, or 2 with AM / PM next to it
+    const hourLabel = (minutes: number) => {
+        const hour = Math.floor(minutes / 60);
+        return dayPeriods.value ? String(hour % 12 || 12) : twoDigits(hour);
+    };
+
+    // Sets the time; the date stays (an empty field gets the one the calendar is at)
+    const setTime = (minutes: number) => update(toTimestamp(selected.value?.date ?? cursor.value, minutes));
+
+    // Moves the time by minutes, staying on the same day (23:59 goes on to 00:00)
+    const stepTime = (minutes: number) => {
+        commitDraft();
+        const date = selected.value?.date ?? cursor.value;
+        const target = (selected.value ? inputValue.value as number : toTimestamp(date, currentMinutes.value)) + minutes * MINUTE_MS;
+        if (splitTimestamp(target)?.date === date) update(target);
+        else setTime((currentMinutes.value + minutes + MINUTES_PER_DAY) % MINUTES_PER_DAY);
+    };
+
+    // Mouse wheel over the hours or minutes
+    const wheelTime = (event: WheelEvent, minutes: number) => { if (event.deltaY) stepTime(event.deltaY < 0 ? minutes : -minutes); };
+
+    // The two parts of the time under the calendar
+    const timeParts = computed(() => [
+        { view: 'hours' as const, step: 60, label: hourLabel(currentMinutes.value),
+          choose: t('ui.date.chooseHour'), less: t('ui.date.previousHour'), more: t('ui.date.nextHour') },
+        { view: 'minutes' as const, step: 1, label: twoDigits(currentMinutes.value % 60),
+          choose: t('ui.date.chooseMinute'), less: t('ui.date.previousMinute'), more: t('ui.date.nextMinute') },
+    ]);
+
+    // Hours of the day, or minutes of the hour: each with the time it sets
+    const timeCells = computed(() => {
+        const date = selected.value?.date ?? cursor.value;
+        const now = currentMinutes.value;
+        const hours = view.value === 'hours';
+        const hour = Math.floor(now / 60);
+        return Array.from({ length: hours ? 24 : 60 / MINUTE_STEP }, (_, index) => {
+            const minutes = hours ? index * 60 + now % 60 : hour * 60 + index * MINUTE_STEP;
+            const start = toTimestamp(date, hours ? index * 60 : minutes);
+            return {
+                key: index * (hours ? 1 : MINUTE_STEP),
+                minutes,
+                label: hours ? `${hourLabel(minutes)}${dayPeriods.value ? ` ${periodOf(minutes)}` : ''}`
+                    : `${hourLabel(minutes)}:${twoDigits(minutes % 60)}`,
+                blocked: start > bounds.value.until || start + (hours ? 60 : 1) * MINUTE_MS <= bounds.value.from,
+                selected: !!selected.value && (hours ? index === hour : minutes === now),
+            };
+        });
+    });
+
+    // Picks an hour and goes on to the minutes, or picks the minutes and goes back to the days
+    const pickTime = (cell: { minutes: number; blocked: boolean }) => {
+        if (cell.blocked) return;
+        setTime(cell.minutes);
+        view.value = view.value === 'hours' ? 'minutes' : 'days';
+    };
+
+    // Opens the hours or minutes, a second click goes back to the days
+    const toggleTimeView = (target: 'hours' | 'minutes') => {
+        commitDraft();
+        view.value = view.value === target ? 'days' : target;
+    };
+
+    // Sets the current date, with time the current moment
+    const isNowBlocked = computed(() => props.time
+        ? toTimestamp(today.value, nowMinutes.value) !== clampMoment(toTimestamp(today.value, nowMinutes.value))
+        : today.value !== clamp(today.value));
+    const pickNow = () => {
+        refreshNow();
+        if (isNowBlocked.value) return;
+        if (!props.time) return pick(today.value);
+        update(toTimestamp(today.value, nowMinutes.value));
+        cursor.value = today.value;
+        view.value = 'days';
+    };
+
     // ------------------------------------------------------------------ keyboard (the focus stays in the input)
 
     // id of a grid cell, so aria-activedescendant can point at the cursor
     const cellId = (key: string) => `${name.value}-cell-${key}`;
     const activeCell = computed(() => {
         if (!show.value || !cursorVisible.value) return undefined;
-        const length = { days: 10, months: 7, years: 4 }[view.value];
+        if (isTimeView.value) {
+            const cell = timeCells.value.find((item) => item.selected);
+            return cell && cellId(String(cell.key));
+        }
+        const length = { days: 10, months: 7, years: 4, hours: 0, minutes: 0 }[view.value];
         return cellId(cursor.value.slice(0, length));
     });
 
@@ -362,6 +528,13 @@
         }
     };
 
+    // Arrow keys in the hour and minute views change the time right away; 0 for other keys
+    const timeKeyStep = (key: string) => {
+        const [cell, columns] = view.value === 'hours' ? [60, HOUR_COLUMNS] : [MINUTE_STEP, GRID_COLUMNS];
+        const steps: Record<string, number> = { ArrowLeft: -cell, ArrowRight: cell, ArrowUp: -cell * columns, ArrowDown: cell * columns };
+        return steps[key] ?? 0;
+    };
+
     // Enter: applies the typed text, or picks what the cursor is on
     const onEnter = (event: KeyboardEvent) => {
         const typed = draft.value !== null;
@@ -369,7 +542,9 @@
         if (!show.value) return; // a closed calendar lets Enter submit the form
         event.preventDefault();
         if (typed || !cursorVisible.value) close();
-        else if (view.value === 'days') pick(cursor.value);
+        else if (view.value === 'hours') view.value = 'minutes';
+        else if (view.value === 'minutes') close();
+        else if (view.value === 'days') pick(cursor.value, true);
         else zoomIn(cursor.value);
     };
 
@@ -396,6 +571,14 @@
         // while typing, these move the caret or select text
         const caretKey = ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key);
         if (event.ctrlKey || event.metaKey || event.altKey || (caretKey && (draft.value !== null || event.shiftKey))) return;
+
+        if (isTimeView.value) {
+            if (!timeKeyStep(event.key)) return;
+            event.preventDefault();
+            stepTime(timeKeyStep(event.key));
+            cursorVisible.value = true;
+            return;
+        }
 
         if (keyTarget(event) === null) return;
         event.preventDefault();
@@ -428,7 +611,8 @@
         const { offsetWidth: width, offsetHeight: height } = calendarRef.value;
         const below = window.innerHeight - field.bottom - GAP - MARGIN;
         const above = field.top - GAP - MARGIN;
-        const top = height > below && above > below ? field.top - GAP - height : field.bottom + GAP;
+        const free = height > below && above > below ? field.top - GAP - height : field.bottom + GAP;
+        const top = Math.max(MARGIN, Math.min(free, window.innerHeight - height - MARGIN));
         const left = Math.max(MARGIN, Math.min(field.left, window.innerWidth - width - MARGIN));
         position.value = { top: `${top}px`, left: `${left}px` };
     };
@@ -477,6 +661,9 @@
         await nextTick();
         calculatePosition();
     });
+
+    // The views differ in height
+    watch(view, () => { if (show.value) void nextTick(calculatePosition); });
 
     // A field that gets locked cannot keep its calendar open
     watch(() => props.disabled || props.readonly, (locked) => { if (locked) close(); });
@@ -561,111 +748,159 @@
                 </button>
             </div>
 
-            <!-- CALENDAR (mousedown.prevent keeps the focus in the input, so focusout only fires on a real blur) -->
+            <!-- CALENDAR (mousedown.prevent keeps the focus in the input, so focusout only fires on a real blur).
+                 Only the opacity is animated: the position is set after the first render, it must not slide there -->
             <Teleport to="body">
-                <Transition enter-from-class="opacity-0" leave-to-class="opacity-0" enter-active-class="transition-150" leave-active-class="transition-150">
+                <Transition enter-from-class="opacity-0" leave-to-class="opacity-0" enter-active-class="transition-opacity duration-150" leave-active-class="transition-opacity duration-150 pointer-events-none">
+                    <!-- the wrapper holds the place (and, outside the app root, the mode), the card the look: the user's card opacity and blur,
+                         over a tint of its own that keeps the numbers readable above anything -->
                     <div v-if="show" ref="calendarRef" @mousedown.prevent
-                        class="fixed z-10 flex flex-col rounded-lg select-none
-                            text-UI-text-dark dark:text-UI-text-light
-                            bg-UI-bg-light/90 dark:bg-UI-bg-dark/90 backdrop-blur-sm
-                            ring-1 ring-UI-bg-dark/10 dark:ring-UI-bg-light/10 drop-shadow-lg"
-                        :class="[
-                            slim ? 'w-56 gap-1 p-2 text-xs' : 'w-76 gap-2 p-3 text-sm',
-
-                            // teleported: outside the app root, so it needs the mode itself
-                            { 'dark': themeStore.isDarkMode },
-                        ]"
+                        class="fixed z-10 select-none text-UI-text-dark dark:text-UI-text-light"
+                        :class="[slim ? 'w-56 text-xs' : 'w-76 text-sm', { 'dark': themeStore.isDarkMode }]"
                         :style="position">
+                        <ContainersCard variant="glass" shadow :padding="slim ? 'sm' : 'md'" class="bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
 
-                        <!-- HEADER: previous, title, next -->
-                        <div class="flex items-center justify-between gap-1">
-                            <button type="button" tabindex="-1" class="flex-center"
-                                :class="[slim ? 'size-6 text-base' : 'size-8 text-xl', buttonClass({ blocked: !pageButtons.previous.enabled })]"
-                                :aria-disabled="!pageButtons.previous.enabled"
-                                :aria-label="pageButtons.previous.label"
-                                v-tip="pageButtons.previous.enabled ? pageButtons.previous.label : limitText"
-                                @click="turnPage(-1)">
-                                <Icon name="tabler:chevron-left"/>
-                            </button>
+                            <!-- HEADER: previous, title, next -->
+                            <div class="flex items-center justify-between gap-1">
+                                <button v-if="!isTimeView" type="button" tabindex="-1" class="flex-center"
+                                    :class="[slim ? 'size-6 text-base' : 'size-8 text-xl', buttonClass({ blocked: !pageButtons.previous.enabled })]"
+                                    :aria-disabled="!pageButtons.previous.enabled"
+                                    :aria-label="pageButtons.previous.label"
+                                    v-tip="pageButtons.previous.enabled ? pageButtons.previous.label : limitText"
+                                    @click="turnPage(-1)">
+                                    <Icon name="tabler:chevron-left"/>
+                                </button>
 
-                            <button type="button" tabindex="-1" class="px-2 font-semibold whitespace-nowrap first-letter:uppercase"
-                                :class="[slim ? 'h-6' : 'h-8', view === 'years' ? 'cursor-default' : buttonClass()]"
-                                :aria-disabled="view === 'years'" aria-live="polite"
-                                v-tip="titleTip"
-                                @click="zoomOut">
-                                {{ title }}
-                            </button>
+                                <button type="button" tabindex="-1" class="px-2 mx-auto font-semibold whitespace-nowrap first-letter:uppercase"
+                                    :class="[slim ? 'h-6' : 'h-8', view === 'years' ? 'cursor-default' : buttonClass()]"
+                                    :aria-disabled="view === 'years'" aria-live="polite"
+                                    v-tip="titleTip"
+                                    @click="zoomOut">
+                                    {{ title }}
+                                </button>
 
-                            <button type="button" tabindex="-1" class="flex-center"
-                                :class="[slim ? 'size-6 text-base' : 'size-8 text-xl', buttonClass({ blocked: !pageButtons.next.enabled })]"
-                                :aria-disabled="!pageButtons.next.enabled"
-                                :aria-label="pageButtons.next.label"
-                                v-tip="pageButtons.next.enabled ? pageButtons.next.label : limitText"
-                                @click="turnPage(1)">
-                                <Icon name="tabler:chevron-right"/>
-                            </button>
-                        </div>
-
-                        <!-- DAYS -->
-                        <div v-if="view === 'days'" :id="`${name}-grid`" role="grid" :aria-label="title" class="flex flex-col gap-0.5">
-                            <div role="row" class="grid grid-cols-7">
-                                <span v-for="day in weekdays" :key="day.long" role="columnheader" :aria-label="day.long"
-                                    class="flex-center text-2xs uppercase opacity-60" :class="slim ? 'h-5' : 'h-7'">
-                                    {{ day.short }}
-                                </span>
-                            </div>
-                            <div v-for="week in weeks" :key="week[0]!.date" role="row" class="grid grid-cols-7 gap-0.5">
-                                <button v-for="day in week" :key="day.date" :id="cellId(day.date)" type="button" tabindex="-1" role="gridcell"
-                                    class="flex-center"
-                                    :class="[
-                                        slim ? 'h-6' : 'h-9',
-                                        buttonClass({ selected: day.selected, current: day.today, blocked: day.blocked, cursor: cursorVisible && day.date === cursor }),
-                                        { 'opacity-50': day.outside && !day.selected && !day.blocked },
-                                    ]"
-                                    :aria-label="day.name"
-                                    :aria-selected="day.selected"
-                                    :aria-current="day.today ? 'date' : undefined"
-                                    :aria-disabled="day.blocked"
-                                    v-tip="day.blocked ? limitText : ''"
-                                    @click="pick(day.date)">
-                                    {{ day.label }}
+                                <button v-if="!isTimeView" type="button" tabindex="-1" class="flex-center"
+                                    :class="[slim ? 'size-6 text-base' : 'size-8 text-xl', buttonClass({ blocked: !pageButtons.next.enabled })]"
+                                    :aria-disabled="!pageButtons.next.enabled"
+                                    :aria-label="pageButtons.next.label"
+                                    v-tip="pageButtons.next.enabled ? pageButtons.next.label : limitText"
+                                    @click="turnPage(1)">
+                                    <Icon name="tabler:chevron-right"/>
                                 </button>
                             </div>
-                        </div>
 
-                        <!-- MONTHS / YEARS -->
-                        <div v-else :id="`${name}-grid`" role="grid" :aria-label="title" class="grid grid-cols-3 gap-1">
-                            <button v-for="period in periods" :key="period.key" :id="cellId(period.key)" type="button" tabindex="-1" role="gridcell"
-                                class="flex-center first-letter:uppercase"
-                                :class="[
-                                    slim ? 'h-10' : 'h-15',
-                                    buttonClass({ selected: period.selected, current: period.current, blocked: period.blocked, cursor: cursorVisible && period.cursor }),
-                                ]"
-                                :aria-label="period.name"
-                                :aria-selected="period.selected"
-                                :aria-disabled="period.blocked"
-                                v-tip="period.blocked ? limitText : ''"
-                                @click="!period.blocked && zoomIn(period.date)">
-                                {{ period.label }}
-                            </button>
-                        </div>
+                            <!-- DAYS -->
+                            <div v-if="view === 'days'" :id="`${name}-grid`" role="grid" :aria-label="title" class="flex flex-col gap-0.5">
+                                <div role="row" class="grid grid-cols-7">
+                                    <span v-for="day in weekdays" :key="day.long" role="columnheader" :aria-label="day.long"
+                                        class="flex-center text-2xs uppercase opacity-60" :class="slim ? 'h-5' : 'h-7'">
+                                        {{ day.short }}
+                                    </span>
+                                </div>
+                                <div v-for="week in weeks" :key="week[0]!.date" role="row" class="grid grid-cols-7 gap-0.5">
+                                    <button v-for="day in week" :key="day.date" :id="cellId(day.date)" type="button" tabindex="-1" role="gridcell"
+                                        class="flex-center"
+                                        :class="[
+                                            slim ? 'h-6' : 'h-9',
+                                            buttonClass({ selected: day.selected, current: day.today, blocked: day.blocked, cursor: cursorVisible && day.date === cursor }),
+                                            { 'opacity-50': day.outside && !day.selected && !day.blocked },
+                                        ]"
+                                        :aria-label="day.name"
+                                        :aria-selected="day.selected"
+                                        :aria-current="day.today ? 'date' : undefined"
+                                        :aria-disabled="day.blocked"
+                                        v-tip="day.blocked ? limitText : ''"
+                                        @click="pick(day.date)">
+                                        {{ day.label }}
+                                    </button>
+                                </div>
+                            </div>
 
-                        <!-- FOOTER: today, clear -->
-                        <div class="flex items-center justify-between gap-2">
-                            <button type="button" tabindex="-1" class="px-2 text-xs"
-                                :class="[slim ? 'h-6' : 'h-7', buttonClass({ blocked: today !== clamp(today) })]"
-                                :aria-disabled="today !== clamp(today)"
-                                v-tip="today !== clamp(today) ? limitText : ''"
-                                @click="pick(today)">
-                                {{ $t('ui.date.today') }}
-                            </button>
-                            <button v-if="clearable" type="button" tabindex="-1" class="px-2 text-xs"
-                                :class="[slim ? 'h-6' : 'h-7', buttonClass({ blocked: !inputValue })]"
-                                :aria-disabled="!inputValue"
-                                @click="clear">
-                                {{ $t('ui.date.clear') }}
-                            </button>
-                        </div>
+                            <!-- HOURS / MINUTES -->
+                            <div v-else-if="isTimeView" :id="`${name}-grid`" role="grid" :aria-label="title"
+                                class="grid gap-1 tabular-nums" :class="view === 'hours' ? 'grid-cols-4' : 'grid-cols-3'">
+                                <button v-for="cell in timeCells" :key="cell.key" :id="cellId(String(cell.key))" type="button" tabindex="-1" role="gridcell"
+                                    class="flex-center whitespace-nowrap"
+                                    :class="[
+                                        view === 'hours' ? (slim ? 'h-6' : 'h-9') : (slim ? 'h-10' : 'h-15'),
+                                        buttonClass({ selected: cell.selected, blocked: cell.blocked, cursor: cursorVisible && cell.selected }),
+                                    ]"
+                                    :aria-selected="cell.selected"
+                                    :aria-disabled="cell.blocked"
+                                    v-tip="cell.blocked ? limitText : ''"
+                                    @click="pickTime(cell)">
+                                    {{ cell.label }}
+                                </button>
+                            </div>
+
+                            <!-- MONTHS / YEARS -->
+                            <div v-else :id="`${name}-grid`" role="grid" :aria-label="title" class="grid grid-cols-3 gap-1">
+                                <button v-for="period in periods" :key="period.key" :id="cellId(period.key)" type="button" tabindex="-1" role="gridcell"
+                                    class="flex-center first-letter:uppercase"
+                                    :class="[
+                                        slim ? 'h-10' : 'h-15',
+                                        buttonClass({ selected: period.selected, current: period.current, blocked: period.blocked, cursor: cursorVisible && period.cursor }),
+                                    ]"
+                                    :aria-label="period.name"
+                                    :aria-selected="period.selected"
+                                    :aria-disabled="period.blocked"
+                                    v-tip="period.blocked ? limitText : ''"
+                                    @click="!period.blocked && zoomIn(period.date)">
+                                    {{ period.label }}
+                                </button>
+                            </div>
+
+                            <!-- TIME: steps (also the mouse wheel), a click on a number opens all of them -->
+                            <div v-if="time" role="group" :aria-label="$t('ui.date.time')"
+                                class="flex-center gap-0.5 border-t border-UI-bg-dark/10 dark:border-UI-bg-light/10 tabular-nums"
+                                :class="slim ? 'pt-1' : 'pt-2'">
+                                <template v-for="(part, index) in timeParts" :key="part.view">
+                                    <span v-if="index" class="font-semibold opacity-50">:</span>
+                                    <div class="flex items-center" @wheel.prevent="wheelTime($event, part.step)">
+                                        <button type="button" tabindex="-1" class="flex-center" :class="[slim ? 'size-5' : 'size-7', buttonClass()]"
+                                            :aria-label="part.less" v-tip="part.less" @click="stepTime(-part.step)">
+                                            <Icon name="tabler:minus"/>
+                                        </button>
+                                        <button type="button" tabindex="-1" class="flex-center font-semibold"
+                                            :class="[slim ? 'h-6 w-7 text-sm' : 'h-8 w-9 text-lg', buttonClass({ current: view === part.view })]"
+                                            :aria-label="`${part.choose}: ${part.label}`" :aria-pressed="view === part.view" v-tip="part.choose"
+                                            @click="toggleTimeView(part.view)">
+                                            {{ part.label }}
+                                        </button>
+                                        <button type="button" tabindex="-1" class="flex-center" :class="[slim ? 'size-5' : 'size-7', buttonClass()]"
+                                            :aria-label="part.more" v-tip="part.more" @click="stepTime(part.step)">
+                                            <Icon name="tabler:plus"/>
+                                        </button>
+                                    </div>
+                                </template>
+                                <button v-if="dayPeriods" type="button" tabindex="-1" class="px-1 font-semibold" :class="[slim ? 'h-6' : 'h-8', buttonClass()]"
+                                    :aria-label="$t('ui.date.switchPeriod')" v-tip="$t('ui.date.switchPeriod')" @click="stepTime(MINUTES_PER_DAY / 2)">
+                                    {{ periodOf(currentMinutes) }}
+                                </button>
+                            </div>
+
+                            <!-- FOOTER: today / now, clear, done -->
+                            <div class="flex items-center justify-between gap-2">
+                                <button type="button" tabindex="-1" class="px-2 text-xs"
+                                    :class="[slim ? 'h-6' : 'h-7', buttonClass({ blocked: isNowBlocked })]"
+                                    :aria-disabled="isNowBlocked"
+                                    v-tip="isNowBlocked ? limitText : ''"
+                                    @click="pickNow">
+                                    {{ time ? $t('ui.date.now') : $t('ui.date.today') }}
+                                </button>
+                                <button v-if="clearable" type="button" tabindex="-1" class="px-2 text-xs"
+                                    :class="[slim ? 'h-6' : 'h-7', buttonClass({ blocked: !inputValue })]"
+                                    :aria-disabled="!inputValue"
+                                    @click="clear">
+                                    {{ $t('ui.date.clear') }}
+                                </button>
+                                <button v-if="time" type="button" tabindex="-1" class="px-2 text-xs font-semibold"
+                                    :class="[slim ? 'h-6' : 'h-7', buttonClass({ current: true })]"
+                                    @click="close">
+                                    {{ $t('ui.date.done') }}
+                                </button>
+                            </div>
+                        </ContainersCard>
                     </div>
                 </Transition>
             </Teleport>

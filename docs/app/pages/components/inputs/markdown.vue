@@ -46,7 +46,7 @@ const greet = (name) => \`Hello, \${name}!\`;
         ];
 
         const documentedEvents = [
-            { method: 'highlight', description: 'The content was rendered and its code highlighted (after every change).', parameters: [], returns: 'void' },
+            { method: 'highlight', description: 'The content was rendered and its code highlighted. Quick changes render once per frame, a text over 20,000 characters after a pause in typing.', parameters: [], returns: 'void' },
             { method: 'scroll', description: 'The text scrolled.', parameters: [
                 { name: 'position', type: '{ top: number; left: number }', description: 'Scroll position in px.', required: true, default: '' },
             ], returns: 'void' },
@@ -100,7 +100,7 @@ const greet = (name) => \`Hello, \${name}!\`;
 
                 <div class="grid gap-4 grid-cols-1 @3xl/article:grid-cols-2">
                     <DocsPanel icon="tabler:markdown" eyebrow="Source" title="Markdown" body-class="p-4">
-                        <InputsTextArea v-model="content" name="markdownSource" label="Content" :height="440" slim/>
+                        <InputsTextArea v-model="content" name="markdownSource" label="Content" :height="440" :maxlength="10000" slim/>
                     </DocsPanel>
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-0">
                         <div class="h-120">

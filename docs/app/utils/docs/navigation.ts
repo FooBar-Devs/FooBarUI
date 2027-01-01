@@ -91,7 +91,7 @@ export const docsSections: DocsNavSection[] = [
             },
             {
                 title: 'Date Input',
-                description: 'Date field with a calendar, typing in the format of the language, limits & vee-validate integration.',
+                description: 'Date field with a calendar and an optional time, typing in the format of the language, limits & vee-validate integration.',
                 path: '/components/inputs/date',
                 component: 'InputsDate',
                 icon: 'tabler:calendar',

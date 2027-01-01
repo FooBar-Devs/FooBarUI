@@ -1,64 +1,87 @@
-<!-- @version 1.1.1 (InputsMarkdown, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (InputsMarkdown, see utils/componentVersions.ts) -->
 <script lang="ts" setup>
-    import { marked } from 'marked';
-    import { gfmHeadingId } from "marked-gfm-heading-id";
+    // Markdown shown as HTML (sanitized, code highlighted, a copy button on each code block). A text is rendered once and
+    // kept (markdownRender), and a change rewrites only the parts that differ, so an editor's live preview keeps its
+    // pictures and videos while typing; quick changes render once per frame, a large text after a pause in typing
     import type { ComponentPublicInstance } from 'vue';
 
     const props = defineProps({
-        content: {
-            type: String,
-            required: true
-        },
-        showSettings: { type: Boolean, default: false },
-        blend: { type: Boolean, default: true },
+        content:      { type: String, required: true },                     // the Markdown text
+        showSettings: { type: Boolean, default: false, required: false },   // the reading settings button (font, size, spacing)
+        blend:        { type: Boolean, default: true, required: false },    // transparent, full width, no outer margins
     });
 
-    marked.use(gfmHeadingId());
-    marked.setOptions({
-        gfm: true,
-        silent: true
-    });
-
-    const markdown = ref<HTMLElement | null>(null);
-    const scrollContainer = ref<HTMLElement | null>(null);
-
-    async function highlightContent(): Promise<void> {   
-        await wait(0)     
-        const content = props.content;
-
-        // always sanitized: Markdown may contain HTML, and it is shown to other users (exams, courses, scripts)
-        const htmlContent = sanitizeRichHtml(marked(content) as string);
-        await wait(0)
-
-        const markdownElement = markdown.value;
-        if (!markdown.value) return;
-
-        if (markdownElement) markdownElement.innerHTML = htmlContent;
-
-        highlight(markdown.value);
-        
-        emit('highlight');
-    }
-
-    watch(() => props.content,
-        () => {
-            applyHighligth();
-        }
-    );
-    
     const emit = defineEmits<{
         (e: 'highlight'): void;
         (e: 'scroll', position: { top: number; left: number }): void;
     }>();
 
-    onMounted(async () => { 
-        await applyHighligth();
-    });
+    const { t, locale } = useI18n();
 
-    async function applyHighligth() {
-        await highlightContent();
-        await applyCopyCode();
+    // how long a copy button says the code was copied
+    const COPIED_MS = 1000;
+    // how long a large text waits for a pause in typing
+    const LARGE_DELAY_MS = 200;
+
+    const markdown = ref<HTMLElement | null>(null);
+    const scrollContainer = ref<HTMLElement | null>(null);
+
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const copyTimers = new Set<ReturnType<typeof setTimeout>>();
+
+    // Writes the content into the page now (only what changed), then tells the parent
+    function render(): void {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        if (!markdown.value) return;
+        patchMarkdownHtml(markdown.value, renderMarkdown(props.content, t('ui.markdown.copyCode')));
+        emit('highlight');
     }
+
+    // Renders in the next frame (a large text after a pause in typing), so several quick changes render once
+    function scheduleRender(): void {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        if (props.content.length > MARKDOWN_LARGE) timer = setTimeout(render, LARGE_DELAY_MS);
+        else frame = requestAnimationFrame(render);
+    }
+
+    // Renders the content again once the parent's changes are in the page (parents call it, e.g. to restore a scroll)
+    async function applyHighligth(): Promise<void> {
+        await wait(0);
+        render();
+    }
+
+    // A click on a code block's copy button copies its code and says so for a moment
+    async function onClick(event: MouseEvent): Promise<void> {
+        const button = (event.target as Element | null)?.closest<HTMLElement>('[data-copy-code]');
+        if (!button || !markdown.value?.contains(button)) return;
+        const code = button.nextElementSibling?.textContent?.trim() ?? '';
+        try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = t('ui.markdown.codeCopied');
+        } catch {
+            button.textContent = t('ui.markdown.copyFailed');
+        }
+        const reset = setTimeout(() => {
+            copyTimers.delete(reset);
+            button.textContent = t('ui.markdown.copyCode');
+        }, COPIED_MS);
+        copyTimers.add(reset);
+    }
+
+    watch(() => props.content, scheduleRender);
+    // the copy buttons speak the new language
+    watch(locale, render);
+
+    onMounted(render);
+
+    onBeforeUnmount(() => {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        copyTimers.forEach(clearTimeout);
+    });
 
     const themeStore = useThemeStore();
     const settingsOpen = ref(false);
@@ -123,7 +146,7 @@
         </template>
 
         <div ref="scrollContainer" class="wh-full overflow-auto" @scroll="handleScroll">
-            <div ref="markdown" @wheel="handleScaleChange"
+            <div ref="markdown" @wheel="handleScaleChange" @click="onClick"
                 :style="{ fontSize: `${mdFontSize}px`, lineHeight: mdLineHeight, letterSpacing: `${mdLetterSpacing}px`, fontFamily: readingFontCss(mdFontFamily) }"
                 class="md mdSize text-left p-4 h-fit w-fit overflow-auto text-UI-text-dark dark:text-UI-text-light"/>
         </div>

@@ -1,5 +1,6 @@
 // Calendar dates as 'YYYY-MM-DD' strings (InputsDate). Such a date has no time and no time zone, so a day never shifts;
 // the strings also compare in date order (a < b). Calculations go through UTC, where every day has 24 hours.
+// With a time (InputsDate time) the value is a timestamp instead: a moment, split into a date and minutes in the user's zone.
 
 export type DatePartName = 'day' | 'month' | 'year';
 
@@ -104,4 +105,47 @@ export const parseTypedDate = (text: string, order: DatePartName[]): string | nu
         parts[name] = Number(group) + (name === 'year' && group.length === 2 ? 2000 : 0);
     }
     return createIsoDate(parts.year, parts.month, parts.day);
+};
+
+// ------------------------------------------------------------------ date and time
+
+export const MINUTES_PER_DAY = 24 * 60;
+
+// Timestamp (ms) of a date and its minutes after midnight, in the user's time zone
+export const toTimestamp = (date: string, minutes: number) => {
+    const parts = splitIsoDate(date);
+    return parts ? new Date(parts.year, parts.month - 1, parts.day, Math.floor(minutes / 60), minutes % 60).getTime() : NaN;
+};
+
+// Splits a timestamp into its date and minutes after midnight, in the user's time zone; null when it is not one
+export const splitTimestamp = (value: unknown): { date: string; minutes: number } | null => {
+    if (typeof value !== 'number') return null;
+    const moment = new Date(value);
+    const date = createIsoDate(moment.getFullYear(), moment.getMonth() + 1, moment.getDate());
+    return date ? { date, minutes: moment.getHours() * 60 + moment.getMinutes() } : null;
+};
+
+// Whether a language writes the time with AM / PM
+export const usesDayPeriod = (language: string) =>
+    new Intl.DateTimeFormat(language, { hour: 'numeric' }).resolvedOptions().hour12 === true;
+
+// Reads a typed time (14:30, 14.30, 1430, 14, 2:30 PM) as minutes after midnight; null when it is not a (whole) time
+export const parseTypedTime = (text: string): number | null => {
+    const match = text.trim().match(/^(\d{1,2})(?:[:.]?(\d{2}))?\s*(?:([ap])\.?\s?m\.?)?$/i);
+    if (!match) return null;
+    const [hour, minute, period] = [Number(match[1]), Number(match[2] ?? 0), match[3]?.toLowerCase()];
+    if (minute > 59 || hour > 23 || (period && (hour < 1 || hour > 12))) return null;
+    return (period ? hour % 12 + (period === 'p' ? 12 : 0) : hour) * 60 + minute;
+};
+
+// Reads a typed date with an optional time after it (31.12.2026 14:30); minutes is null without a time, the whole result
+// is null when the text is something else
+export const parseTypedDateTime = (text: string, order: DatePartName[]): { date: string; minutes: number | null } | null => {
+    const dateOnly = parseTypedDate(text, order);
+    if (dateOnly) return { date: dateOnly, minutes: null };
+
+    const match = text.trim().match(/^(.*?)[\sT,]+([\d:.]+\s*(?:[ap]\.?\s?m\.?)?)$/i);
+    const date = match ? parseTypedDate(match[1]!, order) : null;
+    const minutes = match ? parseTypedTime(match[2]!) : null;
+    return date && minutes !== null ? { date, minutes } : null;
 };

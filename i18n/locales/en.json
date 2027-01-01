@@ -656,10 +656,23 @@
             "from": "Dates from {min}",
             "until": "Dates until {max}",
             "between": "Dates from {min} to {max}",
+            "now": "Now",
+            "done": "Done",
+            "time": "Time",
+            "chooseHour": "Choose the hour",
+            "chooseMinute": "Choose the minutes",
+            "previousHour": "One hour less",
+            "nextHour": "One hour more",
+            "previousMinute": "One minute less",
+            "nextMinute": "One minute more",
+            "switchPeriod": "Switch AM / PM",
+            "backToDays": "Back to the days",
             "format": {
                 "day": "dd",
                 "month": "mm",
-                "year": "yyyy"
+                "year": "yyyy",
+                "hour": "hh",
+                "minute": "mm"
             }
         },
         "color": {
@@ -773,7 +786,10 @@
             "appFont": "Same as the app",
             "fontFamily": "Font",
             "letterSpacing": "Letter spacing",
-            "settings": "Text settings"
+            "settings": "Text settings",
+            "copyCode": "Copy code",
+            "codeCopied": "Code copied",
+            "copyFailed": "Copying failed"
         },
         "markdownEditor": {
             "bold": "Bold",
