@@ -51,7 +51,6 @@
     const parts = computed(() => props.popup.parts ?? parsePopupMessage(props.popup.message));
     // the details button: admins, a popup with details, not inside the debugger
     const hasDetails = computed(() => !props.detailed && popupDetailsEnabled.value && !!props.popup.details);
-    const detailLines = computed(() => props.popup.details ? popupDetailLines(props.popup.details).map((line) => ({ ...line, label: t(`popups.details.${line.label}`) })) : []);
     const undoState = computed(() => props.popup.id ? popupUndoState(props.popup as PopupItem) : { can: false, reason: 'none' as const });
     const undoLabel = computed(() => props.popup.undoKind === 'redo' ? t('popups.undo.redo') : t('popups.undo.undo'));
     const detailsLabel = computed(() => detailsOpen.value ? t('popups.details.hide') : t('popups.details.show'));
@@ -123,13 +122,7 @@
 
         <!-- SHORT DETAILS (admins): where, the request, the answer; all of it in the debugger -->
         <div v-if="hasDetails && detailsOpen" class="flex flex-col gap-1 max-w-md px-2 pb-2 text-xs font-normal">
-            <dl v-if="detailLines.length" class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
-                <template v-for="line in detailLines" :key="line.label">
-                    <dt class="font-semibold opacity-60">{{ line.label }}</dt>
-                    <dd class="min-w-0 font-mono break-all">{{ line.value }}</dd>
-                </template>
-            </dl>
-            <span v-else class="opacity-60">{{ $t('popups.details.none') }}</span>
+            <AppPopupsDetailLines :details="popup.details!"/>
             <ButtonsButton slim outline color="neutral" class="self-start" text-class="gap-1" @click="openInDebugger()">
                 <Icon name="tabler:terminal-2" class="text-base" aria-hidden="true"/>{{ $t('popups.details.openDebugger') }}
             </ButtonsButton>

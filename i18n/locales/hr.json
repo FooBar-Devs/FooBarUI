@@ -216,7 +216,10 @@
             "title": "Detalji poruke",
             "none": "Bez detalja",
             "copy": "Kopiraj JSON",
-            "copied": "Kopirano"
+            "copied": "Kopirano",
+            "view": "Prikaz detalja",
+            "viewBasic": "Osnovno",
+            "viewJson": "JSON"
         }
     },
     "error": {
@@ -423,15 +426,25 @@
     },
     "versionHistory": {
         "title": "Pregled verzija",
-        "types": {
-            "new": "Novo",
-            "fix": "Ispravak",
-            "improvement": "Poboljšanje"
-        },
         "devOnly": "Samo u razvojnoj verziji",
-        "commits": "Commitova: {count}",
-        "showCommits": "Prikaži commitove",
-        "hideCommits": "Sakrij commitove"
+        "all": "Sve",
+        "commitList": "Commitovi",
+        "search": "Pretraži promjene",
+        "noResults": "Nema promjena za „{query}”",
+        "noNotes": "Za ovu verziju nema bilješki.",
+        "showVersions": "Prikaži ranije verzije izdanja {version}",
+        "hideVersions": "Sakrij ranije verzije izdanja {version}",
+        "showAllVersions": "Prikaži ranije verzije svih izdanja",
+        "hideAllVersions": "Sakrij ranije verzije svih izdanja",
+        "allShownInSearch": "Pretraga prikazuje sve pronađene verzije",
+        "showTimeline": "Prikaži vremensku crtu",
+        "hideTimeline": "Sakrij vremensku crtu",
+        "groups": {
+            "new": "Novo",
+            "improvement": "Poboljšanja",
+            "fix": "Ispravci"
+        },
+        "releases": "Izdanja"
     },
     "reportBug": {
         "preview": {

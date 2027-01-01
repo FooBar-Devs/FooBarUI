@@ -12,7 +12,7 @@
             { property: 'Clear localStorage', description: 'Removes everything saved (stores, themes, settings, seen tours) and reloads.', type: 'action', default: '', required: false },
             { property: 'Saved size', description: "Size of the store's copy in localStorage.", type: '', default: '', required: false },
             { property: 'Console', description: 'Command line to drive the app: themes, settings, store paths, popups, navigation, storage, JS (see Console).', type: 'tab', default: '', required: false },
-            { property: 'Messages', description: 'The last 200 popups with time, filter by type, Clear history; each with Undo / Redo (asks first for one no longer on screen) and its details as JSON, with copy. A popup\'s Open in the debugger opens its message. The history survives a reload of the tab.', type: 'tab', default: '', required: false },
+            { property: 'Messages', description: 'The last 200 popups with time, filter by type, Clear history; each with Undo / Redo (asks first for one no longer on screen) and its details, Basic (the short lines of the popup) or JSON (all of it; the choice is remembered), with Copy JSON. A popup\'s Open in the debugger opens its message. The history survives a reload of the tab.', type: 'tab', default: '', required: false },
         ];
 
         const documentedState = [

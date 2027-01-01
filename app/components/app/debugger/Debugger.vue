@@ -1,4 +1,4 @@
-<!-- @version 1.3.0 (AppDebugger, see utils/componentVersions.ts) -->
+<!-- @version 1.4.0 (AppDebugger, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Development-only debugger (app.vue mounts it lazily when import.meta.dev): browse and edit every Pinia store,
     // and read the popup history (with each popup's details, undo and redo). Toggle: the button at the bottom or Ctrl+Shift+D.
@@ -104,6 +104,12 @@
         const openDetails = ref(new Set<number>());
         const messageList = useTemplateRef<HTMLElement>('messageList');
         const { copy: copyDetails, copied: detailsCopied } = useClipboard({ copiedDuring: 1500 });
+        // how details show: the short lines like on the popup (default) or all of it as JSON (remembered)
+        const detailsView = useLocalStorage<'basic' | 'json'>('debugger-details-view', 'basic');
+        const detailsViews = computed(() => [
+            { value: 'basic', label: t('popups.details.viewBasic'), icon: 'tabler:list-details' },
+            { value: 'json', label: t('popups.details.viewJson'), icon: 'tabler:braces' },
+        ]);
 
         // Opens or closes a message's details
         function toggleDetails(id: number): void {
@@ -250,11 +256,17 @@
                             </div>
                             <div v-if="popup.details && openDetails.has(popup.id)" class="flex flex-col gap-2 ml-20 p-3 rounded-lg text-xs border
                                 border-UI-bg-dark/10 dark:border-UI-bg-light/10">
-                                <ButtonsButton slim outline color="neutral" class="self-end" text-class="gap-1" @click="copyDetails(JSON.stringify(popup.details, null, 2))">
-                                    <Icon :name="detailsCopied ? 'tabler:check' : 'tabler:copy'" class="text-base" aria-hidden="true"/>
-                                    {{ detailsCopied ? $t('popups.details.copied') : $t('popups.details.copy') }}
-                                </ButtonsButton>
-                                <VueJsonPretty :data="popup.details as any" :deep="2" show-length :show-icon="true" class="font-mono"/>
+                                <!-- THE VIEW (basic or JSON) AND COPY -->
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <ButtonsTabs v-model="detailsView" slim :name="`debugger-details-view-${popup.id}`" :tabs="detailsViews"
+                                        :label="$t('popups.details.view')" class="w-fit"/>
+                                    <ButtonsButton slim outline color="neutral" text-class="gap-1" @click="copyDetails(JSON.stringify(popup.details, null, 2))">
+                                        <Icon :name="detailsCopied ? 'tabler:check' : 'tabler:copy'" class="text-base" aria-hidden="true"/>
+                                        {{ detailsCopied ? $t('popups.details.copied') : $t('popups.details.copy') }}
+                                    </ButtonsButton>
+                                </div>
+                                <AppPopupsDetailLines v-if="detailsView === 'basic'" :details="popup.details"/>
+                                <VueJsonPretty v-else :data="popup.details as any" :deep="2" show-length :show-icon="true" class="font-mono"/>
                             </div>
                         </li>
                     </ol>

@@ -11,9 +11,9 @@
         ];
 
         const documentedEntry = [
-            { property: 'version', description: 'Semantic version; 0.x until the first stable release.', type: 'string', default: '', required: true },
-            { property: 'date', description: "Release day as 'YYYY-MM-DD' (one release per day with commits); shown in the current language (9. prosinca 2026. / December 9, 2026). A 'YYYY-MM' month still works.", type: 'string', default: '', required: true },
-            { property: 'commits', description: 'The release\'s commits, oldest first, each on its own day; the dialog lists them under the commit count. Every commit belongs to exactly one release.', type: 'VersionCommit[]', default: 'undefined', required: false },
+            { property: 'version', description: 'Semantic version of the newest commit; 0.x until the first stable release.', type: 'string', default: '', required: true },
+            { property: 'date', description: "Release day as 'YYYY-MM-DD' (of its newest work); shown in the current language (9. prosinca 2026. / December 9, 2026). A 'YYYY-MM' month still works.", type: 'string', default: '', required: true },
+            { property: 'commits', description: 'The release\'s commits, oldest first, each with its own version; the dialog lists them on the Commits tab. Every commit belongs to exactly one release.', type: 'VersionCommit[]', default: 'undefined', required: false },
             { property: 'changes', description: 'The release notes.', type: 'VersionChange[]', default: '', required: true },
         ];
 
@@ -21,12 +21,14 @@
             { property: 'type', description: "'new' (Novo), 'improvement' (Poboljšanje) or 'fix' (Ispravak): icon and colour.", type: "'new' | 'improvement' | 'fix'", default: '', required: true },
             { property: 'text', description: 'One line written for users: { hr, en }, or a plain string (Croatian only). A missing language falls back to Croatian.', type: 'string | { hr: string; en?: string }', default: '', required: true },
             { property: 'dev', description: 'Shown only in development builds (marked with a code icon).', type: 'boolean', default: false, required: false },
+            { property: 'version', description: 'The earlier version of the release the change came with; the dialog shows it on that version. Left out: the newest version. npm run version:next fills it in.', type: 'string', default: '', required: false },
         ];
 
         const documentedCommit = [
+            { property: 'version', description: 'The app version of this commit: every commit has its own (0.24.0, 0.24.1, …).', type: 'string', default: 'undefined', required: false },
             { property: 'hash', description: 'Short git hash.', type: 'string', default: '', required: true },
             { property: 'date', description: "The commit's day as 'YYYY-MM-DD' (author date).", type: 'string', default: '', required: true },
-            { property: 'message', description: 'The commit subject, as written in git.', type: 'string', default: '', required: true },
+            { property: 'message', description: 'The commit subject, as written in git. Leave it out when it is not for the users of the app (the version then shows only its hash).', type: 'string', default: '', required: false },
         ];
 
         const documentedExports = [
@@ -54,12 +56,12 @@
         release: `// utils/versionHistory.ts: add the new release at the top
 export const versionHistory: VersionEntry[] = [
     {
-        version: '0.24.0',
-        date: '2027-01-14',   // one release per day: this day's commits and notes
-        // oldest first, as git has them: git show -s --format='%h %ad %s' --date=short <hash>
+        version: '0.24.2',    // the work in progress: newer than the last commit
+        date: '2027-01-14',
+        // oldest first, each with its own version (npm run version:next adds them)
         commits: [
-            { hash: 'a1b2c3d', date: '2027-01-14', message: 'feat(i18n): Croatian and English' },
-            { hash: 'e4f5a6b', date: '2027-01-14', message: 'fix: dark theme background' },
+            { version: '0.24.0', hash: 'a1b2c3d', date: '2027-01-14', message: 'feat(i18n): Croatian and English' },
+            { version: '0.24.1', hash: 'e4f5a6b', date: '2027-01-14', message: 'fix: dark theme background' },
         ],
         changes: [
             { type: 'new',         text: { hr: 'Višejezičnost: hrvatski i engleski', en: 'Multiple languages: Croatian and English' } },
@@ -70,7 +72,7 @@ export const versionHistory: VersionEntry[] = [
     },
     // ...older releases
 ];
-// appVersion() is now '0.24.0' everywhere`,
+// appVersion() is now '0.24.2' everywhere`,
     };
 </script>
 
@@ -85,9 +87,11 @@ export const versionHistory: VersionEntry[] = [
 
             <DocsArticleSection id="releasing" title="Releasing a Version">
                 <template #description>
-                    One release per day with commits: add an entry at the top of <b>versionHistory</b> with that day's
-                    commits and notes (a new feature or an improvement bumps the minor, a day of fixes only the patch).
-                    Nothing else changes: the pill, the dialog and bug reports read <b>appVersion()</b> from it.
+                    Every commit has its own version. Before a commit run <b>npm run version:next</b>: it adds the missing
+                    commits to <b>versionHistory</b> (in the dialog they are a branch of the release, each with its own notes) and raises the last number, also in package.json, when the last commit
+                    already has the current one. <b>npm run version:next -- minor</b> starts a new release at the top, for a
+                    new feature or an improvement on a new day. Then write the notes. <b>npm run versions:check</b> fails when
+                    the number stayed the same after a commit. The pill, the dialog and bug reports read <b>appVersion()</b>.
                 </template>
                 <DocsCodeExample eyebrow="Pattern" title="New release" description="Newest first." language="typescript">{{ code.release }}</DocsCodeExample>
                 <ButtonsButton slim class="w-fit" @click="history.open()">
@@ -100,8 +104,8 @@ export const versionHistory: VersionEntry[] = [
                 <ul class="flex flex-col gap-1 text-xs list-disc pl-4">
                     <li>Say what changed for the user ("Brisanje teme traži potvrdu"), not how ("refactor ThemeActions").</li>
                     <li>One change per line, in Croatian and (optionally) English as <b>{ hr, en }</b>; group a release by type: new, improvements, fixes.</li>
-                    <li>Developer-only notes get <b>dev: true</b> and stay out of production builds; releases with nothing visible are dropped.</li>
-                    <li>Bump the minor version for features, the patch version for fixes only.</li>
+                    <li>Developer-only notes get <b>dev: true</b> and stay out of production builds; a release with no visible notes and no commits is dropped.</li>
+                    <li>Start a line about a component with its name and new version (<b>InputsDate 1.1.0: …</b>); the dialog sets it apart.</li>
                 </ul>
             </DocsArticleSection>
 

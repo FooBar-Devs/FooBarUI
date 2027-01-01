@@ -122,7 +122,7 @@ export function popupDetailLines(details: T_PopupDetails): { label: string; valu
     const method = error?.method ?? request?.method;
     const url = error?.url ?? request?.url;
     const status = error?.status ?? request?.status ?? undefined;
-    if (method || url) lines.push({ label: 'request', value: [method, url, status !== undefined && status !== null ? `→ ${status}` : ''].filter(Boolean).join(' ') });
+    if (method || url) lines.push({ label: 'request', value: [method, url, status !== undefined && status !== null ? `⇒ ${status}` : ''].filter(Boolean).join(' ') });
     const answer = error?.response ?? request?.response;
     if (answer !== undefined) lines.push({ label: 'answer', value: shortText(typeof answer === 'string' ? answer : JSON.stringify(answer), 300) });
     if (error && error.message && !answer) lines.push({ label: 'error', value: `${error.name}: ${shortText(error.message, 300)}` });

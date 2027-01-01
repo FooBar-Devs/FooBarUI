@@ -472,7 +472,7 @@ popupHistory[0];        // the newest popup (also the closed ones)`,
                     With <b>popupDetailsEnabled</b> every popup keeps its details: where it came from, the failed request
                     with the backend's answer and the stack, the requests just before it, what the action worked with and
                     the app's context. An admin opens the short part with <b>Details</b> on the popup and the whole record
-                    (JSON, with copy) in the debugger's messages. Passwords, tokens and keys are masked everywhere, also inside
+                    (Basic or JSON, with copy) in the debugger's messages. Passwords, tokens and keys are masked everywhere, also inside
                     an error's text. Users without details see only the message.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="details" description="A failed request with a token in its address and a password in its body." language="typescript">{{ code.details }}</DocsCodeExample>

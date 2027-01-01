@@ -1,6 +1,6 @@
 {
     "name": "foobar-ui",
-    "version": "0.30.0",
+    "version": "0.30.2",
     "type": "module",
     "private": true,
     "main": "./nuxt.config.ts",
@@ -17,7 +17,9 @@
         "preview": "nuxt preview docs",
         "prepare": "nuxt prepare docs",
         "i18n:check": "node scripts/i18n-check.mjs",
-        "versions:check": "node scripts/component-versions-check.mjs",
+        "versions:check": "node scripts/component-versions-check.mjs && node scripts/app-version.mjs --check",
+        "version:check": "node scripts/app-version.mjs --check",
+        "version:next": "node scripts/app-version.mjs",
         "typecheck": "vue-tsc --noEmit -p docs/.nuxt/tsconfig.app.json"
     },
     "dependencies": {

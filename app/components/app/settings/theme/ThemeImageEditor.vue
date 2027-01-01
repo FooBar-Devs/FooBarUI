@@ -43,8 +43,9 @@
                     {{ variant === 'light' ? $t('common.lightTheme') : $t('common.darkTheme') }}
                 </p>
 
+                <!-- isolate: the inputs' own layers stay below the sticky heading -->
                 <div v-for="image, i in selectedTheme.images[variant]"
-                    class="flex flex-col gap-1 items-center px-1 pt-1 pb-3 border dark:border-UI-bg-light/25 rounded-lg mt-2">
+                    class="isolate flex flex-col gap-1 items-center px-1 pt-1 pb-3 border dark:border-UI-bg-light/25 rounded-lg mt-2">
 
                     <div class="flex w-full gap-1">
                         <InputsText class="w-full" v-model="image.url" slim

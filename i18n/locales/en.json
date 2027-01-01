@@ -216,7 +216,10 @@
             "title": "Message details",
             "none": "No details",
             "copy": "Copy JSON",
-            "copied": "Copied"
+            "copied": "Copied",
+            "view": "Details view",
+            "viewBasic": "Basic",
+            "viewJson": "JSON"
         }
     },
     "error": {
@@ -423,15 +426,25 @@
     },
     "versionHistory": {
         "title": "Version history",
-        "types": {
-            "new": "New",
-            "fix": "Fix",
-            "improvement": "Improvement"
-        },
         "devOnly": "Development builds only",
-        "commits": "Commits: {count}",
-        "showCommits": "Show commits",
-        "hideCommits": "Hide commits"
+        "all": "All",
+        "commitList": "Commits",
+        "search": "Search the changes",
+        "noResults": "No changes for \"{query}\"",
+        "noNotes": "There are no notes for this version.",
+        "showVersions": "Show the earlier versions of release {version}",
+        "hideVersions": "Hide the earlier versions of release {version}",
+        "showAllVersions": "Show the earlier versions of all releases",
+        "hideAllVersions": "Hide the earlier versions of all releases",
+        "allShownInSearch": "A search shows all the versions it finds",
+        "showTimeline": "Show the timeline",
+        "hideTimeline": "Hide the timeline",
+        "groups": {
+            "new": "New",
+            "improvement": "Improvements",
+            "fix": "Fixes"
+        },
+        "releases": "Releases"
     },
     "reportBug": {
         "preview": {

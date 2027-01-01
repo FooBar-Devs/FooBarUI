@@ -68,18 +68,18 @@ export const componentVersions = {
     ContainersSettingsPopover: { version: '1.0.0', since: '0.25.0', file: 'containers/SettingsPopover.vue'     },
 
     // App (feedback, theming, app features)
-    AppPopups:                 { version: '1.3.2', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
+    AppPopups:                 { version: '1.3.3', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
     AppPromptDialog:           { version: '2.1.1', since: '0.20.0', file: 'app/PromptDialog.vue'               },
     AppTooltip:                { version: '1.2.0', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
     AppContextMenu:            { version: '1.1.1', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
     AppTutorial:               { version: '1.1.1', since: '0.20.0', file: 'app/Tutorial.vue'                   },
     AppBackground:             { version: '2.0.1', since: '0.5.0',  file: 'app/Background.vue'                 },
-    AppSettings:               { version: '1.8.6', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
+    AppSettings:               { version: '1.8.7', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
     AppQuickActions:           { version: '1.5.1', since: '0.2.0',  file: 'app/QuickActions.vue'               },
     AppRunner:                 { version: '1.1.2', since: '0.20.0', file: 'app/Runner.vue'                     },
     AppReportBugDialog:        { version: '1.0.1', since: '0.20.0', file: 'app/report-bug/ReportBugDialog.vue' },
-    AppVersionHistoryDialog:   { version: '1.2.0', since: '0.20.0', file: 'app/VersionHistoryDialog.vue'       },
-    AppDebugger:               { version: '1.3.0', since: '0.20.0', file: 'app/debugger/Debugger.vue'          },
+    AppVersionHistoryDialog:   { version: '2.4.5', since: '0.20.0', file: 'app/VersionHistoryDialog.vue'       },
+    AppDebugger:               { version: '1.4.0', since: '0.20.0', file: 'app/debugger/Debugger.vue'          },
     Logo:                      { version: '1.0.0', since: '0.7.0',  file: 'Logo.vue'                           },
 } as const satisfies Record<string, ComponentVersion>;
 
