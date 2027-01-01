@@ -1,4 +1,4 @@
-<!-- @version 1.2.1 (AppPopups, see utils/componentVersions.ts) -->
+<!-- @version 1.3.2 (AppPopups, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Live popups (bottom-left). Pointer or keyboard focus on them pauses every timer, so there is time to read.
     const hovered = ref(false);
@@ -13,7 +13,7 @@
 
 <template>
     <section :aria-label="$t('popups.region')"
-        class="group/popups fixed bottom-4 left-4 z-10000 flex flex-col items-start max-w-[min(36rem,calc(100vw-2rem))] pointer-events-none"
+        class="fixed bottom-4 left-4 z-10000 flex flex-col items-start max-w-[min(36rem,calc(100vw-2rem))] pointer-events-none"
         @mouseenter="hovered = true" @mouseleave="hovered = false" @focusin="focused = true" @focusout="onFocusOut">
 
         <!-- polite live region: new popups are read out; each item collapses its height when it leaves -->

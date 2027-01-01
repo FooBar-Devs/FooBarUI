@@ -5,6 +5,7 @@ export const useGlobalStore = defineStore("globalStore", () => {
     const debugTab = ref<'stores' | 'messages' | 'console'>('stores'); // the debugger's open tab
     const depth = ref(2);                   // expanded levels in the debugger's state trees
     const storeSelected = ref("globalStore");
+    const debugMessageId = ref<number | null>(null); // the message opened in the debugger's messages (a popup's "open in the debugger")
 
     // debugOpen stays as it is (resetting from the debugger must not close it)
     const $reset = () => {
@@ -17,6 +18,7 @@ export const useGlobalStore = defineStore("globalStore", () => {
         debugTab,
         depth,
         storeSelected,
+        debugMessageId,
         $reset,
     };
 }, {

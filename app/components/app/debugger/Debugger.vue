@@ -1,7 +1,7 @@
-<!-- @version 1.2.2 (AppDebugger, see utils/componentVersions.ts) -->
+<!-- @version 1.3.0 (AppDebugger, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Development-only debugger (app.vue mounts it lazily when import.meta.dev): browse and edit every Pinia store,
-    // and read the popup history. Toggle: the button at the bottom or Ctrl+Shift+D.
+    // and read the popup history (with each popup's details, undo and redo). Toggle: the button at the bottom or Ctrl+Shift+D.
     import type { StoreGeneric } from 'pinia';
     import VueJsonPretty from 'vue-json-pretty';
     import 'vue-json-pretty/lib/styles.css';
@@ -98,6 +98,45 @@
             ? popupHistory
             : popupHistory.filter((popup) => popup.type === messageFilter.value));
         const time = (ms: number) => new Date(ms).toLocaleTimeString(intlLocale());
+        const { t } = useI18n();
+
+        // the messages whose details are open (the one a popup opened starts open and is scrolled to)
+        const openDetails = ref(new Set<number>());
+        const messageList = useTemplateRef<HTMLElement>('messageList');
+        const { copy: copyDetails, copied: detailsCopied } = useClipboard({ copiedDuring: 1500 });
+
+        // Opens or closes a message's details
+        function toggleDetails(id: number): void {
+            const next = new Set(openDetails.value);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            openDetails.value = next;
+        }
+
+        // Undoes (or redoes) a message's change; one no longer on screen asks first, as it may be long ago
+        async function undoMessage(popup: PopupItem): Promise<void> {
+            const live = popups.some((entry) => entry.id === popup.id);
+            if (!live) {
+                const ok = await confirmDialog({
+                    title: t('popups.undo.confirmTitle'),
+                    message: t('popups.undo.confirmMessage', { message: popup.message.replace(/[[\]]/g, ''), time: time(popup.createdAt) }),
+                    confirmText: popup.undoKind === 'redo' ? t('popups.undo.redo') : t('popups.undo.confirm'),
+                    color: 'warning',
+                });
+                if (!ok) return;
+            }
+            await undoPopup(popup.id);
+        }
+
+        // a popup's "open in the debugger": its message opens, the filter shows it, and it scrolls into sight
+        watch(() => [open.value, globalStore.debugMessageId] as const, async ([isOpen, id]) => {
+            if (!isOpen || id === null) return;
+            messageFilter.value = 'all';
+            openDetails.value = new Set([...openDetails.value, id]);
+            globalStore.debugMessageId = null;
+            await nextTick();
+            messageList.value?.querySelector(`[data-message-id="${id}"]`)?.scrollIntoView({ block: 'center', behavior: motionScrollBehavior() });
+        }, { immediate: true });
 
     // #endregion
 </script>
@@ -187,10 +226,36 @@
                     </div>
 
                     <!-- newest first -->
-                    <ol v-if="messages.length" class="flex flex-col gap-2 overflow-y-auto grow min-h-0">
-                        <li v-for="popup in messages" :key="popup.id" class="flex items-start gap-3">
-                            <time class="text-xs font-mono opacity-60 pt-2 shrink-0" :datetime="new Date(popup.createdAt).toISOString()">{{ time(popup.createdAt) }}</time>
-                            <AppPopupsItem :popup="popup" class="w-fit"/>
+                    <ol v-if="messages.length" ref="messageList" class="flex flex-col gap-2 overflow-y-auto grow min-h-0">
+                        <li v-for="popup in messages" :key="popup.id" :data-message-id="popup.id" class="flex flex-col gap-2">
+                            <div class="flex flex-wrap items-start gap-3">
+                                <time class="text-xs font-mono opacity-60 pt-2 shrink-0" :datetime="new Date(popup.createdAt).toISOString()">{{ time(popup.createdAt) }}</time>
+                                <AppPopupsItem :popup="popup" detailed class="w-fit"/>
+                                <div class="flex items-center gap-1 pt-0.5">
+                                    <!-- UNDO / REDO: later too, while nothing newer changed the same objects -->
+                                    <ButtonsButton v-if="popup.undo || popup.restored && popup.subjects" slim outline color="neutral" text-class="gap-1"
+                                        :disabled="!popupUndoState(popup).can"
+                                        v-tip="popupUndoState(popup).can ? undefined : $t(`popups.undo.reasons.${popupUndoState(popup).reason}`)"
+                                        @click="undoMessage(popup)">
+                                        <Icon :name="popup.undoKind === 'redo' ? 'tabler:arrow-forward-up' : 'tabler:arrow-back-up'" class="text-base" aria-hidden="true"/>
+                                        {{ popup.undoKind === 'redo' ? $t('popups.undo.redo') : $t('popups.undo.undo') }}
+                                    </ButtonsButton>
+                                    <!-- DETAILS -->
+                                    <ButtonsButton v-if="popup.details" slim outline color="neutral" text-class="gap-1" :aria-expanded="openDetails.has(popup.id)"
+                                        @click="toggleDetails(popup.id)">
+                                        <Icon name="tabler:chevron-right" class="text-base transition-150" :class="{ 'rotate-90': openDetails.has(popup.id) }" aria-hidden="true"/>
+                                        {{ openDetails.has(popup.id) ? $t('popups.details.hide') : $t('popups.details.show') }}
+                                    </ButtonsButton>
+                                </div>
+                            </div>
+                            <div v-if="popup.details && openDetails.has(popup.id)" class="flex flex-col gap-2 ml-20 p-3 rounded-lg text-xs border
+                                border-UI-bg-dark/10 dark:border-UI-bg-light/10">
+                                <ButtonsButton slim outline color="neutral" class="self-end" text-class="gap-1" @click="copyDetails(JSON.stringify(popup.details, null, 2))">
+                                    <Icon :name="detailsCopied ? 'tabler:check' : 'tabler:copy'" class="text-base" aria-hidden="true"/>
+                                    {{ detailsCopied ? $t('popups.details.copied') : $t('popups.details.copy') }}
+                                </ButtonsButton>
+                                <VueJsonPretty :data="popup.details as any" :deep="2" show-length :show-icon="true" class="font-mono"/>
+                            </div>
                         </li>
                     </ol>
                     <p v-else class="text-sm opacity-60">No messages{{ messageFilter === 'all' ? '' : ` of type ${messageFilter}` }}.</p>

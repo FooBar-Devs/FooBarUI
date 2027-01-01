@@ -185,7 +185,39 @@
     "popups": {
         "region": "Obavijesti",
         "dismiss": "Zatvori obavijest",
-        "dismissAll": "Zatvori sve ({count})"
+        "dismissAll": "Zatvori sve ({count})",
+        "undo": {
+            "undo": "Poništi",
+            "redo": "Ponovi",
+            "done": "Poništeno: {message}",
+            "redone": "Ponovljeno: {message}",
+            "failed": "Poništavanje nije uspjelo: {detail}",
+            "retry": "pokušaj ponovno",
+            "reasons": {
+                "none": "Ova radnja se ne može poništiti",
+                "done": "Već je poništeno",
+                "stale": "Objekt je poslije promijenjen, pa se ova radnja više ne može poništiti",
+                "restored": "Nakon osvježavanja stranice poništavanje više nije dostupno",
+                "busy": "Poništavanje je u tijeku"
+            },
+            "confirmTitle": "Poništiti stariju radnju?",
+            "confirmMessage": "[{message}] od {time}. Radnja će se vratiti kao da nije napravljena.",
+            "confirm": "Poništi"
+        },
+        "details": {
+            "show": "Detalji",
+            "hide": "Sakrij detalje",
+            "openDebugger": "Otvori u Debuggeru",
+            "where": "Mjesto",
+            "request": "Zahtjev",
+            "answer": "Odgovor",
+            "error": "Greška",
+            "time": "Trajanje",
+            "title": "Detalji poruke",
+            "none": "Bez detalja",
+            "copy": "Kopiraj JSON",
+            "copied": "Kopirano"
+        }
     },
     "error": {
         "notFound": "Stranica nije pronađena",

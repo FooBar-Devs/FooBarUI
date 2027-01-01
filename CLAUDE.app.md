@@ -60,6 +60,7 @@ These come from the layer. Check its `nuxt.config.ts` and the app's own before r
 - **Utils** hold pure functions grouped by topic (`utils/<topic>.ts` or `utils/<topic>/…`). Pure logic belongs here so it can be tested without the UI.
 - **Types**: global types go in `types/*.d.ts` inside `declare global`.
 - **Messages**: popup texts are constants in `utils/messages/*_msgs.ts`.
+- **Popup details and undo**: in development every popup has details (`plugins/popupDetails.client.ts`). To show them to admins, set `popupDetailsEnabled` while an admin is signed in, call `keepPopupHistory(sessionStorage)`, and call `forgetPopupHistory()` on sign-out. Give reversible actions an `undo` with `subjects` (see the popups docs).
 - **Server** (`server/`), if present: Nitro API routes only. Never put secrets in client code or in `public/`.
 
 ## Before you build: reuse

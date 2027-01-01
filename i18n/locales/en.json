@@ -185,7 +185,39 @@
     "popups": {
         "region": "Notifications",
         "dismiss": "Close notification",
-        "dismissAll": "Close all ({count})"
+        "dismissAll": "Close all ({count})",
+        "undo": {
+            "undo": "Undo",
+            "redo": "Redo",
+            "done": "Undone: {message}",
+            "redone": "Redone: {message}",
+            "failed": "Could not undo: {detail}",
+            "retry": "try again",
+            "reasons": {
+                "none": "This action cannot be undone",
+                "done": "Already undone",
+                "stale": "The object was changed later, so this action can no longer be undone",
+                "restored": "Undo is no longer available after the page was reloaded",
+                "busy": "An undo is running"
+            },
+            "confirmTitle": "Undo an older action?",
+            "confirmMessage": "[{message}] from {time}. The action will be reverted as if it had not happened.",
+            "confirm": "Undo"
+        },
+        "details": {
+            "show": "Details",
+            "hide": "Hide details",
+            "openDebugger": "Open in the debugger",
+            "where": "Where",
+            "request": "Request",
+            "answer": "Answer",
+            "error": "Error",
+            "time": "Duration",
+            "title": "Message details",
+            "none": "No details",
+            "copy": "Copy JSON",
+            "copied": "Copied"
+        }
     },
     "error": {
         "notFound": "Page not found",
