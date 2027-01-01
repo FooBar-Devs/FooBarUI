@@ -14,6 +14,7 @@
     const icon = computed(() => props.icon ?? findDocsItem(route.path)?.icon);
     // version of the documented component or guide (utils/componentVersions.ts), when the nav item names one
     const version = computed(() => docsItemVersion(findDocsItem(route.path)));
+    const wip = computed(() => docsItemWip(findDocsItem(route.path)));
     const versionKind = computed(() => findDocsItem(route.path)?.guide ? 'Guide' : 'Component');
 </script>
 
@@ -35,10 +36,21 @@
                     v-tip="`${versionKind} version · since app ${version.since}`">
                     <span class="text-xs font-mono tabular-nums">v{{ version.version }}</span>
                 </TextMark>
+                <DocsWipMark v-if="wip"/>
             </div>
             <p class="text-justify">
                 <slot name="header"/>
             </p>
+
+            <!-- WORK IN PROGRESS: what is still open -->
+            <div v-if="wip" class="flex items-start gap-2 p-3 rounded-lg text-xs bg-UI-warning-light/10 dark:bg-UI-warning-dark/10
+                    border border-UI-warning-light/25 dark:border-UI-warning-dark/25">
+                <Icon name="tabler:barrier-block" aria-hidden="true" class="shrink-0 text-base text-UI-warning-light dark:text-UI-warning-dark"/>
+                <div class="flex flex-col gap-1 min-w-0">
+                    <p>Work in progress: added from Educoder, not reviewed in detail yet. Props and looks may still change.</p>
+                    <slot name="wip"/>
+                </div>
+            </div>
         </header>
 
         <slot/>

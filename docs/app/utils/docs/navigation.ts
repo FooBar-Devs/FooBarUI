@@ -5,6 +5,7 @@ export interface DocsNavItem {
     icon: string;
     component?: VersionedComponent; // shows its version (utils/componentVersions.ts) in the navigation and on the page
     guide?: VersionedGuide;         // same for a guide page (guideVersions)
+    wip?: boolean;                  // work in progress, for a page without a component (a component says it in its version)
 }
 
 // Version entry of a docs page (component or guide), if it has one
@@ -12,6 +13,9 @@ export const docsItemVersion = (item?: DocsNavItem): ComponentVersion | undefine
     item?.component ? componentVersions[item.component]
         : item?.guide ? guideVersions[item.guide]
         : undefined;
+
+// Whether the page documents something still in progress (not yet reviewed in detail)
+export const docsItemWip = (item?: DocsNavItem): boolean => !!item?.wip || !!docsItemVersion(item)?.wip;
 
 export interface DocsNavSection {
     title: string;
@@ -21,7 +25,7 @@ export interface DocsNavSection {
 }
 
 // The docs navigation, in reading order: guidelines first, then the components (inputs ⇒ helpers ⇒ buttons ⇒ text ⇒
-// containers ⇒ feedback), then the app-wide features (theming, app tools). New pages go into the section that fits.
+// motion ⇒ data ⇒ containers ⇒ feedback), then the app-wide features (theming, app tools) and the helpers (functions). New pages go into the section that fits.
 export const docsSections: DocsNavSection[] = [
     {
         title: '',
@@ -159,6 +163,27 @@ export const docsSections: DocsNavSection[] = [
                 component: 'InputsMonacoEditorWrapper',
                 icon: 'tabler:code',
             },
+            {
+                title: 'Rating',
+                description: 'A value as stars or growing bars: halves, a decimal maximum, colours along the scale, keyboard.',
+                path: '/components/inputs/rating',
+                component: 'InputsRating',
+                icon: 'tabler:star',
+            },
+            {
+                title: 'Chip Picker',
+                description: 'Chosen things as chips with a remove button, and a search to add more.',
+                path: '/components/inputs/chippicker',
+                component: 'InputsChipPicker',
+                icon: 'tabler:tags',
+            },
+            {
+                title: 'Loading Swap',
+                description: 'Replaces a button with a spinner in the same place while something is being saved.',
+                path: '/components/inputs/loading',
+                component: 'InputsLoading',
+                icon: 'tabler:loader-2',
+            },
         ],
     },
     {
@@ -257,6 +282,69 @@ export const docsSections: DocsNavSection[] = [
                 component: 'TextLine',
                 icon: 'tabler:separator',
             },
+            {
+                title: 'Ping',
+                description: 'A pulsing dot that points to something new.',
+                path: '/components/text/ping',
+                component: 'TextPing',
+                icon: 'tabler:point',
+            },
+        ],
+    },
+    {
+        title: 'Motion',
+        icon: 'tabler:transition-right',
+        description: 'Animated showing, hiding and swapping of content',
+        items: [
+            {
+                title: 'Collapse',
+                description: 'Opens and closes its content with an animated height; the gap of the parent moves with it.',
+                path: '/components/motion/collapse',
+                component: 'MotionCollapse',
+                icon: 'tabler:arrow-autofit-height',
+            },
+            {
+                title: 'Swap',
+                description: 'Fades one content into another and moves the height between them.',
+                path: '/components/motion/swap',
+                component: 'MotionSwap',
+                icon: 'tabler:transition-bottom',
+            },
+        ],
+    },
+    {
+        title: 'Data',
+        icon: 'tabler:chart-donut',
+        description: 'Values, progress and time',
+        items: [
+            {
+                title: 'Progress Bar',
+                description: 'A value on a horizontal scale: one colour or red to green, with a marker.',
+                path: '/components/data/progressbar',
+                component: 'DataProgressBar',
+                icon: 'tabler:progress',
+            },
+            {
+                title: 'Progress Circle',
+                description: 'A value as a ring with the number in the middle and the parts of the scale inside.',
+                path: '/components/data/progresscircle',
+                component: 'DataProgressCircle',
+                icon: 'tabler:chart-donut',
+            },
+            {
+                title: 'Countdown',
+                description: 'Time left until a moment; red near the end, an event at zero.',
+                path: '/components/data/countdown',
+                component: 'DataCountdown',
+                icon: 'tabler:hourglass',
+            },
+            {
+                title: 'Activity Grid',
+                description: 'A calendar of days as squares, darker with more activity, with keyboard selection.',
+                path: '/components/data/activitygrid',
+                component: 'DataActivityGrid',
+                icon: 'tabler:calendar-stats',
+            },
         ],
     },
     {
@@ -326,6 +414,20 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/containers/settingspopover',
                 component: 'ContainersSettingsPopover',
                 icon: 'tabler:adjustments',
+            },
+            {
+                title: 'Resize Handle',
+                description: 'A handle between two parts that moves their border by dragging or with the arrow keys.',
+                path: '/components/containers/resizehandle',
+                component: 'ContainersResizeHandle',
+                icon: 'tabler:arrows-move-horizontal',
+            },
+            {
+                title: 'Media Gallery',
+                description: 'Pictures or videos in a grid, a row, a stack or a carousel, with captions.',
+                path: '/components/containers/mediagallery',
+                component: 'ContainersMediaGallery',
+                icon: 'tabler:library-photo',
             },
         ],
     },
@@ -445,6 +547,97 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/app/debugger',
                 component: 'AppDebugger',
                 icon: 'tabler:terminal-2',
+            },
+            {
+                title: 'Navigation',
+                description: 'Sidebar menu of icons whose names slide out: groups, bottom entries, folding, hover and locked modes.',
+                path: '/components/app/navigation',
+                component: 'AppNavigation',
+                icon: 'tabler:layout-sidebar',
+            },
+            {
+                title: 'Page Panels',
+                description: 'A page area with padding and a button that lets its blocks fill the whole space.',
+                path: '/components/app/pagepanels',
+                component: 'AppPagePanels',
+                icon: 'tabler:arrows-maximize',
+            },
+            {
+                title: 'Page Loading',
+                description: 'A bar and a note while the code of the next page is loading.',
+                path: '/components/app/pageloading',
+                component: 'AppPageLoading',
+                icon: 'tabler:loader',
+            },
+            {
+                title: 'Image Crop',
+                description: 'Dialog that crops an image to given proportions: drag, zoom, turn, keyboard.',
+                path: '/components/app/imagecrop',
+                component: 'AppImageCropDialog',
+                icon: 'tabler:crop',
+            },
+        ],
+    },
+    {
+        title: 'Helpers',
+        icon: 'tabler:function',
+        description: 'Functions to use in pages and components',
+        items: [
+            {
+                title: 'useDraftHistory',
+                description: 'Undo and redo for anything that is edited in place, also with Ctrl+Z.',
+                path: '/components/helpers/drafthistory',
+                wip: true,
+                icon: 'tabler:arrow-back-up',
+            },
+            {
+                title: 'useLeaveGuard',
+                description: 'Asks before a page with unsaved changes is left.',
+                path: '/components/helpers/leaveguard',
+                wip: true,
+                icon: 'tabler:door-exit',
+            },
+            {
+                title: 'usePanelsLayout',
+                description: 'Remembers the layout of ContainersPanels under a key that can change.',
+                path: '/components/helpers/panelslayout',
+                wip: true,
+                icon: 'tabler:layout-board',
+            },
+            {
+                title: 'copyText',
+                description: 'Copies a text and says so in a popup.',
+                path: '/components/helpers/copytext',
+                wip: true,
+                icon: 'tabler:copy',
+            },
+            {
+                title: 'downloadFile',
+                description: 'Saves a text or a blob as a file on the computer.',
+                path: '/components/helpers/downloadfile',
+                wip: true,
+                icon: 'tabler:download',
+            },
+            {
+                title: 'markText',
+                description: 'Marks every place of a searched text inside an element.',
+                path: '/components/helpers/marktext',
+                wip: true,
+                icon: 'tabler:highlight',
+            },
+            {
+                title: 'openAreaMenu',
+                description: 'A context menu for the empty part of a list or a card.',
+                path: '/components/helpers/areamenu',
+                wip: true,
+                icon: 'tabler:menu-2',
+            },
+            {
+                title: 'Chunk Reload',
+                description: 'Reloads the page once when a new deploy has replaced the files it needs.',
+                path: '/components/helpers/chunkreload',
+                wip: true,
+                icon: 'tabler:refresh-alert',
             },
         ],
     },

@@ -18,5 +18,7 @@
             :class="isActive(item.path) ? 'text-UI-primary-light dark:text-UI-primary-dark' : 'opacity-60'"/>
 
         <p class="text-sm" :class="isActive(item.path) ? 'font-semibold' : ''">{{ item.title }}</p>
+
+        <DocsWipMark v-if="docsItemWip(item)" icon-only class="ml-auto"/>
     </div>
 </template>

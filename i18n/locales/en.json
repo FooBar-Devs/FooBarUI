@@ -495,6 +495,10 @@
             "error": "Error while loading the theme!",
             "nameExists": "A theme with the same name already exists!",
             "invalidFormat": "Invalid theme format!"
+        },
+        "clipboard": {
+            "copied": "Copied: [{text}]",
+            "copyError": "Not copied: the browser does not allow clipboard access"
         }
     },
     "themes": {
@@ -894,6 +898,75 @@
         },
         "video": {
             "video": "Video"
+        },
+        "rating": {
+            "label": "Rating",
+            "none": "No rating",
+            "value": "{value} of {max}"
+        },
+        "chipPicker": {
+            "add": "Add",
+            "addOne": "Add {name}",
+            "search": "Search",
+            "noMatches": "No results.",
+            "nothingLeft": "Everything is already added.",
+            "more": "{n} more, narrow the search.",
+            "open": "Open",
+            "copy": "Copy the name"
+        },
+        "pageLoading": {
+            "title": "Loading the page…",
+            "why": "The page opens for the first time, so its code is still being downloaded.",
+            "menuBusy": "Wait, the chosen page is loading."
+        },
+        "pagePanels": {
+            "expand": "Expand to full space",
+            "shrink": "Restore spacing around content"
+        },
+        "navigation": {
+            "label": "Main menu",
+            "show": "Show the sidebar",
+            "hide": "Hide the sidebar"
+        },
+        "leaveGuard": {
+            "title": "Leave unsaved changes?",
+            "message": "The changes are not saved. If you leave the page, they will be lost.",
+            "leave": "Leave without saving",
+            "stay": "Stay"
+        },
+        "countdown": {
+            "label": "Time left",
+            "noLimit": "No limit"
+        },
+        "gallery": {
+            "carousel": "Picture or video carousel",
+            "previous": "Previous",
+            "next": "Next",
+            "position": "{n} / {total}",
+            "show": "Show no. {n}",
+            "thumbnails": "Thumbnails",
+            "empty": "No pictures or videos."
+        },
+        "imageCrop": {
+            "title": "Crop the image",
+            "close": "Close image cropping",
+            "stage": "Move the selected part of the image",
+            "alt": "The whole image with a movable crop",
+            "loading": "Loading the image…",
+            "hint": "Drag the frame or move it with the arrow keys; + and - change the zoom.",
+            "zoom": "Image zoom",
+            "rotate": "Rotate 90°",
+            "apply": "Apply",
+            "noImage": "No image is chosen.",
+            "loadFailed": "The image can't be loaded. If its server does not allow access (CORS), upload it from your device.",
+            "cropFailed": "The crop can't be saved. If the image's server does not allow access (CORS), upload it from your device."
+        },
+        "activity": {
+            "label": "Activity calendar",
+            "day": "{date}: {count}",
+            "future": "{date}: a future day",
+            "less": "Less",
+            "more": "More"
         }
     },
     "dialog": {

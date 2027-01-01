@@ -1,4 +1,4 @@
-<!-- @version 1.1.1 (GuideCode, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (GuideCode, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'stack', title: 'Stack' },
@@ -47,7 +47,9 @@ app/
 │  ├─ buttons/              buttons (Button, ToggleButton, CollapseButton, Tabs)
 │  ├─ inputs/               form controls (Text, Number, Dropdown, CheckBox, Color…)
 │  │  └─ helpers/           building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
-│  ├─ text/                 inline text elements (Mark, Line)
+│  ├─ text/                 inline text elements (Mark, Line, Ping)
+│  ├─ motion/               animated showing and swapping of content (Collapse, Swap)
+│  ├─ data/                 values, progress and time (ProgressBar, ProgressCircle, Countdown, ActivityGrid)
 │  ├─ containers/           layout containers (Block, ResizableDiv, BGEffect, ImagePreview)
 │  └─ docs/                 documentation site (shell, article, components)
 ├─ composables/             shared reactive helpers (useTooltip, usePopups)
@@ -558,6 +560,7 @@ export const guideVersions = {
                     <li>Write the same number in the <b>&lt;!-- @version x.y.z --&gt;</b> comment on the first line of the component's file.</li>
                     <li><b>Every change bumps, at least the patch</b>: even a one-class style tweak (a colour, a line height, a blur) raises x.y.<b>Z</b>. Changes made together are one bump (the highest kind among them); a later change bumps again, also within the same app release.</li>
                     <li>A new component starts at <b>1.0.0</b> with <b>since</b> set to the current app version, gets the comment, and its nav entry gets <b>component</b> (guides: <b>guide</b>).</li>
+                    <li>A component that is not reviewed in detail yet is <b>work in progress</b>: version 0.x, <b>wip: true</b> in the registry and “work in progress” in the comment. The docs mark it; after the review remove both and set 1.0.0. A page without a component (a helper) has <b>wip: true</b> in its nav entry.</li>
                     <li>Child parts of a component (<b>panels/Group.vue</b>, <b>ContextMenuList.vue</b>) are not versioned on their own; they carry <b>&lt;!-- @version-of Parent --&gt;</b> and a change in them bumps the parent.</li>
                     <li>Mention the change and the new number in <b>docs/app/utils/versionHistory.ts</b> (e.g. "ContainersBlock 3.0.0: …"), especially for a major.</li>
                     <li>Run <b>npm run versions:check</b>: it fails when a comment and the registry disagree, a file is missing, or a component has no comment.</li>

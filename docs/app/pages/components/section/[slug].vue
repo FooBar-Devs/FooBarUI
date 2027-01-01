@@ -37,6 +37,7 @@
                             <span class="flex items-center gap-2">
                                 <Icon :name="item.icon" aria-hidden="true" class="shrink-0 size-5 text-UI-primary-light dark:text-UI-primary-dark"/>
                                 <span class="grow min-w-0 truncate font-semibold">{{ item.title }}</span>
+                                <DocsWipMark v-if="docsItemWip(item)" icon-only/>
                                 <span v-if="docsItemVersion(item)" class="shrink-0 text-xs font-mono tabular-nums opacity-50"
                                     :aria-label="`v${docsItemVersion(item)!.version}`">
                                     {{ docsItemVersion(item)!.version }}

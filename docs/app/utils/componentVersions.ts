@@ -9,6 +9,9 @@
 // since    the app version the component first appeared in
 // file     path relative to app/components (guides: relative to docs/app/pages)
 //
+// wip      work in progress: added, but not yet reviewed in detail (0.x; the docs mark it). The file's first line says it too;
+//          after the review remove both and set the version to 1.0.0
+//
 // Starting numbers come from the version history: 1.0.0 at introduction, +1 minor for every later release that improved
 // the component, +1 patch for a fix-only release, +1 major when it was moved or renamed.
 //
@@ -21,6 +24,7 @@ export interface ComponentVersion {
     version: string;
     since: string;
     file: string;
+    wip?: boolean;
 }
 
 export const componentVersions = {
@@ -38,6 +42,9 @@ export const componentVersions = {
     InputsMarkdown:            { version: '1.2.0', since: '0.25.0', file: 'inputs/Markdown.vue'                },
     InputsMarkdownEditor:      { version: '1.2.1', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
     InputsMonacoEditorWrapper: { version: '1.0.1', since: '0.25.0', file: 'inputs/MonacoEditorWrapper.vue'     },
+    InputsRating:              { version: '0.1.0', since: '0.30.3', file: 'inputs/Rating.vue', wip: true },
+    InputsChipPicker:          { version: '0.1.0', since: '0.30.3', file: 'inputs/ChipPicker.vue', wip: true },
+    InputsLoading:             { version: '0.1.0', since: '0.30.3', file: 'inputs/Loading.vue', wip: true },
 
     // Input helpers
     InputsHelpersInputWrapper: { version: '2.2.0', since: '0.5.0',  file: 'inputs/helpers/InputWrapper.vue'    },
@@ -55,9 +62,20 @@ export const componentVersions = {
     // Text
     TextMark:                  { version: '1.1.0', since: '0.14.0', file: 'text/Mark.vue'                      },
     TextLine:                  { version: '1.1.0', since: '0.4.0',  file: 'text/Line.vue'                      },
+    TextPing:                  { version: '0.1.0', since: '0.30.3', file: 'text/Ping.vue', wip: true },
+
+    // Motion
+    MotionCollapse:            { version: '0.1.0', since: '0.30.3', file: 'motion/Collapse.vue', wip: true },
+    MotionSwap:                { version: '0.1.0', since: '0.30.3', file: 'motion/Swap.vue', wip: true },
+
+    // Data
+    DataProgressBar:           { version: '0.1.0', since: '0.30.3', file: 'data/ProgressBar.vue', wip: true },
+    DataProgressCircle:        { version: '0.1.0', since: '0.30.3', file: 'data/ProgressCircle.vue', wip: true },
+    DataCountdown:             { version: '0.1.0', since: '0.30.3', file: 'data/Countdown.vue', wip: true },
+    DataActivityGrid:          { version: '0.1.0', since: '0.30.3', file: 'data/ActivityGrid.vue', wip: true },
 
     // Containers
-    ContainersBlock:           { version: '4.0.3', since: '0.17.0', file: 'containers/Block.vue'               },
+    ContainersBlock:           { version: '4.1.0', since: '0.17.0', file: 'containers/Block.vue'               },
     ContainersCard:            { version: '1.0.0', since: '0.20.0', file: 'containers/Card.vue'                },
     ContainersBGEffect:        { version: '2.1.0', since: '0.4.0',  file: 'containers/BGEffect.vue'            },
     ContainersResizableDiv:    { version: '2.1.1', since: '0.5.0',  file: 'containers/ResizableDiv.vue'        },
@@ -66,6 +84,8 @@ export const componentVersions = {
     ContainersImageLightbox:   { version: '1.2.0', since: '0.19.0', file: 'containers/ImageLightbox.vue'       },
     ContainersVideoPreview:    { version: '1.0.0', since: '0.25.0', file: 'containers/VideoPreview.vue'        },
     ContainersSettingsPopover: { version: '1.0.0', since: '0.25.0', file: 'containers/SettingsPopover.vue'     },
+    ContainersResizeHandle:    { version: '0.1.0', since: '0.30.3', file: 'containers/ResizeHandle.vue', wip: true },
+    ContainersMediaGallery:    { version: '0.1.0', since: '0.30.3', file: 'containers/media-gallery/MediaGallery.vue', wip: true },
 
     // App (feedback, theming, app features)
     AppPopups:                 { version: '1.3.3', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
@@ -80,6 +100,10 @@ export const componentVersions = {
     AppReportBugDialog:        { version: '1.0.1', since: '0.20.0', file: 'app/report-bug/ReportBugDialog.vue' },
     AppVersionHistoryDialog:   { version: '2.4.5', since: '0.20.0', file: 'app/VersionHistoryDialog.vue'       },
     AppDebugger:               { version: '1.4.0', since: '0.20.0', file: 'app/debugger/Debugger.vue'          },
+    AppNavigation:             { version: '0.1.0', since: '0.30.3', file: 'app/navigation/Navigation.vue', wip: true },
+    AppPagePanels:             { version: '0.1.0', since: '0.30.3', file: 'app/PagePanels.vue', wip: true },
+    AppPageLoading:            { version: '0.1.0', since: '0.30.3', file: 'app/PageLoading.vue', wip: true },
+    AppImageCropDialog:        { version: '0.1.0', since: '0.30.3', file: 'app/ImageCropDialog.vue', wip: true },
     Logo:                      { version: '1.0.0', since: '0.7.0',  file: 'Logo.vue'                           },
 } as const satisfies Record<string, ComponentVersion>;
 
@@ -88,7 +112,7 @@ export const componentVersions = {
 // `file` is relative to app/pages and carries the same `<!-- @version x.y.z -->` comment.
 export const guideVersions = {
     GuideUI:                   { version: '1.2.2', since: '0.18.0', file: 'components/guidelines/ui.vue'       },
-    GuideCode:                 { version: '1.1.1', since: '0.18.0', file: 'components/guidelines/code.vue'     },
+    GuideCode:                 { version: '1.2.0', since: '0.18.0', file: 'components/guidelines/code.vue'     },
     GuideI18n:                 { version: '1.0.0', since: '0.20.0', file: 'components/guidelines/i18n.vue'     },
     GuideThemes:               { version: '1.1.0', since: '0.20.0', file: 'components/app/themes.vue'          },
     GuideThemeContrast:        { version: '2.6.4', since: '0.26.0', file: 'components/app/themecontrast.vue'   },

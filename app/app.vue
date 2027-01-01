@@ -58,6 +58,7 @@
         <AppPromptDialog/>
         <AppContextMenu/>
         <AppPopups/>
+        <AppPageLoading/>
 
         <AppTutorial/>
 

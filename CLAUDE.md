@@ -32,7 +32,9 @@ app/
 │  ├─ buttons/             Button, ToggleButton, CollapseButton, Tabs
 │  ├─ inputs/              form controls (Text, Number, Date, Dropdown, CheckBox, Color…)
 │  │  └─ helpers/          building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
-│  ├─ text/                inline text elements (Mark, Line)
+│  ├─ text/                inline text elements (Mark, Line, Ping)
+│  ├─ motion/              animated showing and swapping of content (Collapse, Swap)
+│  ├─ data/                values, progress and time (ProgressBar, ProgressCircle, Countdown, ActivityGrid)
 │  └─ containers/          Block, Card, ResizableDiv, BGEffect, ImagePreview…
 ├─ composables/            shared reactive helpers (useTooltip, usePopups…)
 ├─ plugins/                third-party registration, directives (v-tip)
@@ -362,7 +364,7 @@ Use one filled primary button per view. Other actions are outline buttons.
   5. **Props**: one row per prop, matching the component's comments and defaults.
 - Keep the `pageSections` list (On This Page) in sync with the sections.
 - User-visible changes get a line in `docs/app/utils/versionHistory.ts` (newest release first). Mark developer-only lines with `dev: true`. Every commit has its own app version: before a commit run `npm run version:next`, which adds the missing commits to the history and raises the last number there and in `package.json` when the last commit already has the current one. A new feature or an improvement on a new day starts a release: `npm run version:next -- minor`. Never leave the number of the last commit on new work; `npm run versions:check` fails then.
-- Every component has its own semver in `docs/app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: any other change, a fix or a small visual tweak). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Every change bumps, at least the patch, even a one-class style tweak. Changes made together are one bump (the highest kind wins); a later change bumps again, also within the same app release. Name the new number in the version history line. Child components carry `<!-- @version-of Parent -->`, and a change in them bumps the parent. Guide pages (UI and Code Guidelines, Languages, Themes) are versioned the same way in `guideVersions` (files relative to `app/pages`). The nav entry's `component` (or `guide`) field shows the version in the docs. Check with `npm run versions:check`. Full rules: Code Guidelines ⇒ Component Versions.
+- Every component has its own semver in `docs/app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: any other change, a fix or a small visual tweak). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Every change bumps, at least the patch, even a one-class style tweak. Changes made together are one bump (the highest kind wins); a later change bumps again, also within the same app release. Name the new number in the version history line. Child components carry `<!-- @version-of Parent -->`, and a change in them bumps the parent. Guide pages (UI and Code Guidelines, Languages, Themes) are versioned the same way in `guideVersions` (files relative to `app/pages`). The nav entry's `component` (or `guide`) field shows the version in the docs. A component not yet reviewed in detail is work in progress: version 0.x, `wip: true` in the registry (a helper page: in its nav entry) and "work in progress" in the file's first comment; after the review both go and it becomes 1.0.0. Check with `npm run versions:check`. Full rules: Code Guidelines ⇒ Component Versions.
 
 ## Formatting
 

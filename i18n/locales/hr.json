@@ -495,6 +495,10 @@
             "error": "Greška pri učitavanju teme!",
             "nameExists": "Tema s istim nazivom već postoji!",
             "invalidFormat": "Neispravan format teme!"
+        },
+        "clipboard": {
+            "copied": "Kopirano: [{text}]",
+            "copyError": "Nije kopirano: preglednik ne dopušta pristup međuspremniku"
         }
     },
     "themes": {
@@ -894,6 +898,75 @@
         },
         "video": {
             "video": "Video"
+        },
+        "rating": {
+            "label": "Ocjena",
+            "none": "Bez ocjene",
+            "value": "{value} od {max}"
+        },
+        "chipPicker": {
+            "add": "Dodaj",
+            "addOne": "Dodaj {name}",
+            "search": "Pretraži",
+            "noMatches": "Nema rezultata.",
+            "nothingLeft": "Sve je već dodano.",
+            "more": "Još {n}, suzite pretragu.",
+            "open": "Otvori",
+            "copy": "Kopiraj naziv"
+        },
+        "pageLoading": {
+            "title": "Učitavanje stranice…",
+            "why": "Stranica se prvi put otvara pa se njezin kod tek preuzima.",
+            "menuBusy": "Pričekajte, učitava se odabrana stranica."
+        },
+        "pagePanels": {
+            "expand": "Proširi na cijeli prostor",
+            "shrink": "Vrati razmake oko sadržaja"
+        },
+        "navigation": {
+            "label": "Glavni izbornik",
+            "show": "Prikaži bočni izbornik",
+            "hide": "Sakrij bočni izbornik"
+        },
+        "leaveGuard": {
+            "title": "Napustiti nespremljene promjene?",
+            "message": "Promjene nisu spremljene. Ako napustite stranicu, bit će izgubljene.",
+            "leave": "Napusti bez spremanja",
+            "stay": "Ostani"
+        },
+        "countdown": {
+            "label": "Preostalo vrijeme",
+            "noLimit": "Bez ograničenja"
+        },
+        "gallery": {
+            "carousel": "Vrtuljak slika ili videa",
+            "previous": "Prethodno",
+            "next": "Sljedeće",
+            "position": "{n} / {total}",
+            "show": "Prikaži {n}.",
+            "thumbnails": "Sličice",
+            "empty": "Nema slika ni videa."
+        },
+        "imageCrop": {
+            "title": "Izreži sliku",
+            "close": "Zatvori izrezivanje slike",
+            "stage": "Pomakni označeni dio slike",
+            "alt": "Cijela slika s pomičnim izrezom",
+            "loading": "Učitavanje slike…",
+            "hint": "Povucite okvir ili ga pomaknite strelicama; + i - mijenjaju uvećanje.",
+            "zoom": "Uvećanje slike",
+            "rotate": "Zakreni za 90°",
+            "apply": "Primijeni",
+            "noImage": "Slika nije odabrana.",
+            "loadFailed": "Slika se ne može učitati. Ako poslužitelj ne dopušta pristup slici (CORS), prenesite je s uređaja.",
+            "cropFailed": "Izrez se ne može spremiti. Ako poslužitelj ne dopušta pristup slici (CORS), prenesite je s uređaja."
+        },
+        "activity": {
+            "label": "Kalendar aktivnosti",
+            "day": "{date}: {count}",
+            "future": "{date}: budući dan",
+            "less": "Manje",
+            "more": "Više"
         }
     },
     "dialog": {

@@ -1,4 +1,4 @@
-<!-- @version 4.0.3 (ContainersBlock, see utils/componentVersions.ts) -->
+<!-- @version 4.1.0 (ContainersBlock, see utils/componentVersions.ts) -->
 
 <script setup lang="ts">
     import { normalizeClass } from 'vue';
@@ -16,6 +16,9 @@
         rounded:       { type: Boolean, default: true,  required: false }, // rounded corners
         shadow:        { type: Boolean, default: true,  required: false }, // drop shadow
     });
+
+    // inside an expanded AppPagePanels the block fills the page: no rounding, no shadow
+    const pageExpanded = inject<Readonly<Ref<boolean>>>('pageExpanded', ref(false));
 
     // collapse animation duration in ms (matches transition-500)
     const DURATION = 500;
@@ -116,8 +119,8 @@
         text-UI-text-dark dark:text-UI-text-light"
         :class="[
             // visual style modifiers
-            { 'rounded-lg' : rounded },
-            { 'shadow-dark dark:shadow-light' : shadow },
+            { 'rounded-lg' : rounded && !pageExpanded },
+            { 'shadow-dark dark:shadow-light' : shadow && !pageExpanded },
 
             // collapsable layout
             { 'flex-col' : collapsable },

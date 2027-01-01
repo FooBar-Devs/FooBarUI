@@ -1,6 +1,7 @@
 // Checks docs/app/utils/componentVersions.ts against the files:
 // - every component and guide in the registry exists, and the `<!-- @version x.y.z -->` comment on the first line of its
-//   file matches the registry (components: relative to app/components, guides: relative to docs/app/pages);
+//   file matches the registry (components: relative to app/components, guides: relative to docs/app/pages); work in
+//   progress (wip: true) is marked in both;
 // - every other component carries a `<!-- @version-of Parent -->` comment naming a
 //   registered component.
 // Run: npm run versions:check
@@ -15,7 +16,7 @@ const registry = fs.readFileSync(path.join(docsRoot, 'utils', 'componentVersions
 
 // the guide list starts at `export const guideVersions`; everything before it is components
 const guideStart = registry.indexOf('export const guideVersions');
-const ENTRY = /(\w+):\s*\{\s*version:\s*'([^']+)',\s*since:\s*'([^']+)',\s*file:\s*'([^']+)'\s*\}/g;
+const ENTRY = /(\w+):\s*\{\s*version:\s*'([^']+)',\s*since:\s*'([^']+)',\s*file:\s*'([^']+)'(,\s*wip:\s*true)?\s*\}/g;
 
 let errors = 0;
 const fail = (msg) => { console.error(`✗ ${msg}`); errors++; };
@@ -24,7 +25,7 @@ const fail = (msg) => { console.error(`✗ ${msg}`); errors++; };
 const readEntries = (text) => {
     const entries = new Map();
     for (const m of text.matchAll(ENTRY)) {
-        entries.set(m[4], { name: m[1], version: m[2] });
+        entries.set(m[4], { name: m[1], version: m[2], wip: !!m[5] });
         if (!/^\d+\.\d+\.\d+$/.test(m[2]) || !/^\d+\.\d+\.\d+$/.test(m[3])) fail(`${m[1]}: version / since is not x.y.z`);
     }
     return entries;
@@ -37,11 +38,13 @@ const names = new Set([...components.values()].map((e) => e.name));
 const firstLine = (abs) => fs.readFileSync(abs, 'utf8').split('\n', 1)[0];
 
 // Checks that a registered file exists and its comment carries the registry version
-const checkEntry = (dir, file, { name, version }) => {
+const checkEntry = (dir, file, { name, version, wip }) => {
     const abs = path.join(dir, file);
     if (!fs.existsSync(abs)) return fail(`${name}: ${file} does not exist`);
-    const v = firstLine(abs).match(/^<!-- @version (\S+)/)?.[1];
+    const comment = firstLine(abs);
+    const v = comment.match(/^<!-- @version (\S+)/)?.[1];
     if (v !== version) fail(`${file}: comment says ${v ?? '(none)'}, registry says ${version} (${name})`);
+    if (comment.includes('work in progress') !== wip) fail(`${file}: work in progress is marked ${wip ? 'only in the registry' : 'only in the comment'} (${name})`);
 };
 
 for (const [file, entry] of components) checkEntry(componentsDir, file, entry);
@@ -59,8 +62,9 @@ for (const abs of walk(componentsDir)) {
     else if (!names.has(parent)) fail(`${rel}: @version-of ${parent} is not a registered component`);
 }
 
+const inProgress = [...components.values()].filter((entry) => entry.wip).length;
 if (errors) {
     console.error(`\n${errors} problem(s)`);
     process.exit(1);
 }
-console.log(`✓ ${components.size} component and ${guides.size} guide versions match`);
+console.log(`✓ ${components.size} component and ${guides.size} guide versions match${inProgress ? ` (${inProgress} work in progress)` : ''}`);
