@@ -951,6 +951,9 @@
             "stay": "Stay"
         },
         "countdown": {
+            "passed": "Time passed",
+            "overtime": "Overtime",
+            "ended": "Time is up",
             "label": "Time left",
             "noLimit": "No limit"
         },
@@ -982,7 +985,20 @@
             "day": "{date}: {count}",
             "future": "{date}: a future day",
             "less": "Less",
-            "more": "More"
+            "more": "More",
+            "total": "Total",
+            "activeDays": "Active days",
+            "streak": "Current streak",
+            "longest": "Longest streak",
+            "best": "Best day",
+            "empty": "No activity in this time.",
+            "week": "Week {week}: {total}",
+            "futureDays": "Future days",
+            "period": "Period",
+            "previous": "Previous period",
+            "next": "Next period",
+            "kinds": "Kinds of activity",
+            "loading": "Loading the activity…"
         }
     },
     "dialog": {

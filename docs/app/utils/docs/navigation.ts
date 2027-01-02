@@ -333,14 +333,14 @@ export const docsSections: DocsNavSection[] = [
             },
             {
                 title: 'Countdown',
-                description: 'Time left until a moment; red near the end, an event at zero.',
+                description: 'Time left until a moment or of a duration, or a stopwatch: in a line, boxes, a ring, a bar or a sentence.',
                 path: '/components/data/countdown',
                 component: 'DataCountdown',
                 icon: 'tabler:hourglass',
             },
             {
                 title: 'Activity Grid',
-                description: 'A calendar of days as squares, darker with more activity, with keyboard selection.',
+                description: 'A calendar of days by activity: weeks or months, several kinds, marks, periods, streaks and picking of days.',
                 path: '/components/data/activitygrid',
                 component: 'DataActivityGrid',
                 icon: 'tabler:calendar-stats',

@@ -71,8 +71,8 @@ export const componentVersions = {
     DataLoading:               { version: '1.0.3', since: '0.30.3', file: 'data/loading/Loading.vue' },
     DataProgressBar:           { version: '1.2.1', since: '0.30.3', file: 'data/ProgressBar.vue' },
     DataProgressCircle:        { version: '1.0.0', since: '0.30.3', file: 'data/ProgressCircle.vue' },
-    DataCountdown:             { version: '0.1.0', since: '0.30.3', file: 'data/Countdown.vue', wip: true },
-    DataActivityGrid:          { version: '0.1.0', since: '0.30.3', file: 'data/ActivityGrid.vue', wip: true },
+    DataCountdown:             { version: '1.0.0', since: '0.30.3', file: 'data/countdown/Countdown.vue' },
+    DataActivityGrid:          { version: '1.0.1', since: '0.30.3', file: 'data/activity-grid/ActivityGrid.vue' },
 
     // Containers
     ContainersBlock:           { version: '4.1.0', since: '0.17.0', file: 'containers/Block.vue'               },

@@ -951,6 +951,9 @@
             "stay": "Ostani"
         },
         "countdown": {
+            "passed": "Proteklo vrijeme",
+            "overtime": "Prekoračenje",
+            "ended": "Vrijeme je isteklo",
             "label": "Preostalo vrijeme",
             "noLimit": "Bez ograničenja"
         },
@@ -982,7 +985,20 @@
             "day": "{date}: {count}",
             "future": "{date}: budući dan",
             "less": "Manje",
-            "more": "Više"
+            "more": "Više",
+            "total": "Ukupno",
+            "activeDays": "Aktivni dani",
+            "streak": "Trenutačni niz",
+            "longest": "Najdulji niz",
+            "best": "Najbolji dan",
+            "empty": "U ovom razdoblju nema aktivnosti.",
+            "week": "{week}. tjedan: {total}",
+            "futureDays": "Budući dani",
+            "period": "Razdoblje",
+            "previous": "Prethodno razdoblje",
+            "next": "Sljedeće razdoblje",
+            "kinds": "Vrste aktivnosti",
+            "loading": "Učitavanje aktivnosti…"
         }
     },
     "dialog": {
