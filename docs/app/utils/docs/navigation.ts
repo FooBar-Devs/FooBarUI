@@ -319,14 +319,14 @@ export const docsSections: DocsNavSection[] = [
             },
             {
                 title: 'Progress Bar',
-                description: 'A value on a horizontal scale: one colour or red to green, with a marker.',
+                description: 'A value on a bar: percent or 3 / 8, limits by colour, several parts, steps, a target, or work without an end.',
                 path: '/components/data/progressbar',
                 component: 'DataProgressBar',
                 icon: 'tabler:progress',
             },
             {
                 title: 'Progress Circle',
-                description: 'A value as a ring with the number in the middle and the parts of the scale inside.',
+                description: 'A value as a ring, half circle or pie: grades with badges, parts, several rings, steps, targets.',
                 path: '/components/data/progresscircle',
                 component: 'DataProgressCircle',
                 icon: 'tabler:chart-donut',

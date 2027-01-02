@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (DataLoading, see utils/componentVersions.ts) -->
+<!-- @version 1.0.3 (DataLoading, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { PropType } from 'vue';
 
@@ -126,11 +126,14 @@
         <!-- for screen readers; here from the start, so its changes are read -->
         <span class="sr-only" role="status">{{ view === 'loading' ? loadingText : '' }}</span>
 
-        <!-- ERROR -->
+        <!-- ERROR (overlay: over the old content, which can still be used) -->
         <div v-if="view === 'error'" role="alert" class="flex items-center min-w-0 text-UI-error-light dark:text-UI-error-dark"
             :class="[
                 slim ? 'text-xs' : 'text-sm',
-                variant === 'inline' || variant === 'overlay' ? 'flex-wrap gap-2 py-1' : ['flex-col justify-center text-center', slim ? 'gap-2 p-3' : 'gap-3 p-6'],
+                variant === 'overlay'
+                    ? ['col-start-1 row-start-1 z-1 sticky inset-y-4 m-auto w-fit max-w-full flex-wrap justify-center gap-2 rounded-lg bg-UI-bg-light dark:bg-UI-bg-dark shadow-dark dark:shadow-light',
+                        slim ? 'px-3 py-1' : 'px-4 py-2']
+                    : variant === 'inline' ? 'flex-wrap gap-2 py-1' : ['flex-col justify-center text-center', slim ? 'gap-2 p-3' : 'gap-3 p-6'],
             ]">
             <slot name="error" :text="errorText" :retry="retry">
                 <Icon name="tabler:alert-triangle" aria-hidden="true" class="shrink-0"
@@ -157,8 +160,8 @@
         <!-- CONTENT -->
         <div v-show="!isContentGone" ref="content" class="min-w-0 transition-opacity duration-300 motion-reduce:transition-none" :inert="isContentLocked" :aria-busy="loading || undefined"
             :class="[
-                view === 'error' ? '' : 'col-start-1 row-start-1',
-                isContentLocked ? (variant === 'overlay' && view === 'loading' ? 'opacity-30' : 'opacity-0') : '',
+                'col-start-1 row-start-1',
+                variant === 'overlay' && (view === 'loading' || view === 'error') ? 'opacity-30' : isContentLocked ? 'opacity-0' : '',
             ]">
             <slot/>
         </div>
@@ -169,7 +172,7 @@
             <slot name="loading" :progress="percent" :text="loadingText">
                 <!-- SKELETON -->
                 <template v-if="variant === 'skeleton'">
-                    <DataProgressBar v-if="percent !== null" :value="percent" slim :label="loadingText" class="mb-3"/>
+                    <DataProgressBar v-if="percent !== null" :value="percent" slim hide-label :label="loadingText" class="mb-3"/>
                     <div class="animate-pulse motion-reduce:animate-none" aria-hidden="true">
                         <slot name="skeleton" :rows="rows" :slim="slim"> <DataLoadingSkeleton :shape="skeleton" :rows="rows" :slim="slim"/> </slot>
                     </div>
@@ -178,7 +181,7 @@
                 <!-- SPINNER IN PLACE OF THE CONTENT (sticky: in sight in a long one) -->
                 <div v-else-if="variant === 'spinner'" class="sticky inset-y-4 my-auto flex flex-col items-center justify-center text-center"
                     :class="slim ? 'gap-1 p-3 text-xs' : 'gap-2 p-6 text-sm'">
-                    <DataProgressCircle v-if="percent !== null" :value="percent" :size="slim ? '3.5rem' : '5rem'" :label="loadingText"/>
+                    <DataProgressCircle v-if="percent !== null" :value="percent" :size="slim ? '3.5rem' : '5rem'" hide-label :label="loadingText"/>
                     <Icon v-else name="tabler:loader-2" aria-hidden="true" :class="[SPINNER, slim ? 'text-2xl' : 'text-4xl']"/>
                     <span v-if="!hideText" aria-hidden="true" class="opacity-70">{{ loadingText }}</span>
                 </div>
@@ -193,7 +196,7 @@
                     <Icon name="tabler:loader-2" aria-hidden="true" :class="[SPINNER, slim ? 'text-base' : 'text-xl']"/>
                     <span v-if="!hideText" aria-hidden="true" class="min-w-0 truncate opacity-70">{{ loadingText }}</span>
                     <template v-if="percent !== null">
-                        <div class="w-24 shrink-0"><DataProgressBar :value="percent" slim :label="loadingText"/></div>
+                        <div class="w-24 shrink-0"><DataProgressBar :value="percent" slim hide-label :label="loadingText"/></div>
                         <span aria-hidden="true" class="shrink-0 tabular-nums opacity-70">{{ percent }} %</span>
                     </template>
                 </div>

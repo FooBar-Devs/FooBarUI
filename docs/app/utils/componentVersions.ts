@@ -68,9 +68,9 @@ export const componentVersions = {
     MotionSwap:                { version: '0.1.0', since: '0.30.3', file: 'motion/Swap.vue', wip: true },
 
     // Data
-    DataLoading:               { version: '1.0.0', since: '0.30.3', file: 'data/loading/Loading.vue' },
-    DataProgressBar:           { version: '0.1.0', since: '0.30.3', file: 'data/ProgressBar.vue', wip: true },
-    DataProgressCircle:        { version: '0.1.0', since: '0.30.3', file: 'data/ProgressCircle.vue', wip: true },
+    DataLoading:               { version: '1.0.3', since: '0.30.3', file: 'data/loading/Loading.vue' },
+    DataProgressBar:           { version: '1.2.1', since: '0.30.3', file: 'data/ProgressBar.vue' },
+    DataProgressCircle:        { version: '1.0.0', since: '0.30.3', file: 'data/ProgressCircle.vue' },
     DataCountdown:             { version: '0.1.0', since: '0.30.3', file: 'data/Countdown.vue', wip: true },
     DataActivityGrid:          { version: '0.1.0', since: '0.30.3', file: 'data/ActivityGrid.vue', wip: true },
 

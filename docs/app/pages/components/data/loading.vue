@@ -75,7 +75,7 @@
             { property: 'error', description: 'It failed: true, or a text to show.', type: 'string | boolean', default: false, required: false },
             { property: 'empty', description: 'Fetched, but there is nothing. Ignored while it loads.', type: 'boolean', default: false, required: false },
             { property: 'progress', description: '0 to 100, when it is known: a ring in place of the spinner, or a bar beside it.', type: 'number | null', default: null, required: false },
-            { property: 'variant', description: 'What shows while it loads. An overlay keeps the old content in sight, also when the fetch fails.', type: "'spinner' | 'overlay' | 'skeleton' | 'inline'", default: "'spinner'", required: false },
+            { property: 'variant', description: 'What shows while it loads. An overlay keeps the old content in sight, and its error lies over it too.', type: "'spinner' | 'overlay' | 'skeleton' | 'inline'", default: "'spinner'", required: false },
             { property: 'skeleton', description: 'Shape of the skeleton. For your own use the skeleton slot.', type: "'text' | 'article' | 'list' | 'cards' | 'tiles' | 'table' | 'form' | 'profile' | 'media' | 'chat' | 'chart'", default: "'text'", required: false },
             { property: 'rows', description: 'Lines, rows, cards, fields or messages of the skeleton; a chart has four columns for each.', type: 'number', default: 3, required: false },
             { property: 'slim', description: 'Compact size.', type: 'boolean', default: false, required: false },
