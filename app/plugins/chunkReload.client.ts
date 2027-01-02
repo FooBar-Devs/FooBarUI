@@ -1,28 +1,20 @@
-// Auto-recover from stale chunk references after a redeploy.
-// When the user has the old app loaded in memory but the server has
-// generated new chunk hashes, dynamic imports 404. Reload the page
-// once so the browser pulls the fresh build.
+// Keeps an open tab working after a deploy, when the files of its version are gone (useAppUpdate; a page that could not be
+// loaded comes through pageLoading.client.ts). It takes the place of Nuxt's own plugins, which nuxt.config.ts turns off:
+// they reload also offline and when there is no new version
 export default defineNuxtPlugin((nuxtApp) => {
-    const reload = () => {
-        if (!navigator.onLine) return; // a reload would end on the browser's error page
-        if (sessionStorage.getItem('chunk-reload-once') === '1') return;
-        sessionStorage.setItem('chunk-reload-once', '1');
-        window.location.reload();
-    };
+    const { app } = useRuntimeConfig();
+    const base = (app.cdnURL || app.baseURL).replace(/\/+$/, '');
+    const latest = `${base}/${app.buildAssetsDir.replace(/^\/+|\/+$/g, '')}/builds/latest.json`;
+    setupAppUpdate(useRouter(), useAppConfig().foobar.chunkReload, app.buildId, latest);
 
-    nuxtApp.hook('app:chunkError', reload);
+    nuxtApp.hook('app:chunkError', ({ error }) => noteChunkError(error));
 
-    nuxtApp.hook('vue:error', (err) => {
-        const msg = err instanceof Error ? err.message : String(err);
-        if (msg.includes('Failed to fetch dynamically imported module')
-            || msg.includes('Importing a module script failed')) {
-            reload();
-        }
-    });
+    // a part of the open page: its component, or code loaded by a click
+    nuxtApp.hook('vue:error', (error) => { if (isPartError(error)) void recoverPart(); });
+    window.addEventListener('unhandledrejection', (event) => { if (isPartError(event.reason)) void recoverPart(); });
 
-    // Clear the guard on a successful full load so future stale-chunk
-    // events still trigger a reload.
-    window.addEventListener('load', () => {
-        setTimeout(() => sessionStorage.removeItem('chunk-reload-once'), 5000);
+    nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
+        finishAppUpdate();
+        watchAppUpdate();
     });
 });

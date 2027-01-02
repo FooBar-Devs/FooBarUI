@@ -6,8 +6,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     const title = typeof to.meta.title === 'string' ? to.meta.title : runnerPages().find((page) => page.path === to.path)?.title;
     beginPageLoading(to, from, title ?? '');
 
-    // offline: a page whose code is not here yet can't open. Without this Nuxt would reload the whole app, and the browser
-    // would show its own error page instead
+    // offline: a page whose code is not here yet can't open, so this stops before the address changes
     if (navigator.onLine) return;
     const lazy = to.matched.map((record) => record.components?.default).filter((component) => typeof component === 'function');
     try {

@@ -193,6 +193,11 @@ import type { Component } from 'vue';
         remembered().value = rest;
     }
 
+    // remembers a confirmed answer without the dialog, for a question asked elsewhere (useLeaveGuard)
+    export function rememberDialog(id: string) {
+        remembered().value = { ...remembered().value, [id]: true };
+    }
+
     // ids that have a saved answer (e.g. to list them in the settings)
     export function rememberedDialogs(): string[] {
         return Object.keys(remembered().value);

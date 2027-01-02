@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (GuideCode, see utils/componentVersions.ts) -->
+<!-- @version 1.3.0 (GuideCode, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'stack', title: 'Stack' },
@@ -252,7 +252,12 @@ export const componentVersions = {
 };
 
 export const guideVersions = {
-    GuideCode:    { version: '1.1.0', since: '0.9.0',  file: 'components/guidelines/code.vue' },  // relative to docs/app/pages
+    GuideCode:    { version: '1.3.0', since: '0.18.0', file: 'components/guidelines/code.vue' },  // relative to docs/app/pages
+    …
+};
+
+export const helperVersions = {
+    copyText:     { version: '1.0.0', since: '0.30.3', file: 'utils/clipboard.ts' },  // relative to app
     …
 };`;
 
@@ -265,9 +270,13 @@ export const guideVersions = {
 <!-- a part of a bigger component (app/components/containers/panels/Group.vue) -->
 <!-- @version-of ContainersPanels (versioned with its parent, see utils/componentVersions.ts) -->
 
+<!-- a helper: first line of app/utils/clipboard.ts -->
+// @version 1.0.0 (copyText, see utils/componentVersions.ts)
+
 <!-- docs/app/utils/docs/navigation.ts: shows the version in the docs navigation and next to the page title -->
 { title: 'File Input', path: '/components/inputs/file', component: 'InputsFile', icon: 'tabler:file-upload' },
-{ title: 'Code Guidelines', path: '/components/guidelines/code', guide: 'GuideCode', icon: 'tabler:code' },`;
+{ title: 'Code Guidelines', path: '/components/guidelines/code', guide: 'GuideCode', icon: 'tabler:code' },
+{ title: 'copyText', path: '/components/helpers/copytext', helper: 'copyText', icon: 'tabler:copy' },`;
 
     const formatting = [
         '4 spaces for indentation, also inside <script> and <template> (the script body is indented one level).',
@@ -536,8 +545,8 @@ export const guideVersions = {
                 <template #description>
                     Every component has its own semantic version, independent of the app version in the version history.
                     It tells whoever uses a component whether an update is safe: a new <b>major</b> needs their code
-                    checked, a <b>minor</b> or <b>patch</b> does not. Guide pages (these guidelines, Languages, Themes) are
-                    versioned the same way. Versions are shown in the docs navigation and as a badge next to the page title.
+                    checked, a <b>minor</b> or <b>patch</b> does not. Guide pages (these guidelines, Languages, Themes)
+                    and helpers (functions such as copyText) are versioned the same way. Versions are shown in the docs navigation and as a badge next to the page title.
                 </template>
 
                 <DocsPanel icon="tabler:versions" eyebrow="semver" title="Which number to raise" body-class="p-0">
@@ -557,16 +566,16 @@ export const guideVersions = {
 
                 <ol class="flex flex-col gap-1 text-xs list-decimal pl-4">
                     <li>When you change a component, raise its number in <b>docs/app/utils/componentVersions.ts</b>. Only the highest part counts: a change with a fix and a new prop is a minor; reset the lower parts (1.3.1 ⇒ 1.4.0 ⇒ 2.0.0).</li>
-                    <li>Write the same number in the <b>&lt;!-- @version x.y.z --&gt;</b> comment on the first line of the component's file.</li>
+                    <li>Write the same number in the <b>&lt;!-- @version x.y.z --&gt;</b> comment on the first line of the component's file (a helper: <b>// @version x.y.z</b> in its .ts file).</li>
                     <li><b>Every change bumps, at least the patch</b>: even a one-class style tweak (a colour, a line height, a blur) raises x.y.<b>Z</b>. Changes made together are one bump (the highest kind among them); a later change bumps again, also within the same app release.</li>
-                    <li>A new component starts at <b>1.0.0</b> with <b>since</b> set to the current app version, gets the comment, and its nav entry gets <b>component</b> (guides: <b>guide</b>).</li>
-                    <li>A component that is not reviewed in detail yet is <b>work in progress</b>: version 0.x, <b>wip: true</b> in the registry and “work in progress” in the comment. The docs mark it; after the review remove both and set 1.0.0. A page without a component (a helper) has <b>wip: true</b> in its nav entry.</li>
+                    <li>A new component starts at <b>1.0.0</b> with <b>since</b> set to the current app version, gets the comment, and its nav entry gets <b>component</b> (guides: <b>guide</b>, helpers: <b>helper</b>).</li>
+                    <li>A component that is not reviewed in detail yet is <b>work in progress</b>: version 0.x, <b>wip: true</b> in the registry and “work in progress” in the comment. The docs mark it; after the review remove both and set 1.0.0. A page without a version has <b>wip: true</b> in its nav entry.</li>
                     <li>Child parts of a component (<b>panels/Group.vue</b>, <b>ContextMenuList.vue</b>) are not versioned on their own; they carry <b>&lt;!-- @version-of Parent --&gt;</b> and a change in them bumps the parent.</li>
                     <li>Mention the change and the new number in <b>docs/app/utils/versionHistory.ts</b> (e.g. "ContainersBlock 3.0.0: …"), especially for a major.</li>
                     <li>Run <b>npm run versions:check</b>: it fails when a comment and the registry disagree, a file is missing, or a component has no comment.</li>
                 </ol>
 
-                <DocsCodeExample eyebrow="Registry" title="componentVersions.ts" description="One line per component and guide." language="typescript">
+                <DocsCodeExample eyebrow="Registry" title="componentVersions.ts" description="One line per component, guide and helper." language="typescript">
                     {{ versionRegistryExample }}
                 </DocsCodeExample>
 

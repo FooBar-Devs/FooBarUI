@@ -32,6 +32,7 @@ code and UI rules, and keep every screen themeable and working in light and dark
   - `name`: sent with bug reports.
   - `pages`: pages in the runner (Ctrl+K).
   - `versionHistory`: release notes; empty hides the version button.
+  - `chunkReload`: how an open tab gets a new version after a deploy (`mode`, `notice`, `checkEvery` …). The server must not cache `index.html` and `_nuxt/builds/latest.json`. Keep an unfinished form over such a reload with `keepOnReload(key, ref)`.
 - **Paths**: `~` is this app, never the layer. Import a type or value from the layer with `#layers/foobar-ui/app/…`, for example `#layers/foobar-ui/app/components/buttons/Tabs.vue`.
 - **Own CSS**: put it in `app/assets/css/app.css` and list it in `nuxt.config.ts` (`css: ['~/assets/css/app.css']`). Don't import `tailwindcss` or the layer's `main.css` again. Tailwind classes work in every app file without setup.
 - **Own translations**: add `i18n/locales/hr.json` and `en.json`, and list them in `nuxt.config.ts` ⇒ `i18n.locales` (`{ code: 'hr', file: 'hr.json' }`). They are merged with the layer's messages, so put the app's keys under their own top-level key.

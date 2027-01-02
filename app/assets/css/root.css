@@ -130,3 +130,19 @@ select:-webkit-autofill:focus {
     .page-enter-active, .page-leave-active, .layout-enter-active, .layout-leave-active,
     .blur-fade-enter-active, .blur-fade-leave-active { transition: none; }
 }
+
+/* AREA WITH A MENU (v-area-menu): it can be focused for the Menu key, so the focus shows; inside, as an area often clips */
+[data-area-menu="focusable"]:focus-visible { outline: 2px solid var(--color-UI-primary-light); outline-offset: -2px; }
+.dark [data-area-menu="focusable"]:focus-visible { outline-color: var(--color-UI-primary-dark); }
+
+/* SEARCHED TEXT (markText, useTextSearch, v-mark-text): every match, and the current one. Painted by the browser, so only
+   colours and lines can be set; the classes are for the <mark> elements older browsers get */
+::highlight(ui-mark) { background-color: color-mix(in srgb, var(--color-UI-warning-light) 35%, transparent); }
+.dark ::highlight(ui-mark) { background-color: color-mix(in srgb, var(--color-UI-warning-dark) 45%, transparent); }
+::highlight(ui-mark-current) { background-color: var(--color-UI-primary-light); color: var(--color-UI-text-light); }
+.dark ::highlight(ui-mark-current) { background-color: var(--color-UI-primary-dark); color: var(--color-UI-text-dark); }
+
+.ui-mark { color: inherit; background-color: color-mix(in srgb, var(--color-UI-warning-light) 35%, transparent); }
+.dark .ui-mark { background-color: color-mix(in srgb, var(--color-UI-warning-dark) 45%, transparent); }
+.ui-mark.ui-mark-current { background-color: var(--color-UI-primary-light); color: var(--color-UI-text-light); }
+.dark .ui-mark.ui-mark-current { background-color: var(--color-UI-primary-dark); color: var(--color-UI-text-dark); }

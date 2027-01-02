@@ -66,6 +66,7 @@
 
     export type ContextMenuOptions = {
         label?: string;              // accessible name of the menu
+        at?: { x: number; y: number }; // where it opens (viewport px) instead of at the event
     };
 
 // #endregion
@@ -91,10 +92,34 @@
 
     // last input: keyboard or pointer (a menu opened with the Menu key / Shift+F10 focuses its first item)
     let lastInputKeyboard = false;
+    // whether the last press was on selected text. Asked at the press: on a Mac the right click itself selects a word
+    let lastPressOnSelection = false;
+
+    // Whether a point of the window is on selected text
+    const isOnSelection = (x: number, y: number): boolean => {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed || !selection.toString().trim()) return false;
+        return Array.from({ length: selection.rangeCount }, (_, i) => [...selection.getRangeAt(i).getClientRects()]).flat()
+            .some((rect) => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom);
+    };
+
     if (import.meta.client) {
         window.addEventListener('keydown', () => { lastInputKeyboard = true; }, true);
-        window.addEventListener('pointerdown', () => { lastInputKeyboard = false; }, true);
+        window.addEventListener('pointerdown', (event) => {
+            lastInputKeyboard = false;
+            const canOpenMenu = event.button === 2 || event.ctrlKey || event.pointerType !== 'mouse';
+            lastPressOnSelection = canOpenMenu && isOnSelection(event.clientX, event.clientY);
+        }, true);
     }
+
+    // Whether the contextmenu event being handled came from the keyboard (the Menu key, Shift+F10)
+    export const isContextMenuFromKeyboard = (): boolean => lastInputKeyboard;
+
+    // Whether it is on text that was already selected
+    export const isContextMenuOnSelection = (): boolean => !lastInputKeyboard && lastPressOnSelection;
+
+    // Shift + right click asks for the browser's own menu (Shift+F10 does not)
+    export const wantsBrowserMenu = (event: MouseEvent): boolean => event.shiftKey && !lastInputKeyboard;
 
 // #endregion
 
@@ -121,7 +146,8 @@
             target.stopPropagation();
             const el = target.currentTarget instanceof HTMLElement ? target.currentTarget : null;
             // a contextmenu from the keyboard has no pointer position: use the element
-            if (target.clientX === 0 && target.clientY === 0 && el) anchor = el.getBoundingClientRect();
+            if (options.at) ({ x, y } = options.at);
+            else if (target.clientX === 0 && target.clientY === 0 && el) anchor = el.getBoundingClientRect();
             else { x = target.clientX; y = target.clientY; }
         } else {
             anchor = target.getBoundingClientRect();

@@ -40,6 +40,7 @@ const COMPLETE_MS = 300; // the full bar shows this long before it goes
     let router: Router | null = null;
     let settings: PageLoadingSettings | null = null;
     let pending: { to: RouteLocationNormalized; from: RouteLocationNormalized } | null = null; // the change of page under way
+    let retriedPath = '';  // the page the user tried again last
     let lastId = 0;
     let shownAt = 0;
     let ticking: ReturnType<typeof setInterval> | undefined;
@@ -128,6 +129,9 @@ const COMPLETE_MS = 300; // the full bar shows this long before it goes
         refresh();
     };
 
+    // Whether this change of page is still the one under way
+    export const isPageLoading = (to: RouteLocationNormalized): boolean => pending?.to === to;
+
     // Whether the router already shows the page that is loading (its code is there, its data may not be)
     export const isPageLoadingCurrent = (): boolean => !!pending && router?.currentRoute.value.fullPath === pending.to.fullPath;
 
@@ -161,12 +165,17 @@ export function usePageLoading() {
         }
     };
 
-    // Tries the page again: after a failure in the app, a stuck one with a full load (its request can't be repeated)
+    // Tries the page again: after a failure in the app, a stuck one with a full load (its request can't be repeated). So is
+    // one that failed twice, as some browsers do not fetch a file again that they could not get
     const retry = (): void => {
         if (!router || !pending) return;
         const path = pending.to.fullPath;
-        if (page.value?.failed) void router.push(path);
-        else window.location.assign(router.resolve(path).href);
+        if (page.value?.failed && retriedPath !== path) {
+            retriedPath = path;
+            void router.push(path);
+        } else {
+            window.location.assign(router.resolve(path).href);
+        }
     };
 
     // Gives up the change of page and stays on the one before

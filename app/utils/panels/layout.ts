@@ -122,7 +122,8 @@ import type { InjectionKey, Ref } from 'vue';
         if (node.type === 'group') return Array.isArray(node.tabs) && node.tabs.every((tab) => typeof tab === 'string');
         if (node.type === 'split')
             return (node.direction === 'row' || node.direction === 'column') && Array.isArray(node.children) && Array.isArray(node.sizes)
-                && node.children.length === node.sizes.length && node.children.every(panelsIsLayout);
+                && node.children.length === node.sizes.length && node.sizes.every((size) => Number.isFinite(size) && (size as number) >= 0)
+                && node.children.every(panelsIsLayout);
         return false;
     }
 // #endregion
@@ -294,6 +295,74 @@ import type { InjectionKey, Ref } from 'vue';
         if (!group) return node;
         group.collapsed = !group.collapsed;
         return next;
+    }
+// #endregion
+
+
+// #region COMPARING
+    const SIZE_STEP = 0.002; // a smaller difference of sizes can not be seen
+
+    // whether two layouts look the same; the ids of their nodes do not matter, nor the shown tabs with ignoreActive
+    export function panelsIsSame(first: PanelsNode | null, second: PanelsNode | null, ignoreActive = false): boolean {
+        const same = (a: PanelsNode, b: PanelsNode): boolean => {
+            if (a.type === 'group') return b.type === 'group' && a.tabs.length === b.tabs.length && a.tabs.every((tab, i) => tab === b.tabs[i])
+                && !a.collapsed === !b.collapsed && (ignoreActive || a.active === b.active);
+            return b.type === 'split' && a.direction === b.direction && a.children.length === b.children.length
+                && a.sizes.every((size, i) => Math.abs(size - b.sizes[i]!) < SIZE_STEP) && a.children.every((child, i) => same(child, b.children[i]!));
+        };
+        const [a, b] = [panelsNormalize(first), panelsNormalize(second)];
+        return a && b ? same(a, b) : a === b;
+    }
+
+    // the same layout with other shown tabs: those of a reference where it can be, else the first ones
+    export function panelsWithActiveOf(node: PanelsNode | null, reference: PanelsNode | null): PanelsNode | null {
+        if (!node) return null;
+        const next = copy(node);
+        const shown = new Set(panelsGroups(reference).map((group) => group.active));
+        for (const group of panelsGroups(next)) group.active = group.tabs.find((tab) => shown.has(tab)) ?? group.tabs[0];
+        return next;
+    }
+
+    // adds a panel where it stands in a reference layout: among the same tabs, or beside the same neighbour. The shown tabs
+    // stay
+    export function panelsPlaceLike(node: PanelsNode | null, reference: PanelsNode | null, panelId: string): PanelsNode {
+        if (!node) return panelsGroup([panelId]);
+        if (panelsGroupOf(node, panelId)) return node;
+        const home = panelsGroupOf(reference, panelId);
+        const at = home?.tabs.indexOf(panelId) ?? -1;
+        const neighbour = home && [...home.tabs.slice(0, at).reverse(), ...home.tabs.slice(at + 1)].find((tab) => panelsGroupOf(node, tab));
+        if (neighbour) {
+            const next = copy(node);
+            const group = panelsGroupOf(next, neighbour)!;
+            group.tabs.splice(group.tabs.indexOf(neighbour) + (home.tabs.indexOf(neighbour) < at ? 1 : 0), 0, panelId);
+            return next;
+        }
+
+        // beside the nearest part of the reference that is open, the one before it first
+        const addTo = (group: PanelsGroupNode, drop: PanelsDrop): PanelsNode => {
+            const next = panelsAddPanel(node, panelId, group.id);
+            const target = panelsFindGroup(next, group.id)!;
+            Object.assign(target, { active: group.active, collapsed: group.collapsed });
+            const moved = drop === 'center' ? next : panelsMovePanel(next, panelId, group.id, drop)!;
+            const kept = panelsFindGroup(moved, group.id);
+            if (kept) kept.active = group.active;
+            return moved;
+        };
+        let childId = home?.id ?? '';
+        for (let place = panelsParentOf(reference, childId); place; place = panelsParentOf(reference, childId)) {
+            const { parent, index } = place;
+            const isRow = parent.direction === 'row';
+            const around = [
+                ...parent.children.slice(0, index).reverse().map((child) => ({ child, drop: isRow ? 'right' as const : 'bottom' as const })),
+                ...parent.children.slice(index + 1).map((child) => ({ child, drop: isRow ? 'left' as const : 'top' as const })),
+            ];
+            for (const { child, drop } of around) {
+                const tab = panelsGroups(child).flatMap((group) => group.tabs).find((id) => panelsGroupOf(node, id));
+                if (tab) return addTo(panelsGroupOf(node, tab)!, drop);
+            }
+            childId = parent.id;
+        }
+        return addTo(panelsGroups(node)[0]!, 'center');
     }
 // #endregion
 

@@ -1,4 +1,4 @@
-<!-- @version 1.3.1 (ContainersPanels, see utils/componentVersions.ts) -->
+<!-- @version 1.4.0 (ContainersPanels, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
     import { getTabDrag } from '../buttons/Tabs.vue';
@@ -14,7 +14,7 @@
         panels:     { type: Array as PropType<PanelDefinition[]>, default: () => [], required: false },
         // v-model:layout: the split / group tree (panels utils); undefined = every panel in one group
         layout:     { type: Object as PropType<PanelsNode | null>, default: undefined, required: false },
-        // remembers the layout in localStorage under this key (used when no layout is bound)
+        // remembers the layout in this browser under this key (usePanelsLayout; used when no layout is bound)
         storageKey: { type: String,  default: '',    required: false },
 
         // the layout Reset goes back to (undefined = every panel in one group)
@@ -48,16 +48,24 @@
         const sanitize = (node: PanelsNode | null) =>
             panelsSanitize(node, [...panelIds.value, ...(props.editable ? panelsCopies(node, panelIds.value) : [])]);
 
-        // stored layout (storageKey), when it is a valid one
-        function readStored(): PanelsNode | null | undefined {
-            if (!props.storageKey || !import.meta.client) return undefined;
+        // the remembered layout (storageKey)
+        const remembered = usePanelsLayout(() => props.storageKey, () => startLayout() ?? panelsGroup([]), { panels: () => props.panels });
+        // what the area shows: a bound layout comes first
+        const bound = computed(() => props.layout !== undefined ? props.layout : props.storageKey ? remembered.layout.value : undefined);
+
+        // a layout from before version 1.4 stood on its own under the key
+        function moveOldLayout() {
+            if (!props.storageKey || !import.meta.client) return;
             try {
                 const value = JSON.parse(localStorage.getItem(props.storageKey) ?? 'null');
-                return panelsIsLayout(value) ? value : undefined;
-            } catch { return undefined; }
+                if (!panelsIsLayout(value)) return;
+                remembered.layout.value = value;
+                localStorage.removeItem(props.storageKey);
+            } catch { /* something else has that name */ }
         }
+        moveOldLayout();
 
-        const initial = props.layout !== undefined ? props.layout : (readStored() ?? startLayout());
+        const initial = bound.value !== undefined ? bound.value : startLayout();
         const root = ref<PanelsNode | null>(sanitize(initial ? JSONIFY(initial) : null));
 
         // the panels to render, with the open copies
@@ -70,8 +78,8 @@
             return all;
         });
 
-        // changes from outside (v-model:layout)
-        watch(() => props.layout, (layout) => {
+        // changes from outside (v-model:layout, another storageKey)
+        watch(bound, (layout) => {
             if (layout === undefined || STRINGIFY(layout) === STRINGIFY(root.value)) return;
             root.value = sanitize(layout ? JSONIFY(layout) : null);
         }, { deep: true });
@@ -84,7 +92,7 @@
             root.value = next;
             if (!commit) return;
             emit('update:layout', next ? JSONIFY(next) : null);
-            if (props.storageKey && import.meta.client) localStorage.setItem(props.storageKey, JSON.stringify(next));
+            if (props.storageKey) remembered.layout.value = next;
         }
 
         // maximized group (Blender's Ctrl+Space); cleared when that group disappears

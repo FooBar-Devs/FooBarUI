@@ -5,13 +5,15 @@ export interface DocsNavItem {
     icon: string;
     component?: VersionedComponent; // shows its version (utils/componentVersions.ts) in the navigation and on the page
     guide?: VersionedGuide;         // same for a guide page (guideVersions)
-    wip?: boolean;                  // work in progress, for a page without a component (a component says it in its version)
+    helper?: VersionedHelper;       // same for a helper function (helperVersions)
+    wip?: boolean;                  // work in progress, for a page without a version (a versioned one says it in its version)
 }
 
-// Version entry of a docs page (component or guide), if it has one
+// Version entry of a docs page (component, guide or helper), if it has one
 export const docsItemVersion = (item?: DocsNavItem): ComponentVersion | undefined =>
     item?.component ? componentVersions[item.component]
         : item?.guide ? guideVersions[item.guide]
+        : item?.helper ? helperVersions[item.helper]
         : undefined;
 
 // Whether the page documents something still in progress (not yet reviewed in detail)
@@ -430,6 +432,13 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:layout-board-split',
             },
             {
+                title: 'Panels Menu',
+                description: 'A button with layouts for Panels: undo, ready-made and saved ones, closed panels, copying and the default.',
+                path: '/components/containers/panelsmenu',
+                component: 'ContainersPanelsMenu',
+                icon: 'tabler:layout-dashboard',
+            },
+            {
                 title: 'Image Preview',
                 description: 'Image box with fit, zoom, lens, comparison slider and fullscreen.',
                 path: '/components/containers/imagepreview',
@@ -477,6 +486,13 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/containers/mediagallery',
                 component: 'ContainersMediaGallery',
                 icon: 'tabler:library-photo',
+            },
+            {
+                title: 'Text Search',
+                description: 'An area with its own Ctrl+F: a search bar, marked matches and lines at the scrollbar.',
+                path: '/components/containers/textsearch',
+                component: 'ContainersTextSearch',
+                icon: 'tabler:list-search',
             },
         ],
     },
@@ -612,6 +628,13 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:arrows-maximize',
             },
             {
+                title: 'Save Bar',
+                description: 'A bar with Save and Discard while something is unsaved.',
+                path: '/components/app/savebar',
+                component: 'AppSaveBar',
+                icon: 'tabler:device-floppy',
+            },
+            {
                 title: 'Page Loading',
                 description: 'A bar and a note while the next page, or longer work of the app, is loading.',
                 path: '/components/app/pageloading',
@@ -619,7 +642,7 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:loader',
             },
             {
-                title: 'Image Crop',
+                title: 'Image Crop Dialog',
                 description: 'Dialog that crops an image, also from code with cropImage(): handles, proportions, round, straighten, keyboard.',
                 path: '/components/app/imagecrop',
                 component: 'AppImageCropDialog',
@@ -636,53 +659,56 @@ export const docsSections: DocsNavSection[] = [
                 title: 'useDraftHistory',
                 description: 'Undo and redo for anything that is edited in place: named steps, unsaved changes, Ctrl+Z, and work that survives a reload.',
                 path: '/components/helpers/drafthistory',
+                helper: 'useDraftHistory',
                 icon: 'tabler:arrow-back-up',
             },
             {
                 title: 'useLeaveGuard',
-                description: 'Asks before a page with unsaved changes is left.',
+                description: 'Asks before unsaved changes are lost: on leaving a page, closing the tab or closing a panel, with save and leave.',
                 path: '/components/helpers/leaveguard',
-                wip: true,
+                helper: 'useLeaveGuard',
                 icon: 'tabler:door-exit',
             },
             {
                 title: 'usePanelsLayout',
-                description: 'Remembers the layout of ContainersPanels under a key that can change.',
+                description: 'Remembers the layout of Panels: per key and window width, with new panels, named layouts and undo.',
                 path: '/components/helpers/panelslayout',
-                wip: true,
+                helper: 'usePanelsLayout',
                 icon: 'tabler:layout-board',
             },
             {
                 title: 'copyText',
                 description: 'Copies a text or an image and says so in a popup.',
                 path: '/components/helpers/copytext',
+                helper: 'copyText',
                 icon: 'tabler:copy',
             },
             {
                 title: 'downloadFile',
                 description: 'Saves a text, a blob or a file from an address (downloadUrl) on the computer.',
                 path: '/components/helpers/downloadfile',
+                helper: 'downloadFile',
                 icon: 'tabler:download',
             },
             {
                 title: 'markText',
-                description: 'Marks every place of a searched text inside an element.',
+                description: 'Marks a searched text inside an element (v-mark-text in lists) and keeps a search going (useTextSearch).',
                 path: '/components/helpers/marktext',
-                wip: true,
+                helper: 'markText',
                 icon: 'tabler:highlight',
             },
             {
                 title: 'openAreaMenu',
-                description: 'A context menu for the empty part of a list or a card.',
+                description: 'A context menu for a whole area, such as a list or a card (v-area-menu), also by a long press and the keyboard.',
                 path: '/components/helpers/areamenu',
-                wip: true,
+                helper: 'openAreaMenu',
                 icon: 'tabler:menu-2',
             },
             {
                 title: 'Chunk Reload',
-                description: 'Reloads the page once when a new deploy has replaced the files it needs.',
+                description: 'Opens a new version of the app in a tab that still has the old one.',
                 path: '/components/helpers/chunkreload',
-                wip: true,
+                helper: 'useAppUpdate',
                 icon: 'tabler:refresh-alert',
             },
         ],

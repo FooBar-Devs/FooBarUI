@@ -1,4 +1,4 @@
-<!-- @version 1.4.1 (InputsFile, see utils/componentVersions.ts) -->
+<!-- @version 1.4.2 (InputsFile, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '../../utils/inputs/props';
 
@@ -13,24 +13,28 @@
         modelValue:    { type: Array as PropType<File[]>, default: () => [], required: false },
 
         // form field props
-        name:          { type: String,  default: "",    required: false }, // input name/id (also used for form + validation)
-        accept:        { type: String,  default: "",    required: false }, // allowed types, as the native attribute: ".md,.zip,image/*,application/json"
-        multiple:      { type: Boolean, default: false, required: false }, // allows several files; new picks are added to the list
-        maxFiles:      { type: Number,  default: -1,    required: false }, // most files with multiple, -1 = no limit
-        maxSize:       { type: Number,  default: -1,    required: false }, // largest file in bytes, -1 = no limit
-        maxTotalSize:  { type: Number,  default: -1,    required: false }, // largest sum of all file sizes in bytes, -1 = no limit
-        paste:         { type: Boolean, default: true,  required: false }, // files and images on the clipboard are added with Ctrl+V while the field has focus
+        name:          { type: String,  default: "",    required: false },           // input name/id (also used for form + validation)
+        accept:        { type: String,  default: "",    required: false },           // allowed types, as the native attribute: ".md,.zip,image/*,application/json"
+        multiple:      { type: Boolean, default: false, required: false },           // allows several files; new picks are added to the list
+        maxFiles:      { type: Number,  default: -1,    required: false },           // most files with multiple, -1 = no limit
+        maxSize:       { type: Number,  default: -1,    required: false },           // largest file in bytes, -1 = no limit
+        maxTotalSize:  { type: Number,  default: -1,    required: false },           // largest sum of all file sizes in bytes, -1 = no limit
+        paste:         { type: Boolean, default: true,  required: false },           // files and images on the clipboard are added with Ctrl+V while the field has focus
 
         // pictures
-        crop:          { type: [Boolean, Object] as PropType<boolean | ImageCropOptions>, default: false, required: false }, // a picked picture is cropped first: true, or the options of cropImage ({ width, height, ratios, round… })
+        crop:          {                                                             // a picked picture is cropped first: true, or the options of cropImage ({ width, height, ratios, round… })
+            type: [Boolean, Object] as PropType<boolean | ImageCropOptions>,
+            default: false,
+            required: false,
+        },
 
         // dropzone and list content
         icon:          { type: String,  default: "tabler:upload", required: false }, // Iconify icon in the dropzone
-        placeholder:   { type: String,  default: "",    required: false }, // dropzone text (default: "Choose or drop files")
-        list:          { type: Boolean, default: true,  required: false }, // shows the chosen files under the dropzone
-        thumbnails:    { type: Boolean, default: true,  required: false }, // images in the list show a thumbnail instead of their type icon
-        summary:       { type: Boolean, default: true,  required: false }, // with multiple: the count and total size under the list (and Remove all)
-        dropzoneClass: { type: String,  default: "",    required: false }, // extra classes of the dropzone (e.g. aspect-video to fill a picture's place)
+        placeholder:   { type: String,  default: "",    required: false },           // dropzone text (default: "Choose or drop files")
+        list:          { type: Boolean, default: true,  required: false },           // shows the chosen files under the dropzone
+        thumbnails:    { type: Boolean, default: true,  required: false },           // images in the list show a thumbnail instead of their type icon
+        summary:       { type: Boolean, default: true,  required: false },           // with multiple: the count and total size under the list (and Remove all)
+        dropzoneClass: { type: String,  default: "",    required: false },           // extra classes of the dropzone (e.g. aspect-video to fill a picture's place)
     });
 
     const emit = defineEmits<{
@@ -86,8 +90,8 @@
     // #endregion
 
     const fileInput = ref<HTMLInputElement | null>(null); // hidden native input (opens the picker)
-    const dropzone = ref<HTMLButtonElement | null>(null);  // the focusable dropzone
-    const field = ref<HTMLElement | null>(null);           // dropzone + list: a paste counts while focus is inside it
+    const dropzone = ref<HTMLButtonElement | null>(null); // the focusable dropzone
+    const field = ref<HTMLElement | null>(null);          // dropzone + list: a paste counts while focus is inside it
 
     // ids used to link the label, description and error to the dropzone
     const descriptionId = computed(() => isNonEmptyString(props.description) ? `${name.value}-description` : undefined);
@@ -123,22 +127,25 @@
         });
     };
 
-    // the same file picked twice is not added twice
+    // Whether two files are the same one (picked twice, it is not added twice)
     const sameFile = (a: File, b: File) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+
+    // Key of a file in the list
     const fileKey = (file: File) => `${file.name}-${file.size}-${file.lastModified}`;
 
     // #region LIST: icons, thumbnails, summary
 
-        // the type icon of a file in the list
+        // The type icon of a file in the list
         const fileIcon = (file: File) => {
             const type = (file.type || '').toLowerCase();
             const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
             return TYPE_ICONS.find((entry) => entry.test(type, ext))?.icon ?? 'tabler:file';
         };
 
-        // object URLs of the image thumbnails (made for the files in the list, revoked when they leave it)
-        const thumbs = shallowRef(new Map<File, string>());
-        const thumbsLoaded = shallowRef(new Set<File>()); // thumbnails that finished loading (they fade in)
+        const thumbs = shallowRef(new Map<File, string>()); // object URLs of the image thumbnails
+        const thumbsLoaded = shallowRef(new Set<File>());   // thumbnails that finished loading (they fade in)
+
+        // Makes the object URLs for the files in the list and revokes those of files that left it
         const syncThumbs = () => {
             const next = new Map<File, string>();
             for (const file of props.thumbnails && props.list ? fileList.value : []) {
@@ -148,7 +155,8 @@
             for (const [file, url] of thumbs.value) if (!next.has(file)) URL.revokeObjectURL(url);
             thumbs.value = next;
         };
-        // a thumbnail finished loading
+
+        // Marks a thumbnail that finished loading
         const markThumbLoaded = (file: File) => thumbsLoaded.value = new Set(thumbsLoaded.value).add(file);
 
         // the order in which the files of the latest pick / drop appear (their entering delay)
@@ -157,6 +165,7 @@
 
         const totalSize = computed(() => fileList.value.reduce((sum, file) => sum + file.size, 0));
         const showSummary = computed(() => props.summary && props.multiple && props.list && fileList.value.length > 0);
+
         // "3 files" or "3 / 5 files" (the number is named files: vue-i18n would take a named n as the plural choice)
         const countText = computed(() => {
             const count = fileList.value.length;
@@ -164,10 +173,12 @@
                 ? t('ui.file.countOf', props.maxFiles, { named: { files: count, max: props.maxFiles } })
                 : t('ui.file.count', count, { named: { files: count } });
         });
+
         // "1.2 MB" or "1.2 MB / 5 MB"
         const sizeText = computed(() => props.maxTotalSize >= 0
             ? `${formatBytes(totalSize.value)} / ${formatBytes(props.maxTotalSize)}`
             : formatBytes(totalSize.value));
+
         // how full maxTotalSize is (0–1), null without a limit
         const totalShare = computed(() => props.maxTotalSize > 0 ? Math.min(1, totalSize.value / props.maxTotalSize) : null);
 
@@ -175,22 +186,25 @@
 
     // #region ADDING AND REMOVING
 
-        // a short animation of the dropzone after files arrive: a pop when added, a shake when some were left out
-        const feedback = ref<'accept' | 'reject' | null>(null);
+        const feedback = ref<'accept' | 'reject' | null>(null); // animation of the dropzone that is playing
+
+        // Plays a short animation of the dropzone after files arrive: a pop when added, a shake when some were left out
         const playFeedback = async (kind: 'accept' | 'reject') => {
             feedback.value = null;
             await nextTick();
             feedback.value = kind;
         };
 
-        // after files are added the dropzone shows a check and "N files added" in the confirm colour for ADDED_MS
-        const addedCount = ref(0);
+        const addedCount = ref(0); // files just added, 0 = none
         let addedTimer: ReturnType<typeof setTimeout> | undefined;
+
+        // Shows a check and "N files added" on the dropzone, in the confirm colour, for ADDED_MS
         const showAdded = (count: number) => {
             clearTimeout(addedTimer);
             addedCount.value = count;
             addedTimer = setTimeout(() => addedCount.value = 0, ADDED_MS);
         };
+
         // what the dropzone shows: files dragged over it, files just added, or its normal text
         const zoneState = computed<'drop' | 'added' | 'choose'>(() => dragging.value ? 'drop' : addedCount.value ? 'added' : 'choose');
 
@@ -201,7 +215,7 @@
             emit('update:modelValue', value);
         };
 
-        // the message for a rejected file (the first one is shown)
+        // The message for a rejected file (the first one is shown)
         const rejectionMessage = ({ file, reason }: FileRejection) => {
             if (reason === 'type') return t('ui.file.wrongType', { name: file.name });
             if (reason === 'size') return t('ui.file.tooBig', { name: file.name, max: formatBytes(props.maxSize) });
@@ -251,8 +265,9 @@
                 emit('reject', rejections);
                 setErrors(rejectionMessage(rejections[0]!));
             }
-            if (rejections.length) playFeedback('reject');
-            else if (fresh.length) {
+            if (rejections.length) {
+                playFeedback('reject');
+            } else if (fresh.length) {
                 playFeedback('accept');
                 showAdded(fresh.length);
             }
@@ -264,7 +279,8 @@
         const cropType = computed(() => (['image/webp', 'image/jpeg', 'image/png'] as const)
             .find((type) => matchesAccept(new File([], `image.${type === 'image/jpeg' ? 'jpg' : type.slice(6)}`, { type }))));
 
-        // New files: with crop, the pictures that have room are cropped one by one before they are added (a cancelled one is left out)
+        // Takes new files: with crop, the pictures that have room are cropped one by one before they are added (a cancelled
+        // one is left out)
         const receiveFiles = async (incoming: File[]): Promise<void> => {
             if (locked.value || cropping) return;
             if (!props.crop || !cropType.value) return addFiles(incoming);
@@ -314,14 +330,14 @@
             fileInput.value?.click();
         };
 
-        // native input change: add the picked files, then reset the input so the same file can be picked again
+        // Adds the picked files (native input change), then resets the input so the same file can be picked again
         const handleChange = (event: Event) => {
             const input = event.target as HTMLInputElement;
             void receiveFiles(Array.from(input.files ?? []));
             input.value = '';
         };
 
-        // Ctrl+V while the field has focus: the clipboard's files (a copied file, a screenshot) are added
+        // Adds the clipboard's files (a copied file, a screenshot) on Ctrl+V while the field has focus
         const handlePaste = (event: ClipboardEvent) => {
             if (!props.paste || locked.value || !field.value?.contains(document.activeElement)) return;
             const pasted = Array.from(event.clipboardData?.files ?? []);
@@ -337,6 +353,8 @@
         // drag state: a counter, because dragenter / dragleave also fire for every child element
         const dragDepth = ref(0);
         const dragging = computed(() => dragDepth.value > 0);
+
+        // Whether files are dragged, not text or a link
         const hasFiles = (event: DragEvent) => !!event.dataTransfer && Array.from(event.dataTransfer.types).includes('Files');
 
         // Highlights the dropzone while files are dragged over it
@@ -344,15 +362,18 @@
             if (locked.value || !hasFiles(event)) return;
             dragDepth.value++;
         };
+
         // Allows the drop and shows the copy cursor
         const handleDragOver = (event: DragEvent) => {
             if (locked.value || !hasFiles(event)) return;
             if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
         };
+
         // Removes the highlight when the pointer leaves the dropzone
         const handleDragLeave = () => {
             if (dragDepth.value > 0) dragDepth.value--;
         };
+
         // Adds the dropped files
         const handleDrop = (event: DragEvent) => {
             dragDepth.value = 0;
@@ -377,12 +398,14 @@
         clearTimeout(addedTimer);
     });
 
+    // Expose methods for parent components
     defineExpose({ update, clear, open, focus: () => dropzone.value?.focus() });
 </script>
 
 <template>
     <InputsHelpersInputWrapper :hint="hint" v-bind="rootAttrs" :input-id="name" :label="label" :description="description" :required="required"
-        :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim">
+        :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
+        :error-position="errorPosition" :error-style="errorStyle" :slim="slim">
 
         <!-- LABEL SLOT -->
         <template v-if="$slots.label" #label> <slot name="label"/> </template>
@@ -399,16 +422,18 @@
                     @change="handleChange"/>
 
                 <!-- DROPZONE: click, Enter / Space, drop or paste files -->
-                <button ref="dropzone" :id="name" type="button"
+                <button ref="dropzone" :id="name" type="button" :disabled="disabled"
+
                     :aria-required="required || undefined"
                     :aria-invalid="!!errorMessage || undefined"
                     :aria-describedby="describedBy"
                     :aria-disabled="locked || undefined"
-                    :disabled="disabled"
+
                     @click="open" @blur="handleBlur"
                     @dragenter.prevent="handleDragEnter" @dragover.prevent="handleDragOver"
                     @dragleave="handleDragLeave" @drop.prevent="handleDrop"
                     @animationend.self="feedback = null"
+
                     class="group relative flex-center w-full rounded-md border-2 border-transparent outline-none transition-300 backdrop-blur-sm
                         focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                     :class="[
@@ -445,7 +470,7 @@
                     </svg>
 
                     <span class="flex flex-col items-center min-w-0" :class="slim ? '' : 'gap-0.5'">
-                        <!-- icon and text of the state: the icon lifts on hover, bobs while files are dragged over, and after
+                        <!-- ICON AND TEXT of the state: the icon lifts on hover, bobs while files are dragged over, and after
                             adding a check pops in next to "File added" -->
                         <MotionSwap :swap-key="zoneState" inline focus="never" :duration="200">
                             <span class="flex items-center" :class="slim ? 'gap-1.5' : 'gap-2'">
@@ -464,14 +489,16 @@
                             </span>
                         </MotionSwap>
 
-                        <!-- accepted types / size, under the main text -->
+                        <!-- LIMITS: accepted types and size, under the main text -->
                         <span v-if="limitsText" class="relative max-w-full opacity-60"
-                            :class="slim ? 'top-0.75 text-2xs': 'top-1.75 text-xs'">{{ limitsText }}</span>
+                            :class="slim ? 'top-0.75 text-2xs' : 'top-1.75 text-xs'">{{ limitsText }}</span>
                     </span>
                 </button>
 
-                <!-- screen readers hear that files were added (the dropzone's own text is not announced) -->
-                <span class="sr-only" aria-live="polite">{{ addedCount ? t('ui.file.added', addedCount, { named: { files: addedCount } }) : '' }}</span>
+                <!-- ANNOUNCEMENT (screen readers only): files were added; the dropzone's own text is not announced -->
+                <span class="sr-only" aria-live="polite">
+                    {{ addedCount ? t('ui.file.added', addedCount, { named: { files: addedCount } }) : '' }}
+                </span>
 
                 <!-- CHOSEN FILES: they slide in one after another and slide out when removed (the others move up) -->
                 <TransitionGroup v-if="list" tag="ul" name="file-item" :aria-label="t('ui.file.chosen')"
@@ -484,7 +511,7 @@
                             <span v-if="thumbs.get(file)" class="shrink-0 overflow-hidden rounded-sm" :class="slim ? 'size-5' : 'size-7'">
                                 <img :src="thumbs.get(file)" alt="" class="wh-full object-cover transition-500"
                                     :class="thumbsLoaded.has(file) ? 'opacity-100 scale-100' : 'opacity-0 scale-75'"
-                                    @load="markThumbLoaded(file)">
+                                    @load="markThumbLoaded(file)"/>
                             </span>
                             <Icon v-else :name="fileIcon(file)" aria-hidden="true"
                                 class="shrink-0 opacity-60 transition-300 group-hover/file:opacity-100"
@@ -521,7 +548,7 @@
                                 </button>
                             </Transition>
                         </div>
-                        <!-- how full maxTotalSize is: primary, warning from 80 %, error when full -->
+                        <!-- SIZE BAR: how full maxTotalSize is; primary, warning from 80 %, error when full -->
                         <div v-if="totalShare !== null" class="h-1 rounded-full overflow-hidden bg-UI-text-dark/10 dark:bg-UI-text-light/10"
                             role="meter" :aria-label="t('ui.file.totalSize')" aria-valuemin="0" :aria-valuemax="maxTotalSize" :aria-valuenow="totalSize">
                             <div class="h-full rounded-full transition-500 ease-out"

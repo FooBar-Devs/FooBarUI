@@ -495,6 +495,9 @@
             "nameExists": "Tema s istim nazivom već postoji!",
             "invalidFormat": "Neispravan format teme!"
         },
+        "panels": {
+            "importError": "Raspored nije učitan: to nije raspored ovih panela"
+        },
         "clipboard": {
             "copied": "Kopirano: [{text}]",
             "copiedOnly": "Kopirano",
@@ -657,6 +660,18 @@
         },
         "text": {
             "clear": "Očisti"
+        },
+        "textSearch": {
+            "search": "Traži u tekstu",
+            "close": "Zatvori pretragu (Esc)",
+            "next": "Sljedeći (Enter)",
+            "previous": "Prethodni (Shift+Enter)",
+            "matchCase": "Razlikuj velika i mala slova",
+            "wholeWord": "Samo cijele riječi",
+            "regex": "Regularni izraz",
+            "none": "Nema pogodaka",
+            "invalid": "Neispravan izraz",
+            "position": "Pogodak {current} od {count}"
         },
         "file": {
             "choose": "Odaberite ili ispustite datoteku",
@@ -955,6 +970,22 @@
             "retry": "Pokušaj ponovno",
             "empty": "Nema ničega za prikaz."
         },
+        "appUpdate": {
+            "title": "Nova verzija aplikacije",
+            "available": "Dostupna je nova verzija aplikacije.",
+            "reload": "Osvježi",
+            "stay": "Ostani",
+            "askPage": "Odabrana stranica postoji samo u novoj verziji. Osvježiti aplikaciju i otvoriti je?",
+            "askPart": "Ovaj dio stranice postoji samo u novoj verziji. Osvježiti aplikaciju?",
+            "askPartUnsaved": "Ovaj dio stranice postoji samo u novoj verziji. Promjene na stranici nisu spremljene i osvježavanjem će se [izgubiti].",
+            "unsavedTitle": "Osvježiti bez spremanja?",
+            "unsavedMessage": "Promjene na stranici nisu spremljene i osvježavanjem će se [izgubiti].",
+            "partFailed": "Dio stranice nije se učitao.",
+            "partOffline": "Dio stranice nije se učitao jer nema internetske veze.",
+            "updated": "Aplikacija je ažurirana na [{version}].",
+            "updatedOnly": "Učitana je nova verzija aplikacije.",
+            "whatsNew": "Što je novo"
+        },
         "pageLoading": {
             "title": "Učitavanje stranice…",
             "named": "Učitavanje: {page}",
@@ -993,11 +1024,43 @@
             "change": "Izmjena",
             "discarded": "Promjene odbačene"
         },
+        "panelsMenu": {
+            "title": "Raspored panela",
+            "presets": "Gotovi rasporedi",
+            "saved": "Moji rasporedi",
+            "closed": "Zatvoreni paneli",
+            "transfer": "Prijenos",
+            "save": "Spremi ovaj raspored",
+            "saveTitle": "Spremi raspored",
+            "name": "Naziv",
+            "nameRequired": "Naziv je obavezan",
+            "nameTaken": "Raspored s tim nazivom već postoji",
+            "rename": "Preimenuj raspored",
+            "remove": "Obriši raspored",
+            "removeTitle": "Obrisati raspored „{name}“?",
+            "copy": "Kopiraj raspored kao tekst",
+            "paste": "Zalijepi raspored",
+            "text": "Kopirani tekst rasporeda",
+            "download": "Preuzmi raspored",
+            "upload": "Učitaj raspored iz datoteke"
+        },
         "leaveGuard": {
             "title": "Napustiti nespremljene promjene?",
             "message": "Promjene nisu spremljene. Ako napustite stranicu, bit će izgubljene.",
             "leave": "Napusti bez spremanja",
-            "stay": "Ostani"
+            "stay": "Ostani",
+            "saving": "Spremanje…",
+            "savingMessage": "Nastavit će se samo čim završi.",
+            "saveAndLeave": "Spremi i napusti",
+            "retry": "Pokušaj ponovno",
+            "failed": "Spremanje nije uspjelo",
+            "remember": "Ne pitaj ponovno, odbaci promjene",
+            "moreChanges": "i još {count}",
+            "unsaved": "Nespremljene promjene",
+            "save": "Spremi",
+            "discard": "Odbaci",
+            "discardTitle": "Odbaciti promjene?",
+            "discardMessage": "Vratit će se ono što je zadnje spremljeno."
         },
         "countdown": {
             "passed": "Proteklo vrijeme",

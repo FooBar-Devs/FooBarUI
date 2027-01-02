@@ -1,3 +1,4 @@
+// @version 1.0.0 (downloadFile, see utils/componentVersions.ts)
 // Saving files on the user's computer: downloadFile for a text or a file's data, downloadUrl for a file at an address.
 // ButtonsDownload shows either of them in a button.
 

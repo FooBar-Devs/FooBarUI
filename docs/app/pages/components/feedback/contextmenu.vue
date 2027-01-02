@@ -58,13 +58,13 @@
     // #region API TABLES
 
         const documentedFunctions = [
-            { method: 'v-context-menu', description: 'Directive: right click on the element (or the Menu key / Shift+F10 while it has focus) opens the menu. Pass a function to build the items when it opens; an empty list keeps the browser menu.', parameters: [
-                { name: 'value', type: 'ContextMenuItem[] | (() => ContextMenuItem[])', description: 'The items.', required: true, default: '' },
+            { method: 'v-context-menu', description: 'Directive: a right click or a long press on the element (or the Menu key / Shift+F10 while it has focus) opens the menu. Pass a function to build the items when it opens. An empty list keeps the browser menu, and so do a text field in the element and Shift + right click. In an area with v-area-menu the area\'s items follow.', parameters: [
+                { name: 'value', type: 'ContextMenuItem[] | (() => ContextMenuItem[]) | { items, label? }', description: 'The items; as an object also the accessible name of the menu.', required: true, default: '' },
             ], returns: '' },
             { method: 'openContextMenu', description: 'Opens the menu: at the pointer for a mouse event (it also prevents the browser menu), under an element for a button. The same button again closes it.', parameters: [
                 { name: 'target', type: 'MouseEvent | HTMLElement', description: 'A contextmenu / click event, or the element to open under.', required: true, default: '' },
                 { name: 'items', type: 'ContextMenuItem[] | (() => ContextMenuItem[])', description: 'The items.', required: true, default: '' },
-                { name: 'options', type: '{ label?: string }', description: 'Accessible name of the menu.', required: false, default: '{}' },
+                { name: 'options', type: '{ label?: string; at?: { x, y } }', description: 'Accessible name of the menu, and where in the window it opens instead of at the event.', required: false, default: '{}' },
             ], returns: 'void' },
             { method: 'closeContextMenu', description: 'Closes the menu (it also closes itself on a press outside, Escape, Tab, scrolling, resizing and route changes).', parameters: [
                 { name: 'restore', type: 'boolean', description: 'Give the focus back to where it was before the menu opened.', required: false, default: 'true' },
@@ -87,6 +87,8 @@
         ];
 
         const keyboardRows = [
+            { key: 'Long press', action: 'Opens the menu on a phone or a tablet' },
+            { key: 'Shift + right click', action: 'Opens the browser menu instead' },
             { key: 'Menu / Shift+F10', action: 'Opens the menu of the focused element (the first item gets the focus)' },
             { key: '⇑ ⇓ / Home / End', action: 'Move between items (disabled ones are skipped, it wraps around)' },
             { key: 'Enter / Space', action: 'Run the item, or open its submenu' },
@@ -152,7 +154,8 @@
             <DocsArticleSection id="basic-usage" title="Basic Usage">
                 <template #description>
                     Put <b>v-context-menu</b> on an element. Pass a function so the items are built when the menu opens
-                    (they show the current state). Actions run after the menu has closed.
+                    (they show the current state). Actions run after the menu has closed. For a whole list or card, see
+                    <NuxtLink to="/components/helpers/areamenu" class="underline">v-area-menu</NuxtLink>.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="v-context-menu" description="Right click the area." language="html">{{ code.basic }}</DocsCodeExample>
                 <div tabindex="0" class="flex-center h-24 rounded-lg border border-dashed border-UI-bg-dark/30 dark:border-UI-bg-light/30 text-xs opacity-80 outline-none

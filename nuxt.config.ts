@@ -14,6 +14,12 @@ export default defineNuxtConfig({
 
     devtools: { enabled: false },
 
+    // a new version in an open tab is handled by the layer (plugins/chunkReload.client.ts): Nuxt only reports the errors
+    experimental: {
+        emitRouteChunkError: 'manual',
+        checkOutdatedBuildInterval: false,
+    },
+
     hooks: {
         // the layer's global types (app/types): TypeScript skips node_modules, so an app that installs the layer has to be
         // pointed to them

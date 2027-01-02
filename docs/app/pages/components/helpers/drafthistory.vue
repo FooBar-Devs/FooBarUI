@@ -62,6 +62,7 @@
             { method: 'ignore', description: 'Changes the draft as if it had always been so: no step, and nothing to save. Also without await.', parameters: [{ name: 'run', type: '() => T', description: 'Changes the draft.', required: true, default: '' }], returns: 'T' },
             { method: 'markSaved', description: 'The draft is saved. The steps stay.', parameters: [{ name: 'sent', type: 'T', description: 'What was sent, when something may have been typed meanwhile.', required: false, default: 'the draft' }], returns: 'void' },
             { method: 'discard', description: 'Goes back to the saved draft, as a step that can be undone.', parameters: [label], returns: '{ kind, label, paths } | null' },
+            { method: 'changedPaths', description: 'Where the draft differs from the saved one, e.g. items.0.title.', parameters: [], returns: 'string[]' },
             { method: 'reset', description: 'Starts a fresh history from the current draft. It happens by itself when a draft is opened or has another id.', parameters: [], returns: 'void' },
         ];
 
@@ -77,7 +78,7 @@
         const code = `const draft = ref<Exam | null>(null);
 const history = useDraftHistory(draft, { storage: () => \`exam-\${id}\` });
 useDraftHistoryKeys(history);
-useLeaveGuard(history.isDirty);
+useLeaveGuard(history);
 
 draft.value = await loadExam(id);
 

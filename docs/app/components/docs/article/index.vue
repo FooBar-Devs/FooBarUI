@@ -12,10 +12,13 @@
     // icon of the current page, taken from the docs navigation
     const route = useRoute();
     const icon = computed(() => props.icon ?? findDocsItem(route.path)?.icon);
-    // version of the documented component or guide (utils/componentVersions.ts), when the nav item names one
+    // version of the documented component, guide or helper (utils/componentVersions.ts), when the nav item names one
     const version = computed(() => docsItemVersion(findDocsItem(route.path)));
     const wip = computed(() => docsItemWip(findDocsItem(route.path)));
-    const versionKind = computed(() => findDocsItem(route.path)?.guide ? 'Guide' : 'Component');
+    const versionKind = computed(() => {
+        const item = findDocsItem(route.path);
+        return item?.guide ? 'Guide' : item?.helper ? 'Helper' : 'Component';
+    });
 </script>
 
 <template>

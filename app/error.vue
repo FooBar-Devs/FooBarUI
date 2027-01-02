@@ -9,6 +9,9 @@
     // 404 gets its own text; any other error shows its code and message
     const status = computed(() => props.error?.statusCode ?? 500);
     const notFound = computed(() => status.value === 404);
+
+    // Loads the whole app again at the same address
+    const reload = () => window.location.reload();
 </script>
 
 <template>
@@ -34,6 +37,7 @@
             
             <TextLine class="w-full grow-0"/>
 
+            <ButtonsButton v-if="!notFound" @click="reload">{{ $t('ui.pageLoading.retry') }}</ButtonsButton>
             <NuxtLink to="/" class="text-link">
                 {{ $t('error.home') }}
             </NuxtLink>

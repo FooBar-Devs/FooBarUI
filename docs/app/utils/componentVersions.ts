@@ -7,7 +7,7 @@
 //   patch   bug fix only
 //
 // since    the app version the component first appeared in
-// file     path relative to app/components (guides: relative to docs/app/pages)
+// file     path relative to app/components (guides: relative to docs/app/pages, helpers: relative to app)
 //
 // wip      work in progress: added, but not yet reviewed in detail (0.x; the docs mark it). The file's first line says it too;
 //          after the review remove both and set the version to 1.0.0
@@ -16,7 +16,7 @@
 // the component, +1 patch for a fix-only release, +1 major when it was moved or renamed.
 //
 // When you change a component, bump it here AND in the `<!-- @version x.y.z -->` comment on the first line of its file
-// (npm run versions:check verifies both match). Child components (e.g. panels/Group.vue) are versioned with their
+// (a helper: `// @version x.y.z`; npm run versions:check verifies both match). Child components (e.g. panels/Group.vue) are versioned with their
 // parent and only carry a `<!-- @version-of Parent -->` comment.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ export const componentVersions = {
     InputsRadioGroup:          { version: '1.4.1', since: '0.21.0', file: 'inputs/RadioGroup.vue'              },
     InputsDropdown:            { version: '1.7.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
     InputsColor:               { version: '1.5.2', since: '0.2.0',  file: 'inputs/Color.vue'                   },
-    InputsFile:                { version: '1.4.1', since: '0.21.0', file: 'inputs/File.vue'                    },
+    InputsFile:                { version: '1.4.2', since: '0.21.0', file: 'inputs/File.vue'                    },
     InputsListPicker:          { version: '1.2.2', since: '0.22.0', file: 'inputs/ListPicker.vue'              },
     InputsMarkdown:            { version: '1.2.1', since: '0.25.0', file: 'inputs/Markdown.vue'                },
     InputsMarkdownEditor:      { version: '1.2.1', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
@@ -85,30 +85,34 @@ export const componentVersions = {
     ContainersCard:            { version: '1.0.0', since: '0.20.0', file: 'containers/Card.vue'                },
     ContainersBGEffect:        { version: '2.1.0', since: '0.4.0',  file: 'containers/BGEffect.vue'            },
     ContainersResizableDiv:    { version: '2.1.1', since: '0.5.0',  file: 'containers/ResizableDiv.vue'        },
-    ContainersPanels:          { version: '1.3.1', since: '0.21.0', file: 'containers/Panels.vue'              },
+    ContainersPanels:          { version: '1.4.0', since: '0.21.0', file: 'containers/Panels.vue'              },
+    ContainersPanelsMenu:      { version: '1.0.0', since: '0.30.9', file: 'containers/PanelsMenu.vue'          },
     ContainersImagePreview:    { version: '1.3.0', since: '0.4.0',  file: 'containers/ImagePreview.vue'        },
     ContainersImageLightbox:   { version: '1.3.3', since: '0.19.0', file: 'containers/ImageLightbox.vue'       },
     ContainersVideoPreview:    { version: '1.0.1', since: '0.25.0', file: 'containers/VideoPreview.vue'        },
     ContainersSettingsPopover: { version: '1.0.0', since: '0.25.0', file: 'containers/SettingsPopover.vue'     },
     ContainersResizeHandle:    { version: '1.0.0', since: '0.30.3', file: 'containers/ResizeHandle.vue' },
     ContainersImageCrop:       { version: '1.0.0', since: '0.30.8', file: 'containers/ImageCrop.vue' },
+    ContainersTextSearch:      { version: '1.0.0', since: '0.30.9', file: 'containers/TextSearch.vue' },
     ContainersMediaGallery:    { version: '1.0.1', since: '0.30.3', file: 'containers/media-gallery/MediaGallery.vue' },
 
     // App (feedback, theming, app features)
     AppPopups:                 { version: '1.3.4', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
     AppPromptDialog:           { version: '2.1.3', since: '0.20.0', file: 'app/PromptDialog.vue'               },
     AppTooltip:                { version: '1.2.0', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
-    AppContextMenu:            { version: '1.1.1', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
+    AppContextMenu:            { version: '1.2.0', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
     AppTutorial:               { version: '1.1.3', since: '0.20.0', file: 'app/Tutorial.vue'                   },
     AppBackground:             { version: '2.0.1', since: '0.5.0',  file: 'app/Background.vue'                 },
     AppSettings:               { version: '1.8.7', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
     AppQuickActions:           { version: '1.5.1', since: '0.2.0',  file: 'app/QuickActions.vue'               },
     AppRunner:                 { version: '1.1.3', since: '0.20.0', file: 'app/Runner.vue'                     },
     AppReportBugDialog:        { version: '1.0.3', since: '0.20.0', file: 'app/report-bug/ReportBugDialog.vue' },
-    AppVersionHistoryDialog:   { version: '2.4.8', since: '0.20.0', file: 'app/VersionHistoryDialog.vue'       },
+    AppVersionHistoryDialog:   { version: '2.4.9', since: '0.20.0', file: 'app/VersionHistoryDialog.vue'       },
     AppDebugger:               { version: '1.4.4', since: '0.20.0', file: 'app/debugger/Debugger.vue'          },
     AppNavigation:             { version: '1.0.0', since: '0.30.3', file: 'app/navigation/Navigation.vue' },
     AppPagePanels:             { version: '1.0.0', since: '0.30.3', file: 'app/PagePanels.vue' },
+    AppLeaveDialog:            { version: '1.0.0', since: '0.30.9', file: 'app/LeaveDialog.vue' },
+    AppSaveBar:                { version: '1.0.0', since: '0.30.9', file: 'app/SaveBar.vue' },
     AppPageLoading:            { version: '1.0.0', since: '0.30.3', file: 'app/PageLoading.vue' },
     AppImageCropDialog:        { version: '1.0.0', since: '0.30.3', file: 'app/ImageCropDialog.vue' },
     Logo:                      { version: '1.0.0', since: '0.7.0',  file: 'Logo.vue'                           },
@@ -119,11 +123,24 @@ export const componentVersions = {
 // `file` is relative to app/pages and carries the same `<!-- @version x.y.z -->` comment.
 export const guideVersions = {
     GuideUI:                   { version: '1.2.2', since: '0.18.0', file: 'components/guidelines/ui.vue'       },
-    GuideCode:                 { version: '1.2.0', since: '0.18.0', file: 'components/guidelines/code.vue'     },
+    GuideCode:                 { version: '1.3.0', since: '0.18.0', file: 'components/guidelines/code.vue'     },
     GuideI18n:                 { version: '1.0.0', since: '0.20.0', file: 'components/guidelines/i18n.vue'     },
     GuideThemes:               { version: '1.1.0', since: '0.20.0', file: 'components/app/themes.vue'          },
     GuideThemeContrast:        { version: '2.6.5', since: '0.26.0', file: 'components/app/themecontrast.vue'   },
 } as const satisfies Record<string, ComponentVersion>;
 
+// Helpers (functions): the number covers everything on the helper's docs page; the file is its main one
+export const helperVersions = {
+    useDraftHistory:           { version: '1.1.0', since: '0.30.3', file: 'composables/useDraftHistory.ts'     },
+    useLeaveGuard:             { version: '1.0.0', since: '0.30.3', file: 'composables/useLeaveGuard.ts'       },
+    usePanelsLayout:           { version: '1.0.0', since: '0.30.3', file: 'composables/usePanelsLayout.ts'     },
+    copyText:                  { version: '1.0.0', since: '0.30.3', file: 'utils/clipboard.ts'                 },
+    downloadFile:              { version: '1.0.0', since: '0.30.3', file: 'utils/downloadFile.ts'              },
+    markText:                  { version: '1.0.0', since: '0.30.3', file: 'utils/text/markText.ts'             },
+    openAreaMenu:              { version: '1.1.0', since: '0.30.3', file: 'utils/contextMenuArea.ts'           },
+    useAppUpdate:              { version: '1.0.0', since: '0.30.3', file: 'composables/useAppUpdate.ts'        },
+} as const satisfies Record<string, ComponentVersion>;
+
 export type VersionedComponent = keyof typeof componentVersions;
 export type VersionedGuide = keyof typeof guideVersions;
+export type VersionedHelper = keyof typeof helperVersions;

@@ -495,6 +495,9 @@
             "nameExists": "A theme with the same name already exists!",
             "invalidFormat": "Invalid theme format!"
         },
+        "panels": {
+            "importError": "The layout was not loaded: it is not a layout of these panels"
+        },
         "clipboard": {
             "copied": "Copied: [{text}]",
             "copiedOnly": "Copied",
@@ -657,6 +660,18 @@
         },
         "text": {
             "clear": "Clear"
+        },
+        "textSearch": {
+            "search": "Search in the text",
+            "close": "Close the search (Esc)",
+            "next": "Next (Enter)",
+            "previous": "Previous (Shift+Enter)",
+            "matchCase": "Match case",
+            "wholeWord": "Whole words only",
+            "regex": "Regular expression",
+            "none": "No matches",
+            "invalid": "Not a valid expression",
+            "position": "Match {current} of {count}"
         },
         "file": {
             "choose": "Choose or drop a file",
@@ -955,6 +970,22 @@
             "retry": "Try again",
             "empty": "There is nothing here."
         },
+        "appUpdate": {
+            "title": "New version of the app",
+            "available": "A new version of the app is available.",
+            "reload": "Reload",
+            "stay": "Stay",
+            "askPage": "The chosen page is only in the new version. Reload the app and open it?",
+            "askPart": "This part of the page is only in the new version. Reload the app?",
+            "askPartUnsaved": "This part of the page is only in the new version. The changes on the page are not saved, and a reload will [lose] them.",
+            "unsavedTitle": "Reload without saving?",
+            "unsavedMessage": "The changes on the page are not saved, and a reload will [lose] them.",
+            "partFailed": "A part of the page did not load.",
+            "partOffline": "A part of the page did not load, as there is no internet connection.",
+            "updated": "The app was updated to [{version}].",
+            "updatedOnly": "The new version of the app is loaded.",
+            "whatsNew": "What's new"
+        },
         "pageLoading": {
             "title": "Loading the page…",
             "named": "Loading: {page}",
@@ -993,11 +1024,43 @@
             "change": "Change",
             "discarded": "Changes discarded"
         },
+        "panelsMenu": {
+            "title": "Panel layout",
+            "presets": "Ready-made layouts",
+            "saved": "My layouts",
+            "closed": "Closed panels",
+            "transfer": "Transfer",
+            "save": "Save this layout",
+            "saveTitle": "Save the layout",
+            "name": "Name",
+            "nameRequired": "A name is required",
+            "nameTaken": "A layout with that name already exists",
+            "rename": "Rename the layout",
+            "remove": "Delete the layout",
+            "removeTitle": "Delete the layout “{name}”?",
+            "copy": "Copy the layout as text",
+            "paste": "Paste a layout",
+            "text": "The copied text of a layout",
+            "download": "Download the layout",
+            "upload": "Load a layout from a file"
+        },
         "leaveGuard": {
             "title": "Leave unsaved changes?",
             "message": "The changes are not saved. If you leave the page, they will be lost.",
             "leave": "Leave without saving",
-            "stay": "Stay"
+            "stay": "Stay",
+            "saving": "Saving…",
+            "savingMessage": "It goes on by itself as soon as that is done.",
+            "saveAndLeave": "Save and leave",
+            "retry": "Try again",
+            "failed": "The changes were not saved",
+            "remember": "Don't ask again, drop the changes",
+            "moreChanges": "and {count} more",
+            "unsaved": "Unsaved changes",
+            "save": "Save",
+            "discard": "Discard",
+            "discardTitle": "Discard the changes?",
+            "discardMessage": "It goes back to what was saved last."
         },
         "countdown": {
             "passed": "Time passed",

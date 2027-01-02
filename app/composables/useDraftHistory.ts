@@ -1,7 +1,8 @@
+// @version 1.1.0 (useDraftHistory, see utils/componentVersions.ts)
 // Undo / redo of a draft that is edited in place (an editor, a long form): a change becomes one step once typing pauses.
 //     const history = useDraftHistory(draft, { storage: () => `exam-${id}` });
 //     useDraftHistoryKeys(history);          // Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y
-//     useLeaveGuard(history.isDirty);
+//     useLeaveGuard(history, { save });
 // A step keeps only what changed (utils/history/draftPatch.ts), and only that is put back: the rest of the draft stays the
 // same objects, so its fields keep the focus. Another draft (none before, or with another id) starts a fresh history by itself
 
@@ -264,6 +265,9 @@ export function useDraftHistory<T>(draft: Ref<T>, options: DraftHistoryOptions =
             return finish('discard', label, draftPatchPaths(last, patch));
         };
 
+        // Where the draft differs from the saved one, e.g. for a list of what is unsaved
+        const changedPaths = (): string[] => isEmpty() ? [] : draftPatchPaths(draft.value, diffDraft(saved, draft.value));
+
     // #endregion
 
     reset();
@@ -279,7 +283,7 @@ export function useDraftHistory<T>(draft: Ref<T>, options: DraftHistoryOptions =
         canUndo, canRedo, undo, redo, goTo,
         steps, position: readonly(position), isPending: readonly(isPending),
         record, group, ignore, reset,
-        isDirty: readonly(isDirty), isRestored: readonly(isRestored), markSaved, discard,
+        isDirty: readonly(isDirty), isRestored: readonly(isRestored), markSaved, discard, changedPaths,
     };
 }
 

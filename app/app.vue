@@ -56,6 +56,7 @@
         <AppTooltip/>
         <AppRunner/>
         <AppPromptDialog/>
+        <AppLeaveDialog/>
         <LazyAppImageCropDialog v-if="activeImageCrop" :key="activeImageCrop.id" :image="activeImageCrop.image" v-bind="activeImageCrop.options"
             @confirm="answerImageCrop" @cancel="answerImageCrop(null)"/>
         <AppContextMenu/>

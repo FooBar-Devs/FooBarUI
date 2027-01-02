@@ -1,3 +1,4 @@
+// @version 1.0.0 (copyText, see utils/componentVersions.ts)
 // Copying to the clipboard. Exports are global (auto-imported).
 //
 //     await copyText(user.name);                              // popup: Kopirano: [Ana Anić] (a long text is shortened)
