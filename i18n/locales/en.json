@@ -216,7 +216,6 @@
             "title": "Message details",
             "none": "No details",
             "copy": "Copy JSON",
-            "copied": "Copied",
             "view": "Details view",
             "viewBasic": "Basic",
             "viewJson": "JSON"
@@ -498,7 +497,20 @@
         },
         "clipboard": {
             "copied": "Copied: [{text}]",
-            "copyError": "Not copied: the browser does not allow clipboard access"
+            "copiedOnly": "Copied",
+            "copyError": "Not copied: the browser does not allow clipboard access",
+            "empty": "There is nothing to copy",
+            "failed": "Not copied: the text could not be loaded",
+            "imageCopied": "The image was copied",
+            "imageFailed": "Not copied: the image could not be loaded"
+        },
+        "download": {
+            "saved": "Downloaded: [{name}]",
+            "failed": "The file was not downloaded. Try again.",
+            "noAnswer": "The file was not downloaded: the server does not answer. Check your internet connection.",
+            "notAllowed": "The file was not downloaded: you have no access to it. You may need to sign in again.",
+            "notFound": "The file was not downloaded: it no longer exists.",
+            "server": "The file was not downloaded because of an error on the server. Try again later."
         }
     },
     "themes": {
@@ -614,6 +626,14 @@
         "fontHint": "Change the interface font"
     },
     "ui": {
+        "copy": {
+            "copy": "Copy",
+            "copied": "Copied",
+            "failed": "Not copied",
+            "manualTitle": "Copy by hand",
+            "manualMessage": "The browser does not allow copying with a button. The text is already selected: press [Ctrl+C] ([⌘C] on a Mac), or hold it and choose copy.",
+            "manualRetry": "Try again"
+        },
         "collapse": {
             "expand": "Expand",
             "collapse": "Collapse",
@@ -655,6 +675,13 @@
             "totalSize": "Total size",
             "added": "File added | {files} files added",
             "clear": "Remove all"
+        },
+        "download": {
+            "download": "Download",
+            "cancel": "Cancel the download",
+            "preparing": "Preparing…",
+            "done": "Downloaded",
+            "failed": "Failed"
         },
         "listPicker": {
             "list": "Items",
@@ -731,7 +758,6 @@
             "value": "{label} (value)",
             "swatch": "{label}: {value}",
             "copy": "Copy value",
-            "copied": "Copied",
             "picker": "Colour picker",
             "pickerNamed": "Colour picker: {label}",
             "move": "Move"
@@ -764,9 +790,6 @@
             "sharp": "Sharp pixels",
             "grid": "Pixel grid",
             "copyTip": "Copy the image to the clipboard",
-            "copy": "Copy",
-            "copied": "Copied",
-            "copyFailed": "Failed",
             "downloadTip": "Download the image",
             "download": "Download",
             "fullscreenTip": "Viewer in full screen",
@@ -934,17 +957,41 @@
         },
         "pageLoading": {
             "title": "Loading the page…",
-            "why": "The page opens for the first time, so its code is still being downloaded.",
+            "named": "Loading: {page}",
+            "slow": "It takes longer than usual.",
+            "failed": "The page did not load.",
+            "failedNamed": "The page {page} did not load.",
+            "offline": "There is no internet connection.",
+            "retry": "Try again",
+            "cancel": "Cancel",
             "menuBusy": "Wait, the chosen page is loading."
         },
         "pagePanels": {
             "expand": "Expand to full space",
-            "shrink": "Restore spacing around content"
+            "shrink": "Restore spacing around content",
+            "fullscreen": "Full screen",
+            "exitFullscreen": "Leave full screen"
         },
         "navigation": {
             "label": "Main menu",
             "show": "Show the sidebar",
-            "hide": "Hide the sidebar"
+            "hide": "Hide the sidebar",
+            "open": "Open the menu",
+            "close": "Close the menu",
+            "more": "More",
+            "widen": "Show the names",
+            "narrow": "Only icons",
+            "newTab": "opens in a new tab",
+            "children": "Entries under {name}"
+        },
+        "history": {
+            "label": "History of changes",
+            "undo": "Undo",
+            "redo": "Redo",
+            "steps": "Steps",
+            "start": "Start",
+            "change": "Change",
+            "discarded": "Changes discarded"
         },
         "leaveGuard": {
             "title": "Leave unsaved changes?",
@@ -980,13 +1027,31 @@
             "stage": "Move the selected part of the image",
             "alt": "The whole image with a movable crop",
             "loading": "Loading the image…",
-            "hint": "Drag the frame or move it with the arrow keys; + and - change the zoom.",
+            "hint": "Drag the frame or its corners. The arrow keys move it, + and - or the wheel change the zoom.",
             "zoom": "Image zoom",
-            "rotate": "Rotate 90°",
             "apply": "Apply",
             "noImage": "No image is chosen.",
             "loadFailed": "The image can't be loaded. If its server does not allow access (CORS), upload it from your device.",
-            "cropFailed": "The crop can't be saved. If the image's server does not allow access (CORS), upload it from your device."
+            "cropFailed": "The crop can't be saved. If the image's server does not allow access (CORS), upload it from your device.",
+            "fileFailed": "This file can't be opened as an image.",
+            "tooLarge": "The crop can't be made small enough. Choose a smaller part.",
+            "ratio": "Proportions",
+            "free": "Free",
+            "straighten": "Straighten",
+            "level": "Back to 0°",
+            "size": "{width} × {height} px",
+            "small": "The result is smaller than the recommended {width} × {height} px and may look blurry.",
+            "resize": "Resize the crop",
+            "sides": {
+                "topLeft": "top left",
+                "top": "top",
+                "topRight": "top right",
+                "right": "right",
+                "bottomRight": "bottom right",
+                "bottom": "bottom",
+                "bottomLeft": "bottom left",
+                "left": "left"
+            }
         },
         "steps": {
             "label": "Steps",

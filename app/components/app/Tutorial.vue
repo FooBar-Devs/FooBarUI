@@ -1,4 +1,4 @@
-<!-- @version 1.1.2 (AppTutorial, see utils/componentVersions.ts) -->
+<!-- @version 1.1.3 (AppTutorial, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
 
@@ -222,7 +222,7 @@
                         {{ $t('common.back') }}
                     </ButtonsButton>
                     <ButtonsButton ref="nextButton" slim :class="isLast && tutorial.index === 0 && 'ml-auto'" @click="nextStep">
-                        {{ isLast ? $t('tutorial.finish') : $t('tutorial.next') }}
+                        <MotionSwapText :text="isLast ? $t('tutorial.finish') : $t('tutorial.next')"/>
                     </ButtonsButton>
                 </div>
             </div>

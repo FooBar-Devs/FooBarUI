@@ -1,4 +1,4 @@
-<!-- @version 1.3.1 (InputsFile, see utils/componentVersions.ts) -->
+<!-- @version 1.4.1 (InputsFile, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '../../utils/inputs/props';
 
@@ -21,6 +21,9 @@
         maxTotalSize:  { type: Number,  default: -1,    required: false }, // largest sum of all file sizes in bytes, -1 = no limit
         paste:         { type: Boolean, default: true,  required: false }, // files and images on the clipboard are added with Ctrl+V while the field has focus
 
+        // pictures
+        crop:          { type: [Boolean, Object] as PropType<boolean | ImageCropOptions>, default: false, required: false }, // a picked picture is cropped first: true, or the options of cropImage ({ width, height, ratios, round… })
+
         // dropzone and list content
         icon:          { type: String,  default: "tabler:upload", required: false }, // Iconify icon in the dropzone
         placeholder:   { type: String,  default: "",    required: false }, // dropzone text (default: "Choose or drop files")
@@ -35,7 +38,7 @@
         (e: 'reject', rejections: FileRejection[]): void; // files left out by accept / maxSize / maxTotalSize / maxFiles
     }>();
 
-    const { t, locale } = useI18n();
+    const { t } = useI18n();
 
     // split fallthrough attributes between the root and the native input
     const attrs = useAttrs();
@@ -96,27 +99,14 @@
     const locked = computed(() => props.disabled || props.readonly);
     const fileList = computed(() => files.value ?? []);
 
-    // Formats a byte count for people (1.2 MB), in the current language
-    const formatSize = (bytes: number) => {
-        const units = ['B', 'KB', 'MB', 'GB'];
-        let size = bytes;
-        let unit = 0;
-        while (size >= 1024 && unit < units.length - 1) {
-            size /= 1024;
-            unit++;
-        }
-        const value = new Intl.NumberFormat(locale.value, { maximumFractionDigits: unit && size < 10 ? 1 : 0 }).format(size);
-        return `${value} ${units[unit]}`;
-    };
-
     // the accept list as separate rules (".md", "image/*"), parsed once
     const acceptRules = computed(() => props.accept.split(',').map((rule) => rule.trim()).filter(Boolean));
 
     // accepted types and the size limits, shown under the dropzone text (".md; .zip; up to 1 MB")
     const limitsText = computed(() => [
         ...acceptRules.value,
-        props.maxSize >= 0 ? t('ui.file.maxSize', { max: formatSize(props.maxSize) }) : '',
-        props.maxTotalSize >= 0 ? t('ui.file.maxTotalSize', { max: formatSize(props.maxTotalSize) }) : '',
+        props.maxSize >= 0 ? t('ui.file.maxSize', { max: formatBytes(props.maxSize) }) : '',
+        props.maxTotalSize >= 0 ? t('ui.file.maxTotalSize', { max: formatBytes(props.maxTotalSize) }) : '',
     ].filter(Boolean).join('; '));
 
     // Whether a file matches the accept list (extensions, exact MIME types and wildcards such as image/*)
@@ -176,8 +166,8 @@
         });
         // "1.2 MB" or "1.2 MB / 5 MB"
         const sizeText = computed(() => props.maxTotalSize >= 0
-            ? `${formatSize(totalSize.value)} / ${formatSize(props.maxTotalSize)}`
-            : formatSize(totalSize.value));
+            ? `${formatBytes(totalSize.value)} / ${formatBytes(props.maxTotalSize)}`
+            : formatBytes(totalSize.value));
         // how full maxTotalSize is (0–1), null without a limit
         const totalShare = computed(() => props.maxTotalSize > 0 ? Math.min(1, totalSize.value / props.maxTotalSize) : null);
 
@@ -214,8 +204,8 @@
         // the message for a rejected file (the first one is shown)
         const rejectionMessage = ({ file, reason }: FileRejection) => {
             if (reason === 'type') return t('ui.file.wrongType', { name: file.name });
-            if (reason === 'size') return t('ui.file.tooBig', { name: file.name, max: formatSize(props.maxSize) });
-            if (reason === 'total') return t('ui.file.tooBigTotal', { name: file.name, max: formatSize(props.maxTotalSize) });
+            if (reason === 'size') return t('ui.file.tooBig', { name: file.name, max: formatBytes(props.maxSize) });
+            if (reason === 'total') return t('ui.file.tooBigTotal', { name: file.name, max: formatBytes(props.maxTotalSize) });
             const max = props.multiple ? props.maxFiles : 1;
             return t('ui.file.tooMany', max, { named: { max } });
         };
@@ -268,6 +258,44 @@
             }
         };
 
+        let cropping = false; // pictures of the last pick are being cropped
+
+        // The type a cropped picture gets: the first one the field accepts (undefined: none, so it is not cropped)
+        const cropType = computed(() => (['image/webp', 'image/jpeg', 'image/png'] as const)
+            .find((type) => matchesAccept(new File([], `image.${type === 'image/jpeg' ? 'jpg' : type.slice(6)}`, { type }))));
+
+        // New files: with crop, the pictures that have room are cropped one by one before they are added (a cancelled one is left out)
+        const receiveFiles = async (incoming: File[]): Promise<void> => {
+            if (locked.value || cropping) return;
+            if (!props.crop || !cropType.value) return addFiles(incoming);
+
+            const options = props.crop === true ? {} : props.crop;
+            // the field's own limit, unless the options have another one
+            const limit = props.maxSize >= 0 ? { maxBytes: props.maxSize } : {};
+            let room = !props.multiple ? 1 : props.maxFiles >= 0 ? props.maxFiles - fileList.value.length : Infinity;
+            const received: File[] = [];
+
+            cropping = true;
+            for (const file of incoming) {
+                // not cropped: addFiles takes it, or says why not
+                const fits = matchesAccept(file) && room > 0;
+                if (!fits || !isCroppable(file)) {
+                    received.push(file);
+                    if (fits && (props.maxSize < 0 || file.size <= props.maxSize)) room--;
+                    continue;
+                }
+                const result = await cropImage(file, {
+                    ...options,
+                    output: { type: cropType.value, ...limit, ...options.output, name: file.name },
+                });
+                if (!result) continue;
+                received.push(result.file);
+                room--;
+            }
+            cropping = false;
+            addFiles(received);
+        };
+
         // Removes one file and keeps focus in the field
         const remove = (index: number) => {
             update(fileList.value.filter((_, i) => i !== index));
@@ -289,7 +317,7 @@
         // native input change: add the picked files, then reset the input so the same file can be picked again
         const handleChange = (event: Event) => {
             const input = event.target as HTMLInputElement;
-            addFiles(Array.from(input.files ?? []));
+            void receiveFiles(Array.from(input.files ?? []));
             input.value = '';
         };
 
@@ -299,7 +327,7 @@
             const pasted = Array.from(event.clipboardData?.files ?? []);
             if (!pasted.length) return;
             event.preventDefault();
-            addFiles(pasted);
+            void receiveFiles(pasted);
         };
 
     // #endregion
@@ -329,7 +357,7 @@
         const handleDrop = (event: DragEvent) => {
             dragDepth.value = 0;
             if (locked.value) return;
-            addFiles(Array.from(event.dataTransfer?.files ?? []));
+            void receiveFiles(Array.from(event.dataTransfer?.files ?? []));
         };
 
     // #endregion
@@ -463,7 +491,7 @@
                                 :class="slim ? 'text-sm' : 'text-base'"/>
 
                             <span class="truncate grow">{{ file.name }}</span>
-                            <span class="shrink-0 tabular-nums opacity-60 text-xs">{{ formatSize(file.size) }}</span>
+                            <span class="shrink-0 tabular-nums opacity-60 text-xs">{{ formatBytes(file.size) }}</span>
 
                             <!-- REMOVE: turns red and its cross turns on hover -->
                             <button v-if="!locked" type="button" :aria-label="t('ui.file.remove', { name: file.name })"

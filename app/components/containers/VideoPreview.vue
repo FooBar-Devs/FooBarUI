@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (ContainersVideoPreview, see utils/componentVersions.ts) -->
+<!-- @version 1.0.1 (ContainersVideoPreview, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // A video in the frame of ContainersImagePreview: a live stream (camera, shared screen) or a file, with optional zoom
     // and pan and a full screen view. Full screen takes the whole preview, so its controls and zoom work there too.
@@ -143,7 +143,7 @@
             <ButtonsButton v-if="canFullscreen" slim icon outline color="primary" type="button"
                 :aria-label="$t(isFullscreen ? 'ui.image.exitFullscreen' : 'ui.image.fullscreen')"
                 v-tip="isFullscreen ? $t('ui.image.exitFullscreen') : $t('ui.image.openFullscreen')" @click="toggleFullscreen()">
-                <Icon :name="isFullscreen ? 'tabler:arrows-minimize' : 'tabler:arrows-maximize'" class="text-sm" aria-hidden="true"/>
+                <MotionSwapText :icon="isFullscreen ? 'tabler:arrows-minimize' : 'tabler:arrows-maximize'" effect="zoom" class="text-sm"/>
             </ButtonsButton>
         </div>
     </div>

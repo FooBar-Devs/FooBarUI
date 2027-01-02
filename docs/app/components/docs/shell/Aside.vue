@@ -115,7 +115,7 @@
                     :aria-label="toggleAllLabel" :aria-pressed="allCollapsed"
                     v-tip="filtering ? 'Every section is open while filtering' : toggleAllLabel"
                     @click="toggleAll">
-                    <Icon :name="allCollapsed ? 'tabler:fold-down' : 'tabler:fold'" class="text-base"/>
+                    <MotionSwapText :icon="allCollapsed ? 'tabler:fold-down' : 'tabler:fold'" effect="zoom" class="text-base"/>
                 </ButtonsButton>
             </div>
             <p v-if="query.trim()" class="px-1 pt-1 text-2xs opacity-60" aria-live="polite">

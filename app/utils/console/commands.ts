@@ -301,7 +301,7 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
                 sub: [
                     { name: 'clear', description: 'Closes every visible popup.', run: () => { clearPopups(); } },
                     { name: 'history', description: 'The latest popups (default 10).', usage: '[count]', run: ({ positional }) =>
-                        popupHistory.slice(0, Number(positional[0] ?? 10)).map((popup) => `${new Date(popup.createdAt).toLocaleTimeString(intlLocale())}  ${popup.type.padEnd(7)}  ${popup.message}`).join('\n') || '(empty)' },
+                        popupHistory.slice(0, Number(positional[0] ?? 10)).map((popup) => `${new Date(popup.createdAt).toLocaleTimeString(intlLocale())}  ${popup.type.padEnd(7)}  ${unescapePopupText(popup.message)}`).join('\n') || '(empty)' },
                 ],
             },
             {

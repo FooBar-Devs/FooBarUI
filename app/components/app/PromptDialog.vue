@@ -1,4 +1,4 @@
-<!-- @version 2.1.2 (AppPromptDialog, see utils/componentVersions.ts) -->
+<!-- @version 2.1.3 (AppPromptDialog, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
 
@@ -172,7 +172,7 @@
                                 <InputsText v-model="value" slim name="prompt-dialog-input" :label="options.label" :type="options.type"
                                     :placeholder="options.placeholder" :maxlength="options.maxlength ?? 64"
                                     :aria-invalid="showError && !!error" :aria-describedby="showError && error ? 'prompt-dialog-error' : undefined"/>
-                                <InputsHelpersErrorMessage id="prompt-dialog-error" role="alert" aria-live="assertive" slim error-position="left"
+                                <InputsHelpersErrorMessage id="prompt-dialog-error" role="alert" aria-live="assertive" slim error-position="left" error-style="margin-block: 0"
                                     :error-message="showError ? error : ''"/>
                             </div>
 
@@ -190,7 +190,7 @@
                                 <component :is="field.component" v-else v-bind="field.props" :name="`prompt-dialog-${field.name}`"
                                     :model-value="formValues[field.name]" :label="field.label" :description="field.description"
                                     :required="field.required" @update:model-value="setField(field.name, $event)"/>
-                                <InputsHelpersErrorMessage :id="`prompt-dialog-error-${field.name}`" role="alert" aria-live="assertive" slim error-position="left"
+                                <InputsHelpersErrorMessage :id="`prompt-dialog-error-${field.name}`" role="alert" aria-live="assertive" slim error-position="left" error-style="margin-block: 0"
                                     :error-message="errorId(field.name) ? fieldErrors[field.name] : ''"/>
                             </div>
 

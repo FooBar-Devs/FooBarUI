@@ -1,4 +1,4 @@
-<!-- @version 1.0.2 (AppReportBugDialog, see utils/componentVersions.ts) -->
+<!-- @version 1.0.3 (AppReportBugDialog, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { appVersion } from '../../../utils/versionHistory';
     import {
@@ -344,7 +344,7 @@
                                 </button>
                             </div>
 
-                            <InputsHelpersErrorMessage role="alert" aria-live="assertive" slim error-position="left" :error-message="error"/>
+                            <InputsHelpersErrorMessage role="alert" aria-live="assertive" slim error-position="left" error-style="margin-block: 0" :error-message="error"/>
 
                             <div class="flex justify-between gap-3">
                                 <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
@@ -395,7 +395,7 @@
                                     v-model="sender.email"/>
                             </div>
 
-                            <InputsHelpersErrorMessage role="alert" aria-live="assertive" slim error-position="left" :error-message="error"/>
+                            <InputsHelpersErrorMessage role="alert" aria-live="assertive" slim error-position="left" error-style="margin-block: 0" :error-message="error"/>
 
                             <div class="flex justify-between gap-3 pt-1">
                                 <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>

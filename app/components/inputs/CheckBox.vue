@@ -1,4 +1,4 @@
-<!-- @version 1.4.1 (InputsCheckBox, see utils/componentVersions.ts) -->
+<!-- @version 1.4.2 (InputsCheckBox, see utils/componentVersions.ts) -->
 <script setup lang="ts" generic="T extends boolean | CheckBoxGroupValue[] = boolean">
     // T: the v-model type, boolean for a single checkbox or an array in group mode (so a boolean v-model stays boolean)
     import { inputBaseProps } from '../../utils/inputs/props';
@@ -119,7 +119,9 @@
     const errorId = computed(() => errorMessage.value ? `${inputId.value}-error` : undefined);
     const slots = useSlots();
     const hintId = computed(() => isNonEmptyString(props.hint) || !!slots.below ? `${inputId.value}-hint` : undefined);
-    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value].filter(Boolean).join(' ') || undefined);
+    // those given from outside count too: a dialog that shows the error of the field itself
+    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value, attrs['aria-describedby']].filter(Boolean).join(' ') || undefined);
+    const isInvalid = computed(() => !!errorMessage.value || (!!attrs['aria-invalid'] && attrs['aria-invalid'] !== 'false'));
 
 
     // Expose methods for parent components
@@ -159,7 +161,7 @@
                         :role="toggle ? 'switch' : undefined"
                         :aria-readonly="readonly || undefined"
                         :aria-required="required || undefined"
-                        :aria-invalid="!!errorMessage || undefined"
+                        :aria-invalid="isInvalid || undefined"
                         :aria-describedby="describedBy"
                         @change="handleInput" @click="onClick" @blur="handleBlur"
                         class="relative z-3 peer appearance-none transition-300 outline-none

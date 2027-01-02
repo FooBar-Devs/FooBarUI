@@ -14,6 +14,7 @@
         const documentedProps = [
             { property: 'text', description: 'A new text moves in.', type: 'string | number', default: '', required: false },
             { property: 'icon', description: 'Before the text.', type: 'string', default: '', required: false },
+            { property: 'iconClass', description: 'Classes of the icon, e.g. its size: text-base.', type: 'string', default: '', required: false },
             { property: 'effect', description: 'Slide, fade, zoom, flip or none.', type: 'SwapEffect', default: 'slide', required: false },
             { property: 'direction', description: 'Forward (upwards) or back; auto: a smaller number goes back.', type: 'SwapDirection', default: 'auto', required: false },
             { property: 'duration', description: 'Ms.', type: 'number', default: 250, required: false },

@@ -122,10 +122,7 @@ export function builtInAppCommands(): AppCommand[] {
         {
             id: 'page.copy-url', group: PAGE, icon: 'tabler:link', title: () => translate('commands.copyUrl'),
             keywords: ['url', 'link', 'copy', 'share', 'podijeli', 'poveznica'],
-            run: async () => {
-                await navigator.clipboard.writeText(location.href);
-                pushPopup({ type: 'success', message: translate('commands.urlCopied') });
-            },
+            run: async () => { await copyText(location.href, { message: translate('commands.urlCopied') }); },
         },
         {
             id: 'page.reload', group: PAGE, icon: 'tabler:reload', title: () => translate('commands.reload'),

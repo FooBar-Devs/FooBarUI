@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (ContainersMediaGallery, see utils/componentVersions.ts) -->
+<!-- @version 1.0.1 (ContainersMediaGallery, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { PropType } from 'vue';
 

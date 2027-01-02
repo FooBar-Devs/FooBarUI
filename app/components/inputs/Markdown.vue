@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (InputsMarkdown, see utils/componentVersions.ts) -->
+<!-- @version 1.2.1 (InputsMarkdown, see utils/componentVersions.ts) -->
 <script lang="ts" setup>
     // Markdown shown as HTML (sanitized, code highlighted, a copy button on each code block). A text is rendered once and
     // kept (markdownRender), and a change rewrites only the parts that differ, so an editor's live preview keeps its
@@ -58,12 +58,8 @@
         const button = (event.target as Element | null)?.closest<HTMLElement>('[data-copy-code]');
         if (!button || !markdown.value?.contains(button)) return;
         const code = button.nextElementSibling?.textContent?.trim() ?? '';
-        try {
-            await navigator.clipboard.writeText(code);
-            button.textContent = t('ui.markdown.codeCopied');
-        } catch {
-            button.textContent = t('ui.markdown.copyFailed');
-        }
+        const { status } = await copyQuietly(code);
+        button.textContent = status === 'copied' ? t('ui.markdown.codeCopied') : t('ui.markdown.copyFailed');
         const reset = setTimeout(() => {
             copyTimers.delete(reset);
             button.textContent = t('ui.markdown.copyCode');

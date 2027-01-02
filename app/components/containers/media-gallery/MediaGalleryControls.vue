@@ -45,7 +45,7 @@
         <!-- PAUSE -->
         <ButtonsButton v-if="autoplay" icon slim outline color="neutral" :aria-label="stopped ? $t('ui.gallery.resume') : $t('ui.gallery.pause')"
             v-tip="stopped ? $t('ui.gallery.resume') : $t('ui.gallery.pause')" @click="emit('toggle')">
-            <Icon :name="stopped ? 'tabler:player-play' : 'tabler:player-pause'" class="text-base" aria-hidden="true"/>
+            <MotionSwapText :icon="stopped ? 'tabler:player-play' : 'tabler:player-pause'" effect="zoom" class="text-base"/>
         </ButtonsButton>
 
         <!-- PREVIOUS -->

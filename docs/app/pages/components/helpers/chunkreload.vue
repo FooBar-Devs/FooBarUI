@@ -26,7 +26,8 @@ nuxtApp.hook('app:chunkError', reload);
             <DocsArticleSection id="basic-usage" title="Basic Usage">
                 <template #description>
                     It is part of the layer and needs nothing. A mark in <b>sessionStorage</b> stops it from reloading again and again; it is
-                    removed a few seconds after the page has loaded.
+                    removed a few seconds after the page has loaded. Offline it does nothing: <b>AppPageLoading</b> says
+                    that there is no connection.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Basic usage" language="typescript">{{ code }}</DocsCodeExample>
             </DocsArticleSection>

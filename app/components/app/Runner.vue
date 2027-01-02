@@ -1,4 +1,4 @@
-<!-- @version 1.1.2 (AppRunner, see utils/componentVersions.ts) -->
+<!-- @version 1.1.3 (AppRunner, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Runner (Spotlight / KRunner style): Ctrl+K or the search quick action. Finds app commands, themes and the app's pages (app.config.ts ⇒ foobar.pages),
     // calculates ("= 2*21" or just "2*21"), and in development runs console commands ("> theme set Matrix").
@@ -84,10 +84,7 @@
             const formatted = formatNumber(value);
             return [{
                 id: 'calc', group: t('runner.groups.calc'), title: `= ${formatted}`, subtitle: t('runner.calcHint', { expression: expression.trim() }), icon: 'tabler:calculator', score: Infinity,
-                run: async () => {
-                    await navigator.clipboard.writeText(String(value));
-                    pushPopup({ type: 'success', message: t('runner.copied', { value: formatted }) });
-                },
+                run: async () => { await copyText(String(value), { message: t('runner.copied', { value: formatted }) }); },
             }];
         }
 

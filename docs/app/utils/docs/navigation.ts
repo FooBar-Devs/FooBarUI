@@ -254,6 +254,27 @@ export const docsSections: DocsNavSection[] = [
                 component: 'ButtonsCollapseButton',
                 icon: 'tabler:layout-sidebar-left-collapse',
             },
+            {
+                title: 'History',
+                description: 'Undo and redo buttons for useDraftHistory, with a list of steps to jump to.',
+                path: '/components/buttons/history',
+                component: 'ButtonsHistory',
+                icon: 'tabler:history',
+            },
+            {
+                title: 'Copy Button',
+                description: 'Copies a text or an image and says so on itself.',
+                path: '/components/buttons/copy',
+                component: 'ButtonsCopyButton',
+                icon: 'tabler:copy',
+            },
+            {
+                title: 'Download Button',
+                description: 'Downloads a file from an address or one made on the spot, with progress, cancelling and the result.',
+                path: '/components/buttons/download',
+                component: 'ButtonsDownload',
+                icon: 'tabler:download',
+            },
         ],
     },
     {
@@ -444,6 +465,13 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:arrows-move-horizontal',
             },
             {
+                title: 'Image Crop',
+                description: 'Work area that crops an image: a frame that is dragged, resized, zoomed, turned and straightened.',
+                path: '/components/containers/imagecrop',
+                component: 'ContainersImageCrop',
+                icon: 'tabler:crop',
+            },
+            {
                 title: 'Media Gallery',
                 description: 'Pictures or videos in a grid, a row, a stack or a carousel, with captions.',
                 path: '/components/containers/mediagallery',
@@ -571,28 +599,28 @@ export const docsSections: DocsNavSection[] = [
             },
             {
                 title: 'Navigation',
-                description: 'Sidebar menu of icons whose names slide out: groups, bottom entries, folding, hover and locked modes.',
+                description: 'The menu of an app: a sidebar of icons or with names that folds away, groups, entries under entries, and a drawer or a bottom bar on phones.',
                 path: '/components/app/navigation',
                 component: 'AppNavigation',
                 icon: 'tabler:layout-sidebar',
             },
             {
                 title: 'Page Panels',
-                description: 'A page area with padding and a button that lets its blocks fill the whole space.',
+                description: 'A page area whose blocks can fill the whole space or screen, stack on phones and change their sizes.',
                 path: '/components/app/pagepanels',
                 component: 'AppPagePanels',
                 icon: 'tabler:arrows-maximize',
             },
             {
                 title: 'Page Loading',
-                description: 'A bar and a note while the code of the next page is loading.',
+                description: 'A bar and a note while the next page, or longer work of the app, is loading.',
                 path: '/components/app/pageloading',
                 component: 'AppPageLoading',
                 icon: 'tabler:loader',
             },
             {
                 title: 'Image Crop',
-                description: 'Dialog that crops an image to given proportions: drag, zoom, turn, keyboard.',
+                description: 'Dialog that crops an image, also from code with cropImage(): handles, proportions, round, straighten, keyboard.',
                 path: '/components/app/imagecrop',
                 component: 'AppImageCropDialog',
                 icon: 'tabler:crop',
@@ -606,9 +634,8 @@ export const docsSections: DocsNavSection[] = [
         items: [
             {
                 title: 'useDraftHistory',
-                description: 'Undo and redo for anything that is edited in place, also with Ctrl+Z.',
+                description: 'Undo and redo for anything that is edited in place: named steps, unsaved changes, Ctrl+Z, and work that survives a reload.',
                 path: '/components/helpers/drafthistory',
-                wip: true,
                 icon: 'tabler:arrow-back-up',
             },
             {
@@ -627,16 +654,14 @@ export const docsSections: DocsNavSection[] = [
             },
             {
                 title: 'copyText',
-                description: 'Copies a text and says so in a popup.',
+                description: 'Copies a text or an image and says so in a popup.',
                 path: '/components/helpers/copytext',
-                wip: true,
                 icon: 'tabler:copy',
             },
             {
                 title: 'downloadFile',
-                description: 'Saves a text or a blob as a file on the computer.',
+                description: 'Saves a text, a blob or a file from an address (downloadUrl) on the computer.',
                 path: '/components/helpers/downloadfile',
-                wip: true,
                 icon: 'tabler:download',
             },
             {

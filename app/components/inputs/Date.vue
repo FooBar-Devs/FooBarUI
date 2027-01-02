@@ -1,4 +1,4 @@
-<!-- @version 1.1.1 (InputsDate, see utils/componentVersions.ts) -->
+<!-- @version 1.1.2 (InputsDate, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '../../utils/inputs/props';
 
@@ -639,11 +639,14 @@
 
     // ids used to link the description, hint and error to the input
     const slots = useSlots();
+    // those given from outside count too: a dialog that shows the error of the field itself
     const describedBy = computed(() => [
         isNonEmptyString(props.description) && `${name.value}-description`,
         (isNonEmptyString(props.hint) || !!slots.below) && `${name.value}-hint`,
         errorMessage.value && `${name.value}-error`,
+        attrs['aria-describedby'],
     ].filter(Boolean).join(' ') || undefined);
+    const isInvalid = computed(() => !!errorMessage.value || (!!attrs['aria-invalid'] && attrs['aria-invalid'] !== 'false'));
 
     // ------------------------------------------------------------------ watchers & lifecycle
 
@@ -725,7 +728,7 @@
                     :aria-controls="show ? `${name}-grid` : undefined"
                     :aria-activedescendant="activeCell"
                     :aria-required="required || undefined"
-                    :aria-invalid="!!errorMessage || undefined"
+                    :aria-invalid="isInvalid || undefined"
                     :aria-describedby="describedBy"
 
                     @input="handleInput" @blur="onBlur" @keydown="onKeydown"

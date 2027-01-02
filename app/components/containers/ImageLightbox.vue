@@ -1,4 +1,4 @@
-<!-- @version 1.3.0 (ContainersImageLightbox, see utils/componentVersions.ts) -->
+<!-- @version 1.3.3 (ContainersImageLightbox, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         // visibility (v-model:open)
@@ -152,11 +152,14 @@
     const name = computed(() => isVideo.value ? text.value || t('ui.video.video') : imageNameFromSrc(src.value));
     const format = computed(() => isVideo.value ? '' : imageFormatFromSrc(src.value));
 
-    const copyState = ref<'idle' | 'done' | 'fail'>('idle');
-    async function copy() {
-        try { await copyImageToClipboard(src.value); copyState.value = 'done'; }
-        catch { copyState.value = 'fail'; }
-        setTimeout(() => copyState.value = 'idle', 1500);
+    // A browser opens a link to another domain instead of saving it: such a picture is fetched first, and opened in a new tab
+    // only when its server does not allow that
+    async function download(event: MouseEvent) {
+        const url = new URL(src.value, window.location.href);
+        const isOther = url.protocol.startsWith('http') && url.origin !== window.location.origin;
+        if (!isOther || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        if (!await downloadUrl(url.href, { success: false, error: false })) window.open(url.href, '_blank', 'noopener');
     }
 
     const { isFullscreen, toggle: toggleFullscreen, exit: exitFullscreen, isSupported: fullscreenSupported } = useFullscreen(overlayRef);
@@ -276,20 +279,16 @@
                             <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
 
                             <!-- export -->
-                            <ButtonsButton slim outline :color="copyState === 'fail' ? 'error' : copyState === 'done' ? 'confirm' : 'neutral'"
-                                v-tip="$t('ui.image.copyTip')" @click="copy">
-                                <Icon :name="copyState === 'done' ? 'tabler:check' : copyState === 'fail' ? 'tabler:x' : 'tabler:copy'" class="text-base mr-1"/>
-                                {{ copyState === 'done' ? $t('ui.image.copied') : copyState === 'fail' ? $t('ui.image.copyFailed') : $t('ui.image.copy') }}
-                            </ButtonsButton>
+                            <ButtonsCopyButton slim outline color="neutral" state-color :image="src" :tip="$t('ui.image.copyTip')"/>
                             <ButtonsButton slim outline color="neutral" :href="src" target="_blank" :underline="false" :download="name"
-                                rel="noopener" v-tip="$t('ui.image.downloadTip')">
+                                rel="noopener" v-tip="$t('ui.image.downloadTip')" @click="download">
                                 <Icon name="tabler:download" class="text-base mr-1"/> {{ $t('ui.image.download') }}
                             </ButtonsButton>
                         </template>
 
                         <ButtonsButton v-if="fullscreenSupported" slim outline color="neutral" v-tip="$t('ui.image.fullscreenTip')" @click="toggleFullscreen">
-                            <Icon :name="isFullscreen ? 'tabler:minimize' : 'tabler:maximize'" class="text-base mr-1"/>
-                            {{ isFullscreen ? $t('ui.image.exitFullscreen') : $t('ui.image.fullscreen') }}
+                            <MotionSwapText icon-class="text-base" :icon="isFullscreen ? 'tabler:minimize' : 'tabler:maximize'"
+                                :text="isFullscreen ? $t('ui.image.exitFullscreen') : $t('ui.image.fullscreen')"/>
                         </ButtonsButton>
                     </div>
 

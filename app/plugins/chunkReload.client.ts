@@ -4,6 +4,7 @@
 // once so the browser pulls the fresh build.
 export default defineNuxtPlugin((nuxtApp) => {
     const reload = () => {
+        if (!navigator.onLine) return; // a reload would end on the browser's error page
         if (sessionStorage.getItem('chunk-reload-once') === '1') return;
         sessionStorage.setItem('chunk-reload-once', '1');
         window.location.reload();

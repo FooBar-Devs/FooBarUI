@@ -7,6 +7,8 @@
 
         // limits
         const limitsValue = ref<File[]>([]);
+        const cropValue = ref<File[]>([]);
+        const cropExample = `<InputsFile v-model="files" name="avatar" accept="image/*" :crop="{ round: true }"/>`;
         const onReject = (rejections: FileRejection[]) => pushPopup({
             type: 'info',
             message: `Left out: [${rejections.map((rejection) => `${rejection.file.name} (${rejection.reason})`).join(', ')}]`,
@@ -127,6 +129,7 @@
             { property: 'multiple', description: 'Allows several files. New picks and drops are added to the list (the same file is not added twice); without it a new file replaces the old one.', type: 'boolean', default: false, required: false },
             { property: 'maxFiles', description: 'Most files with multiple; extra files are rejected. -1 = no limit.', type: 'number', default: -1, required: false },
             { property: 'maxSize', description: 'Largest file in bytes; bigger files are rejected. -1 = no limit.', type: 'number', default: -1, required: false },
+            { property: 'crop', description: 'A picked, dropped or pasted picture is cropped before it is added: true, or the options of cropImage (width, height, ratios, round, output…). SVG and GIF are added as they are.', type: 'boolean | ImageCropOptions', default: false, required: false },
             { property: 'icon', description: 'Iconify icon in the dropzone.', type: 'string', default: '"tabler:upload"', required: false },
             { property: 'placeholder', description: 'Dropzone text. Default: "Choose or drop a file" / "Choose or drop files" (translated).', type: 'string', default: '', required: false },
             { property: 'dropzoneClass', description: 'Extra classes of the dropzone, e.g. aspect-video to fill the place of a picture.', type: 'string', default: '', required: false },
@@ -175,6 +178,7 @@
             { id: 'basic-usage', title: 'Basic Usage' },
             { id: 'live-example', title: 'Live Example' },
             { id: 'limits', title: 'Types, Size & Count' },
+            { id: 'crop', title: 'Cropping Pictures' },
             { id: 'gallery', title: 'Thumbnails, Paste & Summary' },
             { id: 'custom-file', title: 'Custom File Row' },
             { id: 'validation', title: 'Validation' },
@@ -288,6 +292,17 @@
                     accept=".md,.markdown,.zip,.json,text/markdown,application/json"
                     :max-files="3" :max-size="1024 * 1024" :max-total-size="2 * 1024 * 1024"
                     @reject="onReject"/>
+            </DocsArticleSection>
+
+            <!-- CROPPING -->
+            <DocsArticleSection id="crop" title="Cropping Pictures">
+                <template #description>
+                    With <b>crop</b> a picked picture first opens in <NuxtLink to="/components/app/imagecrop" class="text-link">AppImageCropDialog</NuxtLink>
+                    and the cropped file goes into the field; several are cropped one by one, and a cancelled one is left out. <b>maxSize</b>
+                    counts for the cropped file, which is made small enough for it.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="crop" description="Pick a picture from your device.">{{ cropExample }}</DocsCodeExample>
+                <InputsFile v-model="cropValue" name="fileCrop" label="Profile picture" accept="image/*" :crop="{ round: true }"/>
             </DocsArticleSection>
 
             <!-- THUMBNAILS, PASTE & SUMMARY -->

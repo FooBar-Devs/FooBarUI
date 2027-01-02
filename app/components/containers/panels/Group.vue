@@ -263,7 +263,7 @@
                         focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                     :class="[ctx.slim.value ? 'size-6 text-sm' : 'size-7 text-base', { 'text-UI-primary-light dark:text-UI-primary-dark opacity-100' : isMaximized }]"
                     @click="toggleMaximized">
-                    <Icon :name="isMaximized ? 'tabler:arrows-minimize' : 'tabler:arrows-maximize'" aria-hidden="true"/>
+                    <MotionSwapText :icon="isMaximized ? 'tabler:arrows-minimize' : 'tabler:arrows-maximize'" effect="zoom"/>
                 </button>
             </div>
         </div>

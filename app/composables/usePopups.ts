@@ -4,7 +4,8 @@
 //     pushPopup({ type: 'success', message: 'Tema [Ocean] je spremljena!' });
 //     pushPopup(getMessage(THEME_MSGS.THEME__ERROR), { unlock: updating, unlockDelay: 1000, log: { location, message } });
 //
-// [text] in a message is highlighted. Messages are rendered as text, never as HTML, so user data in them is safe.
+// [text] in a message is highlighted. Messages are rendered as text, never as HTML, so user data in them is safe; a text
+// that may hold brackets itself goes through escapePopupText first.
 //
 // Admins (popupDetailsEnabled, set by the app) get details with each popup: where it came from, its error (request,
 // status, the backend's answer, stack), the requests just before it and the app's context (setPopupDetailsSource). A
@@ -92,10 +93,20 @@
 
 // #region HELPERS
 
+    // stand in for the brackets of an escaped text (private use characters, which no text has)
+    const ESCAPED_OPEN = '\uE000';
+    const ESCAPED_CLOSE = '\uE001';
+
+    // A text that may hold [ and ] itself (something the user typed or copied), safe inside a [highlight]
+    export const escapePopupText = (text: string): string => text.replaceAll('[', ESCAPED_OPEN).replaceAll(']', ESCAPED_CLOSE);
+
+    // The brackets of an escaped text as they were, e.g. to print a raw message
+    export const unescapePopupText = (text: string): string => text.replaceAll(ESCAPED_OPEN, '[').replaceAll(ESCAPED_CLOSE, ']');
+
     // 'Tema [Ocean] je spremljena' ⇒ [{ Tema }, { Ocean, highlight }, { je spremljena }]
     export function parsePopupMessage(message: string): PopupPart[] {
         return message.split(/\[(.+?)\]/g)
-            .map((text, index) => ({ text, highlight: index % 2 === 1 }))
+            .map((text, index) => ({ text: unescapePopupText(text), highlight: index % 2 === 1 }))
             .filter((part) => part.text);
     }
 

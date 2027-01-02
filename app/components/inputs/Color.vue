@@ -1,4 +1,4 @@
-<!-- @version 1.5.0 (InputsColor, see utils/componentVersions.ts) -->
+<!-- @version 1.5.2 (InputsColor, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputStateProps } from '../../utils/inputs/props';
 
@@ -261,8 +261,6 @@
         }
     }
 
-    const { copy, copied, isSupported: canCopy } = useClipboard({ copiedDuring: 1500 });
-
     const { t } = useI18n();
     const swatchLabel = computed(() => t('ui.color.swatch', { label: props.label || t('ui.color.color'), value: props.modelValue }));
 
@@ -343,10 +341,7 @@
             </span>
 
             <!-- COPY -->
-            <button v-if="copyable && canCopy" type="button" class="flex-center shrink-0 opacity-50 hover:opacity-100 transition-150 cursor-pointer"
-                :aria-label="copied ? $t('ui.color.copied') : $t('ui.color.copy')" @click="copy(modelValue)">
-                <Icon :name="copied ? 'tabler:check' : 'tabler:copy'" class="text-sm"/>
-            </button>
+            <ButtonsCopyButton v-if="copyable" bare :text="modelValue" :label="$t('ui.color.copy')"/>
         </div>
 
         <!-- PICKER (teleported, lazy-loaded library) -->

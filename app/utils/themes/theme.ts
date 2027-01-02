@@ -250,15 +250,9 @@ export const wipeThemeChange = (change: () => unknown, direction: ThemeWipeDirec
 
 // #region IMPORT / EXPORT
 
-// downloads a theme as theme-<name>.json (a Blob URL: no huge data: URL for themes with embedded images)
+// downloads a theme as theme-<name>.json
 export const downloadThemeFile = (theme: ColorTheme) => {
-    const blob = new Blob([JSON.stringify(theme, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `theme-${theme.name.trim().replace(/[\\/:*?"<>|]+/g, '-') || 'untitled'}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url));
+    downloadFile(JSON.stringify(theme, null, 2), `theme-${theme.name.trim() || 'untitled'}`, 'json');
 };
 
 // a parsed JSON file is a theme if it has a name and light / dark lists of colours ({ property, value }) and images

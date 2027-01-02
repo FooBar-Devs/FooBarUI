@@ -1,4 +1,4 @@
-<!-- @version 2.4.7 (AppVersionHistoryDialog, see utils/componentVersions.ts) -->
+<!-- @version 2.4.8 (AppVersionHistoryDialog, see utils/componentVersions.ts) -->
 <script lang="ts">
     // icon and colour per change type (module-level: built once). Accent tokens go light/dark like everywhere else: a
     // theme writes only the current mode's accents, so the other mode's variable is stale and would not follow the theme
@@ -350,7 +350,7 @@
                                             :aria-label="toggleAllLabel" :aria-pressed="allCollapsed"
                                             v-tip="searched ? $t('versionHistory.allShownInSearch') : toggleAllLabel"
                                             @click="toggleAll(allCollapsed)">
-                                            <Icon :name="allCollapsed ? 'tabler:fold-down' : 'tabler:fold'" class="text-base"/>
+                                            <MotionSwapText :icon="allCollapsed ? 'tabler:fold-down' : 'tabler:fold'" effect="zoom" class="text-base"/>
                                         </ButtonsButton>
                                     </div>
 

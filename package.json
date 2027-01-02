@@ -1,6 +1,6 @@
 {
     "name": "foobar-ui",
-    "version": "0.30.7",
+    "version": "0.30.8",
     "type": "module",
     "private": true,
     "main": "./nuxt.config.ts",

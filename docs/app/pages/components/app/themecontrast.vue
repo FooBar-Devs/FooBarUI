@@ -1,4 +1,4 @@
-<!-- @version 2.6.4 (GuideThemeContrast, see utils/componentVersions.ts) -->
+<!-- @version 2.6.5 (GuideThemeContrast, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { TabItem } from '#layers/foobar-ui/app/components/buttons/Tabs.vue';
     import type { MarkColor } from '#layers/foobar-ui/app/components/text/Mark.vue';
@@ -206,7 +206,6 @@
             const json = JSON.stringify(draft.value.colors, null, 2).split('\n').map((line, i) => i === 0 ? line : `  ${line}`).join('\n');
             return `  "colors": ${json},`;
         };
-        const { copy, copied, isSupported: canCopy } = useClipboard({ copiedDuring: 1500 });
 
         // the adjusted colours become unsaved edits of the app's theme (saved or dropped in the settings, as edits made there)
         const applyColors = () => {
@@ -370,11 +369,8 @@
                             <Icon name="tabler:refresh" class="text-base" aria-hidden="true"/>
                             Reset all
                         </ButtonsButton>
-                        <ButtonsButton v-if="canCopy" slim outline v-tip="'The &quot;colors&quot; entry of a theme file (utils/themes): paste it over that entry'"
-                            @click="copy(colorsForFile())">
-                            <Icon :name="copied ? 'tabler:check' : 'tabler:copy'" class="text-base" aria-hidden="true"/>
-                            {{ copied ? 'Copied' : 'Copy colours' }}
-                        </ButtonsButton>
+                        <ButtonsCopyButton slim outline :text="colorsForFile" label="Copy colours" copied-label="Copied"
+                            tip="The &quot;colors&quot; entry of a theme file (utils/themes): paste it over that entry"/>
                         <ButtonsButton slim :disabled="!changed || !isSelected"
                             v-tip="!isSelected ? 'Use this theme first' : changed ? '' : 'Nothing is adjusted'" @click="applyColors">
                             <Icon name="tabler:check" class="text-base" aria-hidden="true"/>

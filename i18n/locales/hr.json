@@ -216,7 +216,6 @@
             "title": "Detalji poruke",
             "none": "Bez detalja",
             "copy": "Kopiraj JSON",
-            "copied": "Kopirano",
             "view": "Prikaz detalja",
             "viewBasic": "Osnovno",
             "viewJson": "JSON"
@@ -498,7 +497,20 @@
         },
         "clipboard": {
             "copied": "Kopirano: [{text}]",
-            "copyError": "Nije kopirano: preglednik ne dopušta pristup međuspremniku"
+            "copiedOnly": "Kopirano",
+            "copyError": "Nije kopirano: preglednik ne dopušta pristup međuspremniku",
+            "empty": "Nema se što kopirati",
+            "failed": "Nije kopirano: tekst se nije mogao učitati",
+            "imageCopied": "Slika je kopirana",
+            "imageFailed": "Nije kopirano: slika se nije mogla učitati"
+        },
+        "download": {
+            "saved": "Preuzeto: [{name}]",
+            "failed": "Datoteka nije preuzeta. Pokušajte ponovno.",
+            "noAnswer": "Datoteka nije preuzeta: poslužitelj ne odgovara. Provjerite vezu s internetom.",
+            "notAllowed": "Datoteka nije preuzeta: nemate pravo na nju. Možda se trebate ponovno prijaviti.",
+            "notFound": "Datoteka nije preuzeta: više ne postoji.",
+            "server": "Datoteka nije preuzeta zbog greške na poslužitelju. Pokušajte kasnije."
         }
     },
     "themes": {
@@ -614,6 +626,14 @@
         "fontHint": "Promijeni font sučelja"
     },
     "ui": {
+        "copy": {
+            "copy": "Kopiraj",
+            "copied": "Kopirano",
+            "failed": "Nije kopirano",
+            "manualTitle": "Kopiraj ručno",
+            "manualMessage": "Preglednik ne dopušta kopiranje gumbom. Tekst je već označen: pritisni [Ctrl+C] (na Macu [⌘C]) ili ga dugo drži i odaberi kopiranje.",
+            "manualRetry": "Pokušaj ponovno"
+        },
         "collapse": {
             "expand": "Proširi",
             "collapse": "Sažmi",
@@ -655,6 +675,13 @@
             "totalSize": "Ukupna veličina",
             "added": "Datoteka dodana | {files} datoteke dodane | {files} datoteka dodano",
             "clear": "Ukloni sve"
+        },
+        "download": {
+            "download": "Preuzmi",
+            "cancel": "Prekini preuzimanje",
+            "preparing": "Priprema…",
+            "done": "Preuzeto",
+            "failed": "Neuspjelo"
         },
         "listPicker": {
             "list": "Stavke",
@@ -731,7 +758,6 @@
             "value": "{label} (vrijednost)",
             "swatch": "{label}: {value}",
             "copy": "Kopiraj vrijednost",
-            "copied": "Kopirano",
             "picker": "Odabir boje",
             "pickerNamed": "Odabir boje: {label}",
             "move": "Premjesti"
@@ -764,9 +790,6 @@
             "sharp": "Oštri pikseli",
             "grid": "Mreža piksela",
             "copyTip": "Kopiraj sliku u međuspremnik",
-            "copy": "Kopiraj",
-            "copied": "Kopirano",
-            "copyFailed": "Neuspjelo",
             "downloadTip": "Preuzmi sliku",
             "download": "Preuzmi",
             "fullscreenTip": "Preglednik preko cijelog zaslona",
@@ -934,17 +957,41 @@
         },
         "pageLoading": {
             "title": "Učitavanje stranice…",
-            "why": "Stranica se prvi put otvara pa se njezin kod tek preuzima.",
+            "named": "Učitavanje: {page}",
+            "slow": "Traje dulje nego inače.",
+            "failed": "Stranica se nije učitala.",
+            "failedNamed": "Stranica {page} nije se učitala.",
+            "offline": "Nema internetske veze.",
+            "retry": "Pokušaj ponovno",
+            "cancel": "Odustani",
             "menuBusy": "Pričekajte, učitava se odabrana stranica."
         },
         "pagePanels": {
             "expand": "Proširi na cijeli prostor",
-            "shrink": "Vrati razmake oko sadržaja"
+            "shrink": "Vrati razmake oko sadržaja",
+            "fullscreen": "Cijeli zaslon",
+            "exitFullscreen": "Zatvori cijeli zaslon"
         },
         "navigation": {
             "label": "Glavni izbornik",
             "show": "Prikaži bočni izbornik",
-            "hide": "Sakrij bočni izbornik"
+            "hide": "Sakrij bočni izbornik",
+            "open": "Otvori izbornik",
+            "close": "Zatvori izbornik",
+            "more": "Više",
+            "widen": "Prikaži nazive",
+            "narrow": "Samo ikone",
+            "newTab": "otvara se u novoj kartici",
+            "children": "Stavke pod {name}"
+        },
+        "history": {
+            "label": "Povijest promjena",
+            "undo": "Poništi",
+            "redo": "Ponovi",
+            "steps": "Koraci",
+            "start": "Početak",
+            "change": "Izmjena",
+            "discarded": "Promjene odbačene"
         },
         "leaveGuard": {
             "title": "Napustiti nespremljene promjene?",
@@ -980,13 +1027,31 @@
             "stage": "Pomakni označeni dio slike",
             "alt": "Cijela slika s pomičnim izrezom",
             "loading": "Učitavanje slike…",
-            "hint": "Povucite okvir ili ga pomaknite strelicama; + i - mijenjaju uvećanje.",
+            "hint": "Povucite okvir ili njegove kutove. Strelice ga pomiču, a + i - ili kotačić mijenjaju uvećanje.",
             "zoom": "Uvećanje slike",
-            "rotate": "Zakreni za 90°",
             "apply": "Primijeni",
             "noImage": "Slika nije odabrana.",
             "loadFailed": "Slika se ne može učitati. Ako poslužitelj ne dopušta pristup slici (CORS), prenesite je s uređaja.",
-            "cropFailed": "Izrez se ne može spremiti. Ako poslužitelj ne dopušta pristup slici (CORS), prenesite je s uređaja."
+            "cropFailed": "Izrez se ne može spremiti. Ako poslužitelj ne dopušta pristup slici (CORS), prenesite je s uređaja.",
+            "fileFailed": "Datoteka se ne može otvoriti kao slika.",
+            "tooLarge": "Izrez se ne može dovoljno smanjiti. Odaberite manji dio slike.",
+            "ratio": "Omjer",
+            "free": "Slobodno",
+            "straighten": "Ravnanje",
+            "level": "Vrati na 0°",
+            "size": "{width} × {height} px",
+            "small": "Rezultat je manji od preporučenih {width} × {height} px i može biti mutan.",
+            "resize": "Promijeni veličinu izreza",
+            "sides": {
+                "topLeft": "gore lijevo",
+                "top": "gore",
+                "topRight": "gore desno",
+                "right": "desno",
+                "bottomRight": "dolje desno",
+                "bottom": "dolje",
+                "bottomLeft": "dolje lijevo",
+                "left": "lijevo"
+            }
         },
         "steps": {
             "label": "Koraci",

@@ -1,4 +1,4 @@
-<!-- @version 1.4.1 (AppDebugger, see utils/componentVersions.ts) -->
+<!-- @version 1.4.4 (AppDebugger, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Development-only debugger (app.vue mounts it lazily when import.meta.dev): browse and edit every Pinia store,
     // and read the popup history (with each popup's details, undo and redo). Toggle: the button at the bottom or Ctrl+Shift+D.
@@ -60,8 +60,7 @@
         const savedLabel = computed(() => savedChars.value === null ? 'not saved (yet)' : `${(savedChars.value / 1024).toFixed(1)} KB saved`);
 
         // actions
-        const { copy, copied } = useClipboard({ copiedDuring: 1500 });
-        const copyState = () => current.value && copy(JSON.stringify(current.value.$state, null, 2));
+        const stateJson = () => JSON.stringify(current.value?.$state, null, 2);
 
         // a fresh start for any store (setup stores have no generic $reset): its saved copy is removed, then the page reloads
         async function resetStore() {
@@ -103,7 +102,6 @@
         // the messages whose details are open (the one a popup opened starts open and is scrolled to)
         const openDetails = ref(new Set<number>());
         const messageList = useTemplateRef<HTMLElement>('messageList');
-        const { copy: copyDetails, copied: detailsCopied } = useClipboard({ copiedDuring: 1500 });
         // how details show: the short lines like on the popup (default) or all of it as JSON (remembered)
         const detailsView = useLocalStorage<'basic' | 'json'>('debugger-details-view', 'basic');
         const detailsViews = computed(() => [
@@ -188,9 +186,7 @@
                         <span class="text-xs opacity-60 whitespace-nowrap">{{ savedLabel }}</span>
 
                         <div class="flex gap-2">
-                            <ButtonsButton slim outline @click="copyState">
-                                <span class="flex-center gap-1"><Icon :name="copied ? 'tabler:check' : 'tabler:copy'" aria-hidden="true"/> {{ copied ? 'Copied' : 'Copy JSON' }}</span>
-                            </ButtonsButton>
+                            <ButtonsCopyButton slim outline :text="stateJson" label="Copy JSON" copied-label="Copied"/>
                             <ButtonsButton slim outline color="warning" @click="resetStore">
                                 <span class="flex-center gap-1"><Icon name="tabler:refresh" aria-hidden="true"/> Reset store</span>
                             </ButtonsButton>
@@ -260,10 +256,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <ButtonsTabs v-model="detailsView" slim :name="`debugger-details-view-${popup.id}`" :tabs="detailsViews"
                                         :label="$t('popups.details.view')" class="w-fit"/>
-                                    <ButtonsButton slim outline color="neutral" text-class="gap-1" @click="copyDetails(JSON.stringify(popup.details, null, 2))">
-                                        <Icon :name="detailsCopied ? 'tabler:check' : 'tabler:copy'" class="text-base" aria-hidden="true"/>
-                                        {{ detailsCopied ? $t('popups.details.copied') : $t('popups.details.copy') }}
-                                    </ButtonsButton>
+                                    <ButtonsCopyButton slim outline color="neutral" :text="() => JSON.stringify(popup.details, null, 2)" :label="$t('popups.details.copy')"/>
                                 </div>
                                 <MotionSwap :swap-key="detailsView" :duration="200" focus="never">
                                     <AppPopupsDetailLines v-if="detailsView === 'basic'" :details="popup.details"/>
@@ -282,7 +275,7 @@
     <!-- toggle (also Ctrl+Shift+D) -->
     <button type="button" :aria-label="globalStore.debugOpen ? 'Close the debugger' : 'Open the debugger'" :aria-expanded="globalStore.debugOpen"
         v-tip="'Debugger (Ctrl+Shift+D)'"
-        class="fixed bottom-2 right-2 z-1500 flex-center size-9 rounded-full cursor-pointer opacity-40 transition-300 hover:opacity-100 focus-visible:opacity-100"
+        class="fixed bottom-[calc(0.5rem+var(--navigation-bottom,0px))] right-2 z-1500 flex-center size-9 rounded-full cursor-pointer opacity-40 transition-300 hover:opacity-100 focus-visible:opacity-100"
         :class="globalStore.debugOpen ? 'text-UI-confirm-light dark:text-UI-confirm-dark' : 'text-UI-error-light dark:text-UI-error-dark'"
         @click="toggle">
         <Icon name="tabler:terminal-2" aria-hidden="true" class="text-2xl"/>

@@ -113,7 +113,7 @@
                 <b>ContainersBlock</b> is a padded content container with the theme background effect.
                 It supports rounded corners, a drop shadow, and optional horizontal or vertical
                 collapsing through a built-in collapse button.
-                Inside an expanded <b>AppPagePanels</b> it loses its rounding and shadow.
+                Directly inside an expanded <b>AppPagePanels</b> it loses its rounding and shadow.
             </template>
 
             <DocsArticleSection id="basic-usage" title="Basic Usage">

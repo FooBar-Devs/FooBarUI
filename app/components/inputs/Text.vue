@@ -1,4 +1,4 @@
-<!-- @version 1.4.0 (InputsText, see utils/componentVersions.ts) -->
+<!-- @version 1.4.1 (InputsText, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '../../utils/inputs/props';
 
@@ -58,7 +58,9 @@
     const errorId = computed(() => errorMessage.value ? `${name.value}-error` : undefined);
     const slots = useSlots();
     const hintId = computed(() => isNonEmptyString(props.hint) || !!slots.below ? `${name.value}-hint` : undefined);
-    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value].filter(Boolean).join(' ') || undefined);
+    // those given from outside count too: a dialog that shows the error of the field itself
+    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value, attrs['aria-describedby']].filter(Boolean).join(' ') || undefined);
+    const isInvalid = computed(() => !!errorMessage.value || (!!attrs['aria-invalid'] && attrs['aria-invalid'] !== 'false'));
 
     const hasValue = computed(() => inputValue.value !== null && inputValue.value !== undefined && inputValue.value !== '');
 
@@ -144,7 +146,7 @@
                     :placeholder="placeholder"
 
                     :aria-required="required || undefined"
-                    :aria-invalid="!!errorMessage || undefined"
+                    :aria-invalid="isInvalid || undefined"
                     :aria-describedby="describedBy"
 
                     @input="handleInput" @compositionend="handleInput" @blur="handleBlur"

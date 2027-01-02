@@ -47,22 +47,28 @@ export function imageFormatFromSrc(src: string): string {
     return ext?.[1] ? ext[1].toUpperCase() : '';
 }
 
-// Copies an image to the clipboard (as PNG, converting other formats through a canvas)
-export async function copyImageToClipboard(src: string): Promise<void> {
-    const blob = await (await fetch(src)).blob();
-    let png = blob;
+// An image as a PNG (other formats are drawn on a canvas), e.g. for the clipboard, which takes no other format
+export async function imageAsPng(src: string): Promise<Blob> {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error(`The image did not load (${response.status})`);
+    const blob = await response.blob();
+    if (blob.type === 'image/png') return blob;
 
-    if (blob.type !== 'image/png') {
-        const bitmap = await createImageBitmap(blob);
+    // an <img> also reads SVG, which createImageBitmap does not
+    const url = URL.createObjectURL(blob);
+    try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
         const canvas = document.createElement('canvas');
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
-        png = await new Promise<Blob>((resolve, reject) =>
-            canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Canvas conversion failed')), 'image/png'));
+        canvas.width = image.naturalWidth || 512;   // an SVG without a size
+        canvas.height = image.naturalHeight || 512;
+        canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return await new Promise<Blob>((resolve, reject) =>
+            canvas.toBlob((png) => png ? resolve(png) : reject(new Error('Canvas conversion failed')), 'image/png'));
+    } finally {
+        URL.revokeObjectURL(url);
     }
-
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
 }
 
 // Checkerboard (shows transparency). Squares use the current text colour, so it adapts to light and dark mode.
