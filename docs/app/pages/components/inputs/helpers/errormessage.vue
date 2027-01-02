@@ -10,6 +10,7 @@
         { property: 'errorPosition', description: 'Position of the error message relative to the input (left or right).', type: '"left" | "right"', default: '"left"', required: false },
         { property: 'errorStyle', description: 'Optional style override for error message container.', type: 'string', default: '', required: false },
         { property: 'slim', description: 'Switches to a more compact layout for smaller inputs.', type: 'boolean', default: false, required: false },
+        { property: 'appear', description: 'Opens with the animation when it is mounted with a message.', type: 'boolean', default: false, required: false },
     ];
 
     const pageSections = [

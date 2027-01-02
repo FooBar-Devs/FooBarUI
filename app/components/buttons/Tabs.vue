@@ -1,4 +1,4 @@
-<!-- @version 1.6.1 (ButtonsTabs, see utils/componentVersions.ts) -->
+<!-- @version 1.7.0 (ButtonsTabs, see utils/componentVersions.ts) -->
 <script lang="ts">
     import type { VNode } from 'vue';
     import { reactive } from 'vue';
@@ -90,6 +90,7 @@
         // behaviour
         activation: { type: String as PropType<'auto' | 'manual'>, default: 'auto', required: false }, // arrows select (auto) or only move focus (manual: Enter/Space selects)
         keepMounted:{ type: Boolean, default: false, required: false }, // visited panels stay mounted (hidden), keeping their state
+        panelEffect:{ type: String as PropType<SwapEffect | ''>, default: '', required: false }, // the panels change with an animation (MotionSwap): fade, slide, zoom, flip or none (only the height moves); not with group
         closable:   { type: Boolean, default: false, required: false }, // close (x) button on each tab (Delete key too); emits close
         disabled:   { type: Boolean, default: false, required: false }, // disables every tab
         draggable:  { type: Boolean, default: false, required: false }, // tabs can be reordered by dragging (v-model:tabs)
@@ -846,7 +847,18 @@
 
         <!-- PANELS (only when panel slots are given); keepMounted keeps visited panels, hidden.
             Grouped bars: the panel is an (always mounted) host; the owning bar teleports the content into it -->
-        <template v-if="hasPanels">
+        <MotionSwap v-if="hasPanels && panelEffect && !grouped && activeValue !== undefined" :swap-key="activeValue" :order="items.map((tab) => tab.value)" :effect="panelEffect"
+            :vertical="vertical" :keep="keepMounted" focus="never" class="grow">
+            <template #default="{ current }">
+                <template v-for="(tab, i) in items" :key="tab.value">
+                    <div v-if="tab.value === current" role="tabpanel" :id="panelId(i)" :aria-labelledby="tabId(i)" :tabindex="0" class="flex flex-col outline-none min-w-0">
+                        <slot v-if="$slots[String(tab.value)]" :name="String(tab.value)" :tab="tab"/>
+                        <slot v-else :active="current" :tab="tab"/>
+                    </div>
+                </template>
+            </template>
+        </MotionSwap>
+        <template v-else-if="hasPanels">
             <template v-for="(tab, i) in items" :key="tab.value">
                 <div v-if="grouped || isPanelRendered(tab, i)" v-show="i === activeIndex"
                     role="tabpanel" :id="panelId(i)" :aria-labelledby="tabId(i)"

@@ -1,4 +1,4 @@
-<!-- @version 2.1.1 (AppPromptDialog, see utils/componentVersions.ts) -->
+<!-- @version 2.1.2 (AppPromptDialog, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
 
@@ -172,8 +172,8 @@
                                 <InputsText v-model="value" slim name="prompt-dialog-input" :label="options.label" :type="options.type"
                                     :placeholder="options.placeholder" :maxlength="options.maxlength ?? 64"
                                     :aria-invalid="showError && !!error" :aria-describedby="showError && error ? 'prompt-dialog-error' : undefined"/>
-                                <p v-if="showError && error" id="prompt-dialog-error" role="alert"
-                                    class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
+                                <InputsHelpersErrorMessage id="prompt-dialog-error" role="alert" aria-live="assertive" slim error-position="left"
+                                    :error-message="showError ? error : ''"/>
                             </div>
 
                             <!-- FIELDS (form): text, choice cards or any v-model component; the error shows once a field changed -->
@@ -190,8 +190,8 @@
                                 <component :is="field.component" v-else v-bind="field.props" :name="`prompt-dialog-${field.name}`"
                                     :model-value="formValues[field.name]" :label="field.label" :description="field.description"
                                     :required="field.required" @update:model-value="setField(field.name, $event)"/>
-                                <p v-if="errorId(field.name)" :id="errorId(field.name)" role="alert"
-                                    class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ fieldErrors[field.name] }}</p>
+                                <InputsHelpersErrorMessage :id="`prompt-dialog-error-${field.name}`" role="alert" aria-live="assertive" slim error-position="left"
+                                    :error-message="errorId(field.name) ? fieldErrors[field.name] : ''"/>
                             </div>
 
                             <!-- CHOICES: InputsRadioGroup as cards; a click (or the arrow keys) selects, Potvrdi / Enter confirms -->

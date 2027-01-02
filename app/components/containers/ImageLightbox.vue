@@ -1,13 +1,14 @@
-<!-- @version 1.2.0 (ContainersImageLightbox, see utils/componentVersions.ts) -->
+<!-- @version 1.3.0 (ContainersImageLightbox, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         // visibility (v-model:open)
         open:           { type: Boolean, default: false, required: false },
 
-        // images and the shown one (v-model:index)
+        // what is shown and where it is (v-model:index)
+        items:          { type: Array as PropType<MediaEntry[]>, default: () => [], required: false }, // pictures and videos with their own alt and caption; wins over images
         images:         { type: Array as PropType<string[]>, default: () => [], required: false },
         index:          { type: Number,  default: 0,     required: false },
-        alt:            { type: String,  default: '',    required: false }, // text alternative of the images
+        alt:            { type: String,  default: '',    required: false }, // text alternative of images and of items without their own
 
         // rendering
         pixelated:      { type: Boolean, default: null,  required: false }, // force pixel-art rendering on/off (null = automatic)
@@ -22,6 +23,8 @@
         (e: 'zoom', value: number): void;
     }>();
 
+    const { t } = useI18n();
+
     const overlayRef = ref<HTMLElement | null>(null);
     const stageRef = ref<HTMLElement | null>(null);
     const closeRef = ref<{ $el?: HTMLElement } | null>(null); // ButtonsButton instance
@@ -31,8 +34,12 @@
     const current = ref(props.index);
     watch(() => props.index, (value) => current.value = value);
 
-    const count = computed(() => props.images.length);
-    const src = computed(() => props.images[current.value] ?? '');
+    const entries = computed<MediaEntry[]>(() => props.items.length ? props.items : props.images.map((url) => ({ url })));
+    const count = computed(() => entries.value.length);
+    const entry = computed<MediaEntry | undefined>(() => entries.value[current.value]);
+    const src = computed(() => entry.value?.url ?? '');
+    const isVideo = computed(() => entry.value?.kind === 'video');
+    const text = computed(() => entry.value?.alt || entry.value?.caption || props.alt); // text alternative of the shown one
 
     const natural = ref({ width: 0, height: 0 });
     const failed = ref(false);
@@ -60,7 +67,7 @@
     // ------------------------------------------------------------------ zoom, rotate, flip
 
     const { zoom, style: zoomStyle, zoomIn, zoomOut, reset, wasDragged, handlers, onKeydown: zoomKeydown } = useImageZoom(stageRef, {
-        enabled: () => props.open,
+        enabled: () => props.open && !isVideo.value,
         min: () => props.minZoom,
         max: () => props.maxZoom,
     });
@@ -142,8 +149,8 @@
 
     // ------------------------------------------------------------------ info, copy, download, fullscreen
 
-    const name = computed(() => imageNameFromSrc(src.value));
-    const format = computed(() => imageFormatFromSrc(src.value));
+    const name = computed(() => isVideo.value ? text.value || t('ui.video.video') : imageNameFromSrc(src.value));
+    const format = computed(() => isVideo.value ? '' : imageFormatFromSrc(src.value));
 
     const copyState = ref<'idle' | 'done' | 'fail'>('idle');
     async function copy() {
@@ -173,7 +180,7 @@
             await nextTick();
             closeRef.value?.$el?.focus?.();
         } else {
-            returnFocus?.focus?.();
+            returnFocus?.focus?.({ preventScroll: true });
             returnFocus = null;
         }
     }, { immediate: true });
@@ -183,12 +190,13 @@
     function onKeydown(event: KeyboardEvent) {
         if (event.key === 'Escape') { event.preventDefault(); close(); return; }
         if (zoomKeydown(event)) return;
+        if (event.key.startsWith('Arrow') && (event.target as HTMLElement).tagName === 'VIDEO') return; // seeks in the video
         if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1); return; }
         if (event.key === 'ArrowRight') { event.preventDefault(); go(1); return; }
 
         // keep Tab inside the dialog
         if (event.key === 'Tab' && overlayRef.value) {
-            const focusable = [...overlayRef.value.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+            const focusable = [...overlayRef.value.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], video, iframe, [tabindex]:not([tabindex="-1"])')];
             if (!focusable.length) return;
             const first = focusable[0]!, last = focusable[focusable.length - 1]!;
             if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -198,7 +206,7 @@
 
     // click on the empty area around the image (not a drag, not zoomed) closes
     function onStageClick(event: MouseEvent) {
-        if (event.target === event.currentTarget && zoom.value <= 1 && !wasDragged()) close();
+        if (event.target === event.currentTarget && (isVideo.value || (zoom.value <= 1 && !wasDragged()))) close();
     }
 
 </script>
@@ -208,14 +216,14 @@
         <Transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0"
             leave-active-class="transition-opacity duration-200" leave-to-class="opacity-0">
 
-            <div v-if="open" ref="overlayRef" role="dialog" aria-modal="true" :aria-label="alt || name || $t('ui.image.image')"
+            <div v-if="open" ref="overlayRef" role="dialog" aria-modal="true" :aria-label="text || name || $t('ui.image.image')"
                 class="fixed inset-0 z-500 flex flex-col select-none backdrop-blur-md
                     bg-UI-bg-light/90 dark:bg-UI-bg-dark/90 text-UI-text-dark dark:text-UI-text-light"
                 @keydown="onKeydown">
 
                 <!-- HEADER: info + close -->
                 <div class="flex items-center gap-2 px-7 pt-2 text-xs">
-                    <span class="truncate font-bold" :title="src">{{ name }}</span>
+                    <span class="truncate font-bold" v-tip="src.startsWith('data:') ? '' : src">{{ name }}</span>
                     <TextMark v-if="natural.width" color="neutral">{{ natural.width }} × {{ natural.height }}</TextMark>
                     <TextMark v-if="format" color="primary">{{ format }}</TextMark>
                     <TextMark v-if="count > 1" color="secondary">{{ current + 1 }} / {{ count }}</TextMark>
@@ -223,59 +231,62 @@
 
                     <!-- TOOLBAR -->
                     <div class="flex flex-wrap grow justify-center items-center gap-1 px-3 py-2">
-                        <!-- zoom -->
-                        <ButtonsButton slim icon outline color="neutral" :disabled="zoom <= minZoom" :aria-label="$t('ui.image.zoomOut')" v-tip="`${$t('ui.image.zoomOut')} (−)`" @click="zoomOut">
-                            <Icon name="tabler:zoom-out" class="text-base"/>
-                        </ButtonsButton>
-                        <ButtonsButton slim outline color="neutral" class="tabular-nums w-14" :aria-label="$t('ui.image.fit')" v-tip="`${$t('ui.image.fit')} (0)`" @click="reset">
-                            {{ Math.round(zoom * 100) }}%
-                        </ButtonsButton>
-                        <ButtonsButton slim icon outline color="neutral" :disabled="zoom >= maxZoom" :aria-label="$t('ui.image.zoomIn')" v-tip="`${$t('ui.image.zoomIn')} (+)`" @click="zoomIn">
-                            <Icon name="tabler:zoom-in" class="text-base"/>
-                        </ButtonsButton>
+                        <template v-if="!isVideo">
+                            <!-- zoom -->
+                            <ButtonsButton slim icon outline color="neutral" :disabled="zoom <= minZoom" :aria-label="$t('ui.image.zoomOut')" v-tip="`${$t('ui.image.zoomOut')} (−)`" @click="zoomOut">
+                                <Icon name="tabler:zoom-out" class="text-base"/>
+                            </ButtonsButton>
+                            <ButtonsButton slim outline color="neutral" class="tabular-nums w-14" :aria-label="$t('ui.image.fit')" v-tip="`${$t('ui.image.fit')} (0)`" @click="reset">
+                                {{ Math.round(zoom * 100) }}%
+                            </ButtonsButton>
+                            <ButtonsButton slim icon outline color="neutral" :disabled="zoom >= maxZoom" :aria-label="$t('ui.image.zoomIn')" v-tip="`${$t('ui.image.zoomIn')} (+)`" @click="zoomIn">
+                                <Icon name="tabler:zoom-in" class="text-base"/>
+                            </ButtonsButton>
 
-                        <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
+                            <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
 
-                        <!-- rotate / flip -->
-                        <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.rotateLeft')" v-tip="$t('ui.image.rotateLeft')" @click="rotation -= 90">
-                            <Icon name="tabler:rotate" class="text-base"/>
-                        </ButtonsButton>
-                        <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.rotateRight')" v-tip="$t('ui.image.rotateRight')" @click="rotation += 90">
-                            <Icon name="tabler:rotate-clockwise" class="text-base"/>
-                        </ButtonsButton>
-                        <ButtonsButton slim icon :outline="!flipX" color="neutral" :aria-pressed="flipX" :aria-label="$t('ui.image.flipX')" v-tip="$t('ui.image.flipX')" @click="flipX = !flipX">
-                            <Icon name="tabler:flip-vertical" class="text-base"/>
-                        </ButtonsButton>
-                        <ButtonsButton slim icon :outline="!flipY" color="neutral" :aria-pressed="flipY" :aria-label="$t('ui.image.flipY')" v-tip="$t('ui.image.flipY')" @click="flipY = !flipY">
-                            <Icon name="tabler:flip-horizontal" class="text-base"/>
-                        </ButtonsButton>
+                            <!-- rotate / flip -->
+                            <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.rotateLeft')" v-tip="$t('ui.image.rotateLeft')" @click="rotation -= 90">
+                                <Icon name="tabler:rotate" class="text-base"/>
+                            </ButtonsButton>
+                            <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.rotateRight')" v-tip="$t('ui.image.rotateRight')" @click="rotation += 90">
+                                <Icon name="tabler:rotate-clockwise" class="text-base"/>
+                            </ButtonsButton>
+                            <ButtonsButton slim icon :outline="!flipX" color="neutral" :aria-pressed="flipX" :aria-label="$t('ui.image.flipX')" v-tip="$t('ui.image.flipX')" @click="flipX = !flipX">
+                                <Icon name="tabler:flip-vertical" class="text-base"/>
+                            </ButtonsButton>
+                            <ButtonsButton slim icon :outline="!flipY" color="neutral" :aria-pressed="flipY" :aria-label="$t('ui.image.flipY')" v-tip="$t('ui.image.flipY')" @click="flipY = !flipY">
+                                <Icon name="tabler:flip-horizontal" class="text-base"/>
+                            </ButtonsButton>
 
-                        <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
+                            <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
 
-                        <!-- view -->
-                        <div class="flex items-center gap-3 px-1">
-                            <InputsCheckBox v-model="checkerboard" toggle slim name="lightboxCheckerboard" :label="$t('ui.image.checkerboard')"/>
-                        </div>
-                        <div class="flex items-center gap-3 px-1">
-                            <InputsCheckBox v-model="sharpModel" toggle slim name="lightboxSharpPixels" :label="$t('ui.image.sharp')"/>
-                        </div>
-                        <div class="flex items-center gap-3 px-1">
-                            <InputsCheckBox v-model="gridModel" toggle slim name="lightboxPixelGrid" :label="$t('ui.image.grid')"
-                                :disabled="gridTooLarge" :indeterminate="gridTooLarge"/>
-                        </div>
+                            <!-- view -->
+                            <div class="flex items-center gap-3 px-1">
+                                <InputsCheckBox v-model="checkerboard" toggle slim name="lightboxCheckerboard" :label="$t('ui.image.checkerboard')"/>
+                            </div>
+                            <div class="flex items-center gap-3 px-1">
+                                <InputsCheckBox v-model="sharpModel" toggle slim name="lightboxSharpPixels" :label="$t('ui.image.sharp')"/>
+                            </div>
+                            <div class="flex items-center gap-3 px-1">
+                                <InputsCheckBox v-model="gridModel" toggle slim name="lightboxPixelGrid" :label="$t('ui.image.grid')"
+                                    :disabled="gridTooLarge" :indeterminate="gridTooLarge"/>
+                            </div>
 
-                        <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
+                            <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
 
-                        <!-- export -->
-                        <ButtonsButton slim outline :color="copyState === 'fail' ? 'error' : copyState === 'done' ? 'confirm' : 'neutral'"
-                            v-tip="$t('ui.image.copyTip')" @click="copy">
-                            <Icon :name="copyState === 'done' ? 'tabler:check' : copyState === 'fail' ? 'tabler:x' : 'tabler:copy'" class="text-base mr-1"/>
-                            {{ copyState === 'done' ? $t('ui.image.copied') : copyState === 'fail' ? $t('ui.image.copyFailed') : $t('ui.image.copy') }}
-                        </ButtonsButton>
-                        <ButtonsButton slim outline color="neutral" :href="src" target="_blank" :underline="false" :download="name"
-                            rel="noopener" v-tip="$t('ui.image.downloadTip')">
-                            <Icon name="tabler:download" class="text-base mr-1"/> {{ $t('ui.image.download') }}
-                        </ButtonsButton>
+                            <!-- export -->
+                            <ButtonsButton slim outline :color="copyState === 'fail' ? 'error' : copyState === 'done' ? 'confirm' : 'neutral'"
+                                v-tip="$t('ui.image.copyTip')" @click="copy">
+                                <Icon :name="copyState === 'done' ? 'tabler:check' : copyState === 'fail' ? 'tabler:x' : 'tabler:copy'" class="text-base mr-1"/>
+                                {{ copyState === 'done' ? $t('ui.image.copied') : copyState === 'fail' ? $t('ui.image.copyFailed') : $t('ui.image.copy') }}
+                            </ButtonsButton>
+                            <ButtonsButton slim outline color="neutral" :href="src" target="_blank" :underline="false" :download="name"
+                                rel="noopener" v-tip="$t('ui.image.downloadTip')">
+                                <Icon name="tabler:download" class="text-base mr-1"/> {{ $t('ui.image.download') }}
+                            </ButtonsButton>
+                        </template>
+
                         <ButtonsButton v-if="fullscreenSupported" slim outline color="neutral" v-tip="$t('ui.image.fullscreenTip')" @click="toggleFullscreen">
                             <Icon :name="isFullscreen ? 'tabler:minimize' : 'tabler:maximize'" class="text-base mr-1"/>
                             {{ isFullscreen ? $t('ui.image.exitFullscreen') : $t('ui.image.fullscreen') }}
@@ -290,15 +301,21 @@
                 <!-- STAGE -->
                 <div ref="stageRef" class="relative flex-1 overflow-hidden touch-none mx-3 rounded-lg input-ring"
                     :class="[
-                        zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in',
+                        isVideo ? '' : zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in',
                         'bg-UI-bg-light text-UI-text-dark dark:bg-UI-bg-dark dark:text-UI-text-light',
                     ]"
-                    :style="checkerboard ? { backgroundImage: CHECKERBOARD_IMAGE, backgroundSize: '16px 16px' } : undefined"
+                    :style="checkerboard && !isVideo ? { backgroundImage: CHECKERBOARD_IMAGE, backgroundSize: '16px 16px' } : undefined"
                     @wheel="handlers.onWheel" @pointerdown="handlers.onPointerDown" @pointermove="handlers.onPointerMove"
                     @pointerup="handlers.onPointerUp" @pointercancel="handlers.onPointerCancel" @dblclick="handlers.onDoubleClick">
 
-                    <div ref="layer" class="absolute inset-px" :style="zoomStyle" @click="onStageClick">
-                        <img v-if="src && !failed" :key="src" :src="src" :alt="alt" draggable="false" decoding="async"
+                    <!-- VIDEO -->
+                    <div v-if="isVideo" class="absolute inset-0 px-18 py-2" @click="onStageClick">
+                        <ContainersMediaGalleryVideo :key="`${current}:${src}`" :url="src" :title="text" :poster="entry?.poster || entry?.thumb" fill/>
+                    </div>
+
+                    <!-- PICTURE -->
+                    <div v-else ref="layer" class="absolute inset-px" :style="zoomStyle" @click="onStageClick">
+                        <img v-if="src && !failed" :key="src" :src="src" :alt="text" draggable="false" decoding="async"
                             class="wh-full object-contain transition-transform duration-200"
                             :class="isSharp ? 'pixelated' : 'smooth'" :style="imageStyle"
                             @load="onLoad" @error="failed = true"/>
@@ -311,7 +328,7 @@
                         </svg>
                     </div>
 
-                    <div v-if="failed" class="absolute inset-px flex-center flex-col gap-2 text-sm opacity-70 pointer-events-none">
+                    <div v-if="failed && !isVideo" class="absolute inset-px flex-center flex-col gap-2 text-sm opacity-70 pointer-events-none">
                         <Icon name="tabler:photo-off" class="text-4xl"/> {{ $t('ui.image.loadFailed') }}
                     </div>
 
@@ -330,17 +347,21 @@
                     </template>
                 </div>
 
+                <!-- CAPTION -->
+                <p v-if="entry?.caption" class="px-7 pt-2 text-sm text-center" aria-live="polite">{{ entry.caption }}</p>
+
                 <!-- THUMBNAILS -->
                 <div v-if="count > 1" class="flex justify-center gap-2 p-3 overflow-x-auto">
-                    <button v-for="(image, i) in images" :key="image + i" type="button"
-                        :aria-label="$t('ui.image.imageN', { n: i + 1 })" :aria-current="i === current ? 'true' : undefined" v-tip="imageNameFromSrc(image)"
-                        class="shrink-0 size-14 rounded-md overflow-hidden ring-2 transition-150 cursor-pointer outline-none
+                    <button v-for="(item, i) in entries" :key="item.url + i" type="button"
+                        :aria-label="$t('ui.image.imageN', { n: i + 1 })" :aria-current="i === current ? 'true' : undefined" v-tip="item.caption || item.alt || imageNameFromSrc(item.url)"
+                        class="shrink-0 flex-center size-14 rounded-md overflow-hidden ring-2 transition-150 cursor-pointer outline-none
                             focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                         :class="i === current
                             ? 'ring-UI-primary-light dark:ring-UI-primary-dark'
                             : 'ring-UI-text-dark/15 dark:ring-UI-text-light/15 opacity-60 hover:opacity-100'"
                         @click="current = i; emit('update:index', i)">
-                        <img :src="image" alt="" loading="lazy" decoding="async" class="wh-full object-cover"/>
+                        <Icon v-if="item.kind === 'video' && !item.thumb && !item.poster" name="tabler:video" class="text-xl" aria-hidden="true"/>
+                        <img v-else :src="item.thumb || item.poster || item.url" alt="" loading="lazy" decoding="async" class="wh-full object-cover"/>
                     </button>
                 </div>
 

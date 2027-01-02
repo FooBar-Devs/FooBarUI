@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (ContainersImagePreview, see utils/componentVersions.ts) -->
+<!-- @version 1.3.0 (ContainersImagePreview, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ImageFit } from '../../utils/images/image';
 
@@ -24,6 +24,7 @@
 
         // loading
         placeholder:    { type: String as PropType<'skeleton' | 'blur' | 'none'>, default: 'skeleton', required: false }, // shown while loading
+        loading:        { type: String as PropType<'lazy' | 'eager'>, default: 'lazy', required: false }, // eager: also before it is near the screen
         placeholderImage: { type: String, default: '',   required: false }, // tiny image for the blur placeholder
 
         // zoom
@@ -39,6 +40,7 @@
 
         // fullscreen lightbox
         fullscreen:     { type: Boolean, default: false, required: false }, // opens ContainersImageLightbox (click, Enter or the expand button)
+        lightbox:       { type: Boolean, default: true,  required: false }, // false: only emits open, for a parent with its own lightbox
         gallery:        { type: Array as PropType<string[]>, default: () => [], required: false }, // images to browse in the lightbox
 
         // comparison
@@ -218,6 +220,7 @@
 
     function openLightbox() {
         if (!props.fullscreen || !lightboxImages.value.length) return;
+        if (!props.lightbox) { emit('open'); return; }
         lightboxIndex.value = Math.max(0, lightboxImages.value.indexOf(src.value));
         lightboxOpen.value = true;
         emit('open');
@@ -334,7 +337,7 @@
 
         <!-- ZOOMABLE STAGE (image layer) -->
         <div v-else class="absolute inset-px" :style="canZoom ? zoomStyle : undefined">
-            <img v-if="!background" :key="`${src}#${reloadKey}`" :src="src" :alt="alt" loading="lazy" decoding="async" draggable="false"
+            <img v-if="!background" :key="`${src}#${reloadKey}`" :src="src" :alt="alt" :loading="loading" decoding="async" draggable="false"
                 class="wh-full motion-safe:transition-opacity motion-safe:duration-300 select-none"
                 :class="[isPixelArt ? 'pixelated' : 'smooth', loaded ? 'opacity-100' : 'opacity-0', imageClass]"
                 :style="imgStyle"
@@ -412,7 +415,7 @@
         </div>
 
         <!-- LIGHTBOX -->
-        <ContainersImageLightbox v-if="fullscreen" v-model:open="lightboxOpen" v-model:index="lightboxIndex"
+        <ContainersImageLightbox v-if="fullscreen && lightbox" v-model:open="lightboxOpen" v-model:index="lightboxIndex"
             :images="lightboxImages" :alt="alt" :pixelated="pixelated" :pixel-threshold="pixelThreshold"/>
     </div>
 </template>

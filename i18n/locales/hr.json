@@ -616,7 +616,9 @@
     "ui": {
         "collapse": {
             "expand": "Proširi",
-            "collapse": "Sažmi"
+            "collapse": "Sažmi",
+            "more": "Prikaži više",
+            "less": "Prikaži manje"
         },
         "tabs": {
             "close": "Zatvori {name}",
@@ -964,7 +966,13 @@
             "position": "{n} / {total}",
             "show": "Prikaži {n}.",
             "thumbnails": "Sličice",
-            "empty": "Nema slika ni videa."
+            "empty": "Nema slika ni videa.",
+            "pause": "Zaustavi okretanje",
+            "resume": "Okreći automatski",
+            "more": "Prikaži još {n}",
+            "play": "Pokreni",
+            "enlarge": "Povećaj",
+            "embedBlocked": "Stranica se ne može prikazati: njezino mjesto nije na popisu dopuštenih."
         },
         "imageCrop": {
             "title": "Izreži sliku",
@@ -979,6 +987,13 @@
             "noImage": "Slika nije odabrana.",
             "loadFailed": "Slika se ne može učitati. Ako poslužitelj ne dopušta pristup slici (CORS), prenesite je s uređaja.",
             "cropFailed": "Izrez se ne može spremiti. Ako poslužitelj ne dopušta pristup slici (CORS), prenesite je s uređaja."
+        },
+        "steps": {
+            "label": "Koraci",
+            "progress": "Korak {step} od {count}: {title}",
+            "back": "Natrag",
+            "next": "Dalje",
+            "finish": "Završi"
         },
         "activity": {
             "label": "Kalendar aktivnosti",

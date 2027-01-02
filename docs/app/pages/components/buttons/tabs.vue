@@ -18,6 +18,7 @@
     const color = ref<'primary' | 'secondary' | 'error' | 'warning' | 'confirm' | 'neutral'>('primary');
     const activation = ref<'auto' | 'manual'>('auto');
     const keepMounted = ref(false);
+    const effectTab = ref('short');
     const closable = ref(false);
     const manyTabs = ref(false);
 
@@ -207,6 +208,10 @@
     <template #archive>Archive panel</template>
     <template #trash>Trash panel</template>
 </ButtonsTabs>`,
+        panelEffect: `<ButtonsTabs v-model="tab" panel-effect="slide" :tabs="tabs">
+    <template #short>…</template>
+    <template #long>…</template>
+</ButtonsTabs>`,
         keepMounted: `<ButtonsTabs v-model="tab" keep-mounted :tabs="tabs">
     <template #profile><InputsText v-model="name" name="name" label="Name"/></template>
     <template #bio><InputsTextArea v-model="bio" name="bio" label="Bio"/></template>
@@ -239,6 +244,7 @@
         { property: 'color', description: 'Colour of the indicator and the active tab. A tab can set its own color: its text while not selected, the indicator while selected.', type: "'primary' | 'secondary' | 'error' | 'warning' | 'confirm' | 'neutral'", default: "'primary'", required: false },
         { property: 'activation', description: "auto: arrow keys select tabs. manual: arrows only move focus, Enter / Space selects (for panels that are expensive to render).", type: "'auto' | 'manual'", default: "'auto'", required: false },
         { property: 'keepMounted', description: 'Panels stay mounted (hidden) once visited, so form input, scroll position etc. survive switching tabs.', type: 'boolean', default: false, required: false },
+        { property: 'panelEffect', description: 'The panels change with an animation (MotionSwap): fade, slide (by the order of the tabs), zoom, flip, or none (only the height moves). For panels as high as their content; not with group.', type: 'SwapEffect', default: '', required: false },
         { property: 'closable', description: 'Close (x) button on each tab (Delete / Backspace on a focused tab too). Emits close; remove the tab from tabs yourself. Per tab: TabItem.closable.', type: 'boolean', default: false, required: false },
         { property: 'menu', description: 'Right click / Menu key on a tab opens the app context menu. true: Close, Close others, Close to the right (only when tabs can be closed); a function (tab, items) returns the menu (add to or replace those items); false keeps the browser menu.', type: 'boolean | ((tab: TabItem, items: ContextMenuItem[]) => ContextMenuItem[])', default: 'true', required: false },
         { property: 'fill', description: 'The tab list takes the free space while the tabs keep their size; a tab dragged anywhere beside the tabs lands at the end (used by the ContainersPanels headers). The list grows from zero, so too many tabs scroll instead of pushing out what is beside the bar. Ignored with stretch.', type: 'boolean', default: false, required: false },
@@ -280,6 +286,7 @@
         { id: 'closable', title: 'Closable Tabs' },
         { id: 'drag-drop', title: 'Drag & Drop' },
         { id: 'keep-mounted', title: 'Keep Mounted' },
+        { id: 'panel-effect', title: 'Panel Animation' },
         { id: 'custom-tab', title: 'Custom Tab Content' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'events', title: 'Events' },
@@ -555,6 +562,18 @@
                     <template #bio>
                         <InputsTextArea v-model="profile.bio" name="docsTabsBio" label="Bio" :height="96" :maxlength="140"/>
                     </template>
+                </ButtonsTabs>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="panel-effect" title="Panel Animation">
+                <template #description>
+                    With <b>panelEffect</b> the panels change through <b>MotionSwap</b>: they slide by the order of the tabs, and the height moves
+                    with them.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="Sliding panels">{{ examplesCode.panelEffect }}</DocsCodeExample>
+                <ButtonsTabs v-model="effectTab" panel-effect="slide" class="max-w-md" :tabs="[{ value: 'short', label: 'Short' }, { value: 'long', label: 'Long' }]">
+                    <template #short><p class="p-3 text-sm">One line.</p></template>
+                    <template #long><p class="p-3 text-sm">{{ 'A longer panel, so the height has somewhere to go. '.repeat(6) }}</p></template>
                 </ButtonsTabs>
             </DocsArticleSection>
 

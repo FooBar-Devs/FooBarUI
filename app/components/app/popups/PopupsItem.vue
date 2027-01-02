@@ -77,9 +77,9 @@
 <template>
     <!-- errors interrupt the screen reader (alert); the rest wait for a pause (status, inside AppPopups' polite live region) -->
     <div :role="popup.type === 'error' ? 'alert' : 'status'"
-        class="relative flex flex-col w-fit max-w-full overflow-hidden rounded-md border shadow-md text-sm font-semibold backdrop-blur-sm pointer-events-auto
+        class="relative flex flex-col w-fit max-w-full transition-[min-width] duration-300 ease-out motion-reduce:transition-none overflow-hidden rounded-md border shadow-md text-sm font-semibold backdrop-blur-sm pointer-events-auto
             bg-UI-bg-light/90 dark:bg-UI-bg-dark/90 text-UI-text-dark dark:text-UI-text-light"
-        :class="style.border">
+        :class="[style.border, detailsOpen ? 'min-w-[min(28rem,calc(100vw-3rem))]' : 'min-w-0']">
         <div class="flex items-center gap-2 pl-2 pr-1 py-1" :class="{ 'pr-2': !dismissible }">
 
         <Icon :name="style.icon" aria-hidden="true" class="shrink-0 text-xl" :class="style.accent"/>
@@ -121,12 +121,14 @@
         </div>
 
         <!-- SHORT DETAILS (admins): where, the request, the answer; all of it in the debugger -->
-        <div v-if="hasDetails && detailsOpen" class="flex flex-col gap-1 max-w-md px-2 pb-2 text-xs font-normal">
+        <!-- w-0 min-w-full: the details do not widen the popup at once, its min width grows to theirs -->
+        <MotionCollapse v-if="hasDetails" :expanded="detailsOpen" class="w-0 min-w-full"
+            content-class="flex flex-col gap-1 w-[min(28rem,calc(100vw-3rem))] px-2 pb-2 text-xs font-normal">
             <AppPopupsDetailLines :details="popup.details!"/>
             <ButtonsButton slim outline color="neutral" class="self-start" text-class="gap-1" @click="openInDebugger()">
                 <Icon name="tabler:terminal-2" class="text-base" aria-hidden="true"/>{{ $t('popups.details.openDebugger') }}
             </ButtonsButton>
-        </div>
+        </MotionCollapse>
 
         <!-- time left; stops while the timers are paused (pausePopups: hover, focus or a call) -->
         <span v-if="dismissible && popup.duration" aria-hidden="true"

@@ -1,4 +1,4 @@
-<!-- @version 1.0.1 (AppReportBugDialog, see utils/componentVersions.ts) -->
+<!-- @version 1.0.2 (AppReportBugDialog, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { appVersion } from '../../../utils/versionHistory';
     import {
@@ -39,11 +39,19 @@
         // the dialog panel is hidden while the screen is captured / an area is selected
         const panelOpen = computed(() => visible.value && step.value !== 'capturing' && step.value !== 'selecting');
 
+        // what the panel shows; while it fades out for a capture it stays as it was
+        const panelStep = computed(() => ['choosing', 'capturing', 'selecting'].includes(step.value) ? 'choosing' : 'form');
+
         const panel = useTemplateRef<HTMLElement>('panel');
         useDialog(panel, () => panelOpen.value && !preview.value, close);
 
-        // every way of closing (Odustani, Escape, the quick actions button) starts over next time
-        watch(visible, (open) => { if (!open) reset(); });
+        // every way of closing (Odustani, Escape, the quick actions button) starts over next time; the panel is emptied only
+        // after it has faded out, so nothing in it changes on the way
+        watch(visible, (open) => {
+            preview.value = null;
+            if (open || step.value === 'capturing' || step.value === 'selecting') reset();
+        });
+        const onPanelGone = () => { if (!visible.value) reset(); };
 
         function reset() {
             step.value = 'choosing';
@@ -302,7 +310,7 @@
     </Teleport>
 
     <!-- DIALOG -->
-    <Transition name="blur-fade">
+    <Transition name="blur-fade" @after-leave="onPanelGone">
         <div v-if="panelOpen" class="fixed inset-0 z-3000 flex-center p-4 backdrop-blur-xs bg-UI-bg-dark/15 dark:bg-UI-bg-light/5">
 
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="report-bug-title" tabindex="-1"
@@ -318,76 +326,83 @@
                         <h2 id="report-bug-title" class="font-bold">{{ $t('reportBug.title') }}</h2>
                     </div>
 
-                    <!-- STEP: CHOOSING -->
-                    <div v-if="step === 'choosing'" class="flex flex-col gap-3">
-                        <p class="text-sm opacity-60">{{ $t('reportBug.choose') }}</p>
+                    <MotionSwap :swap-key="panelStep" effect="slide" :order="['choosing', 'form']">
+                        <!-- STEP: CHOOSING -->
+                        <div v-if="panelStep === 'choosing'" class="flex flex-col gap-3">
+                            <p class="text-sm opacity-60">{{ $t('reportBug.choose') }}</p>
 
-                        <div class="flex gap-3">
-                            <button v-for="option in captureOptions" :key="option.key" type="button" @click="option.run"
-                                class="flex-1 flex flex-col items-center gap-2 p-4 rounded-lg cursor-pointer transition-300
-                                    border border-UI-bg-dark/15 dark:border-UI-bg-light/15
-                                    hover:border-UI-primary-light dark:hover:border-UI-primary-dark
-                                    hover:bg-UI-primary-light/5 dark:hover:bg-UI-primary-dark/5
-                                    focus-visible:outline-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark">
-                                <Icon :name="option.icon" aria-hidden="true" class="text-2xl text-UI-primary-light dark:text-UI-primary-dark"/>
-                                <span class="text-sm font-medium">{{ option.title }}</span>
-                                <span class="text-xs opacity-60 text-center">{{ option.text }}</span>
-                            </button>
+                            <div class="flex gap-3">
+                                <button v-for="option in captureOptions" :key="option.key" type="button" @click="option.run"
+                                    class="flex-1 flex flex-col items-center gap-2 p-4 rounded-lg cursor-pointer transition-300
+                                        border border-UI-bg-dark/15 dark:border-UI-bg-light/15
+                                        hover:border-UI-primary-light dark:hover:border-UI-primary-dark
+                                        hover:bg-UI-primary-light/5 dark:hover:bg-UI-primary-dark/5
+                                        focus-visible:outline-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark">
+                                    <Icon :name="option.icon" aria-hidden="true" class="text-2xl text-UI-primary-light dark:text-UI-primary-dark"/>
+                                    <span class="text-sm font-medium">{{ option.title }}</span>
+                                    <span class="text-xs opacity-60 text-center">{{ option.text }}</span>
+                                </button>
+                            </div>
+
+                            <InputsHelpersErrorMessage role="alert" aria-live="assertive" slim error-position="left" :error-message="error"/>
+
+                            <div class="flex justify-between gap-3">
+                                <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
+                                <ButtonsButton slim outline color="neutral" @click="continueWithoutImage">{{ $t('reportBug.withoutImage') }}</ButtonsButton>
+                            </div>
                         </div>
 
-                        <p v-if="error" role="alert" class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
+                        <!-- STEP: FORM (stays under the preview) -->
+                        <form v-else class="flex flex-col gap-2" novalidate @submit.prevent="openPreview">
 
-                        <div class="flex justify-between gap-3">
-                            <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
-                            <ButtonsButton slim outline color="neutral" @click="continueWithoutImage">{{ $t('reportBug.withoutImage') }}</ButtonsButton>
-                        </div>
-                    </div>
-
-                    <!-- STEP: FORM (stays under the preview) -->
-                    <form v-else class="flex flex-col gap-2" novalidate @submit.prevent="openPreview">
-
-                        <div class="flex flex-col gap-1.5">
-                            <div class="flex items-center justify-between gap-3">
-                                <span class="text-sm">{{ $t('reportBug.image') }}</span>
-                                <div class="flex gap-3 text-xs">
-                                    <button v-if="screenshot" type="button" class="cursor-pointer hover:underline opacity-70"
-                                        @click="clearScreenshot">{{ $t('reportBug.removeImage') }}</button>
-                                    <button type="button" class="cursor-pointer hover:underline text-UI-primary-light dark:text-UI-primary-dark"
-                                        @click="step = 'choosing'">{{ screenshot ? $t('reportBug.retake') : $t('reportBug.addImage') }}</button>
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-sm">{{ $t('reportBug.image') }}</span>
+                                    <div class="flex gap-3 text-xs">
+                                        <button v-if="screenshot" type="button" class="cursor-pointer hover:underline opacity-70"
+                                            @click="clearScreenshot">{{ $t('reportBug.removeImage') }}</button>
+                                        <button type="button" class="cursor-pointer hover:underline text-UI-primary-light dark:text-UI-primary-dark"
+                                            @click="step = 'choosing'">{{ screenshot ? $t('reportBug.retake') : $t('reportBug.addImage') }}</button>
+                                    </div>
                                 </div>
+                                <!-- inline zoom (wheel / double-click, drag to pan): the fullscreen lightbox would open under the dialog.
+                                    A compressed image is shown next to its original (slider: original left, sent right). -->
+                                <MotionSwap :swap-key="shot ? 'image' : compressing ? 'compressing' : 'none'" :duration="200" focus="never" content-class="flex flex-col gap-1.5">
+                                    <template v-if="shot">
+                                        <ContainersImagePreview :image="originalUrl || shot.url" :compare="originalUrl ? shot.url : ''"
+                                            :compare-labels="[$t('reportBug.original'), $t('reportBug.sentLabel')]" :alt="$t('reportBug.screenshotAlt')"
+                                            aspect="16/9" zoomable zoom-controls class="w-full"/>
+                                        <p class="text-xs opacity-60">{{ shotInfo }}</p>
+                                    </template>
+                                    <template v-else-if="compressing">
+                                        <div role="status"
+                                            class="flex-center gap-2 w-full aspect-video rounded-md input-bg input-ring text-xs opacity-70 motion-safe:animate-pulse">
+                                            <Icon name="tabler:loader-2" aria-hidden="true" class="text-lg animate-spin"/> {{ $t('reportBug.compressing') }}
+                                        </div>
+                                        <p class="text-xs" aria-hidden="true">&nbsp;</p> <!-- room for the line under the image -->
+                                    </template>
+                                    <p v-else class="text-xs opacity-60">{{ $t('reportBug.noImage') }}</p>
+                                </MotionSwap>
                             </div>
-                            <!-- inline zoom (wheel / double-click, drag to pan): the fullscreen lightbox would open under the dialog.
-                                A compressed image is shown next to its original (slider: original left, sent right). -->
-                            <template v-if="shot">
-                                <ContainersImagePreview :image="originalUrl || shot.url" :compare="originalUrl ? shot.url : ''"
-                                    :compare-labels="[$t('reportBug.original'), $t('reportBug.sentLabel')]" :alt="$t('reportBug.screenshotAlt')"
-                                    aspect="16/9" zoomable zoom-controls class="w-full"/>
-                                <p class="text-xs opacity-60">{{ shotInfo }}</p>
-                            </template>
-                            <div v-else-if="compressing" role="status"
-                                class="flex-center gap-2 w-full aspect-video rounded-md input-bg input-ring text-xs opacity-70 motion-safe:animate-pulse">
-                                <Icon name="tabler:loader-2" aria-hidden="true" class="text-lg animate-spin"/> {{ $t('reportBug.compressing') }}
+
+                            <InputsText slim :label="$t('reportBug.fieldTitle')" required name="bug-title" :maxlength="120" v-model="title"/>
+                            <InputsTextArea slim :label="$t('reportBug.fieldDescription')" name="bug-description" :height="96" :maxlength="1500" v-model="description"
+                                :placeholder="$t('reportBug.descriptionPlaceholder')"/>
+
+                            <div class="flex gap-3">
+                                <InputsText slim :label="$t('reportBug.fieldName')" name="bug-sender-name" autocomplete="name" class="flex-1" v-model="sender.name"/>
+                                <InputsText slim :label="$t('reportBug.fieldEmail')" name="bug-sender-email" type="email" autocomplete="email" class="flex-1"
+                                    v-model="sender.email"/>
                             </div>
-                            <p v-else class="text-xs opacity-60">{{ $t('reportBug.noImage') }}</p>
-                        </div>
 
-                        <InputsText slim :label="$t('reportBug.fieldTitle')" required name="bug-title" :maxlength="120" v-model="title"/>
-                        <InputsTextArea slim :label="$t('reportBug.fieldDescription')" name="bug-description" :height="96" :maxlength="1500" v-model="description"
-                            :placeholder="$t('reportBug.descriptionPlaceholder')"/>
+                            <InputsHelpersErrorMessage role="alert" aria-live="assertive" slim error-position="left" :error-message="error"/>
 
-                        <div class="flex gap-3">
-                            <InputsText slim :label="$t('reportBug.fieldName')" name="bug-sender-name" autocomplete="name" class="flex-1" v-model="sender.name"/>
-                            <InputsText slim :label="$t('reportBug.fieldEmail')" name="bug-sender-email" type="email" autocomplete="email" class="flex-1"
-                                v-model="sender.email"/>
-                        </div>
-
-                        <p v-if="error" role="alert" class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
-
-                        <div class="flex justify-between gap-3 pt-1">
-                            <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
-                            <ButtonsButton slim type="submit" :disabled="!canPreview">{{ $t('reportBug.review') }}</ButtonsButton>
-                        </div>
-                    </form>
+                            <div class="flex justify-between gap-3 pt-1">
+                                <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
+                                <ButtonsButton slim type="submit" :disabled="!canPreview">{{ $t('reportBug.review') }}</ButtonsButton>
+                            </div>
+                        </form>
+                    </MotionSwap>
 
                 </div>
                 </ContainersBlock>

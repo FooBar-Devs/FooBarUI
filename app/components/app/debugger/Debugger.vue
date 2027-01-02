@@ -1,4 +1,4 @@
-<!-- @version 1.4.0 (AppDebugger, see utils/componentVersions.ts) -->
+<!-- @version 1.4.1 (AppDebugger, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Development-only debugger (app.vue mounts it lazily when import.meta.dev): browse and edit every Pinia store,
     // and read the popup history (with each popup's details, undo and redo). Toggle: the button at the bottom or Ctrl+Shift+D.
@@ -254,8 +254,8 @@
                                     </ButtonsButton>
                                 </div>
                             </div>
-                            <div v-if="popup.details && openDetails.has(popup.id)" class="flex flex-col gap-2 ml-20 p-3 rounded-lg text-xs border
-                                border-UI-bg-dark/10 dark:border-UI-bg-light/10">
+                            <MotionCollapse v-if="popup.details" :expanded="openDetails.has(popup.id)" class="ml-20"
+                                content-class="flex flex-col gap-2 p-3 rounded-lg text-xs border border-UI-bg-dark/10 dark:border-UI-bg-light/10">
                                 <!-- THE VIEW (basic or JSON) AND COPY -->
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <ButtonsTabs v-model="detailsView" slim :name="`debugger-details-view-${popup.id}`" :tabs="detailsViews"
@@ -265,9 +265,11 @@
                                         {{ detailsCopied ? $t('popups.details.copied') : $t('popups.details.copy') }}
                                     </ButtonsButton>
                                 </div>
-                                <AppPopupsDetailLines v-if="detailsView === 'basic'" :details="popup.details"/>
-                                <VueJsonPretty v-else :data="popup.details as any" :deep="2" show-length :show-icon="true" class="font-mono"/>
-                            </div>
+                                <MotionSwap :swap-key="detailsView" :duration="200" focus="never">
+                                    <AppPopupsDetailLines v-if="detailsView === 'basic'" :details="popup.details"/>
+                                    <VueJsonPretty v-else :data="popup.details as any" :deep="2" show-length :show-icon="true" class="font-mono"/>
+                                </MotionSwap>
+                            </MotionCollapse>
                         </li>
                     </ol>
                     <p v-else class="text-sm opacity-60">No messages{{ messageFilter === 'all' ? '' : ` of type ${messageFilter}` }}.</p>

@@ -5,6 +5,7 @@ export default defineAppConfig({
     foobar: {
         name: 'FooBar UI',
         versionHistory,
+        mediaEmbedHosts: ['openstreetmap.org'], // the embedded page on the media gallery's page
         pages: docsItems.filter((item): item is typeof item & { path: string } => !!item.path),
     },
 });

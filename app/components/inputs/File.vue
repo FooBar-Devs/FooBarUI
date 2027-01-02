@@ -1,4 +1,4 @@
-<!-- @version 1.3.0 (InputsFile, see utils/componentVersions.ts) -->
+<!-- @version 1.3.1 (InputsFile, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '../../utils/inputs/props';
 
@@ -419,8 +419,8 @@
                     <span class="flex flex-col items-center min-w-0" :class="slim ? '' : 'gap-0.5'">
                         <!-- icon and text of the state: the icon lifts on hover, bobs while files are dragged over, and after
                             adding a check pops in next to "File added" -->
-                        <Transition name="file-fade" mode="out-in">
-                            <span :key="zoneState" class="flex items-center" :class="slim ? 'gap-1.5' : 'gap-2'">
+                        <MotionSwap :swap-key="zoneState" inline focus="never" :duration="200">
+                            <span class="flex items-center" :class="slim ? 'gap-1.5' : 'gap-2'">
                                 <Icon v-if="zoneState === 'added'" name="tabler:circle-check" aria-hidden="true"
                                     class="shrink-0 file-check" :class="slim ? 'text-base' : 'text-lg'"/>
                                 <Icon v-else :name="icon" aria-hidden="true" class="shrink-0 transition-300"
@@ -434,7 +434,7 @@
                                         : (placeholder || (multiple ? t('ui.file.chooseMany') : t('ui.file.choose'))) }}
                                 </span>
                             </span>
-                        </Transition>
+                        </MotionSwap>
 
                         <!-- accepted types / size, under the main text -->
                         <span v-if="limitsText" class="relative max-w-full opacity-60"
@@ -518,7 +518,7 @@
     .file-item-enter-from { opacity: 0; transform: translateY(-0.5rem) scale(0.97); }
     .file-item-leave-to { opacity: 0; transform: translateX(-1.5rem); }
 
-    /* dropzone text (Choose ↔ Drop to add), the summary and Remove all: a short fade with a small rise */
+    /* the summary and Remove all: a short fade with a small rise */
     .file-fade-enter-active, .file-fade-leave-active { transition: opacity 150ms ease-out, transform 150ms ease-out; }
     .file-fade-enter-from { opacity: 0; transform: translateY(0.25rem); }
     .file-fade-leave-to { opacity: 0; transform: translateY(-0.25rem); }

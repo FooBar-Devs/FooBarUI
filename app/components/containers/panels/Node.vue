@@ -62,64 +62,50 @@
             return sizes;
         }
 
-        const activeSash = ref<number | null>(null);
-        let frame: number | null = null;
+        const resizing = ref(false); // a sash is being dragged
+        let start: { a: number; b: number; units: number } | null = null;
+        let startSizes: number[] = [];
+
+        // the two neighbours of a sash, measured
+        const measure = (index: number) => ({
+            a: sizeOf(index), b: sizeOf(index + 1),
+            units: (split.value!.sizes[index] ?? 0) + (split.value!.sizes[index + 1] ?? 0),
+        });
 
         // pointer drag of a sash; the layout is committed (v-model, storage) when it ends
-        function onSashDown(event: PointerEvent, index: number) {
-            if (!canResize(index) || event.button !== 0) return;
-            event.preventDefault();
-            const target = event.currentTarget as HTMLElement;
-            try { target.setPointerCapture(event.pointerId); } catch { /* not an active pointer (synthetic event) */ }
-            activeSash.value = index;
+        const onSashStart = (index: number) => {
+            start = measure(index);
+            startSizes = split.value!.sizes;
+            resizing.value = true;
+        };
 
-            const origin = isRow.value ? event.clientX : event.clientY;
-            const start = { a: sizeOf(index), b: sizeOf(index + 1), units: (split.value!.sizes[index] ?? 0) + (split.value!.sizes[index + 1] ?? 0) };
-            let last = split.value!.sizes;
+        // the neighbours follow the pointer
+        const onSashMove = (index: number, offset: number) => {
+            if (!start || split.value?.sizes.length !== startSizes.length) return;
+            ctx.resize(split.value.id, sizesAfter(index, offset, start), false);
+        };
 
-            const onMove = (move: PointerEvent) => {
-                const delta = (isRow.value ? move.clientX : move.clientY) - origin;
-                if (frame !== null) cancelAnimationFrame(frame);
-                frame = requestAnimationFrame(() => {
-                    frame = null;
-                    last = sizesAfter(index, delta, start);
-                    ctx.resize(split.value!.id, last, false);
-                });
-            };
-            const onUp = () => {
-                target.removeEventListener('pointermove', onMove);
-                target.removeEventListener('pointerup', onUp);
-                target.removeEventListener('pointercancel', onUp);
-                if (frame !== null) { cancelAnimationFrame(frame); frame = null; }
-                activeSash.value = null;
-                ctx.resize(split.value!.id, last, true);
-            };
-            target.addEventListener('pointermove', onMove);
-            target.addEventListener('pointerup', onUp);
-            target.addEventListener('pointercancel', onUp);
-        }
+        // cancelled (Escape): back to the sizes before, which were never committed
+        const onSashEnd = (cancelled: boolean) => {
+            resizing.value = false;
+            start = null;
+            if (split.value?.sizes.length !== startSizes.length) return;
+            ctx.resize(split.value.id, cancelled ? startSizes : split.value.sizes, !cancelled);
+        };
 
-        // keyboard: arrows move the sash by 16 px (Shift: 64 px)
-        function onSashKeydown(event: KeyboardEvent, index: number) {
-            if (!canResize(index)) return;
-            const back = isRow.value ? 'ArrowLeft' : 'ArrowUp';
-            const forward = isRow.value ? 'ArrowRight' : 'ArrowDown';
-            if (event.key !== back && event.key !== forward) return;
-            event.preventDefault();
-            const step = (event.shiftKey ? 64 : 16) * (event.key === back ? -1 : 1);
-            const start = { a: sizeOf(index), b: sizeOf(index + 1), units: (split.value!.sizes[index] ?? 0) + (split.value!.sizes[index + 1] ?? 0) };
-            ctx.resize(split.value!.id, sizesAfter(index, step, start), true);
-        }
+        // keyboard: moves the sash by px (arrows: 16, with Shift 64; Home / End: as far as it goes)
+        const moveSash = (index: number, delta: number) => {
+            ctx.resize(split.value!.id, sizesAfter(index, delta, measure(index)), true);
+        };
 
         // double click: the two neighbours share their space equally
-        function onSashDoubleClick(index: number) {
-            if (!canResize(index)) return;
+        const shareEqually = (index: number) => {
             const sizes = [...split.value!.sizes];
             const half = ((sizes[index] ?? 0) + (sizes[index + 1] ?? 0)) / 2;
             sizes[index] = half;
             sizes[index + 1] = half;
             ctx.resize(split.value!.id, sizes, true);
-        }
+        };
 
         // share of the first neighbour, for aria-valuenow
         const sashValue = (index: number) => {
@@ -127,8 +113,6 @@
             const pair = (sizes[index] ?? 0) + (sizes[index + 1] ?? 0);
             return pair ? Math.round(((sizes[index] ?? 0) / pair) * 100) : 50;
         };
-
-        onBeforeUnmount(() => { if (frame !== null) cancelAnimationFrame(frame); });
 
     // #endregion
 </script>
@@ -142,29 +126,15 @@
         <template v-for="(child, i) in split!.children" :key="child.id">
             <!-- the size animates (folding, keyboard resizing), except while a sash is dragged -->
             <div :ref="setChildEl(i)" class="relative flex min-w-0 min-h-0" :style="childStyle(child, i)"
-                :class="activeSash === null ? 'motion-safe:transition-[flex] motion-safe:duration-300 motion-safe:ease-out' : ''">
+                :class="!resizing ? 'motion-safe:transition-[flex] motion-safe:duration-300 motion-safe:ease-out' : ''">
                 <ContainersPanelsNode :node="child" :parent-direction="split!.direction" class="wh-full"/>
             </div>
 
-            <!-- SASH: a hairline with a wider grab area; highlighted on hover, focus and while dragging -->
-            <div v-if="i < split!.children.length - 1" role="separator" :tabindex="canResize(i) ? 0 : -1"
-                :aria-orientation="isRow ? 'vertical' : 'horizontal'" :aria-label="t('ui.panels.resize')"
-                :aria-valuenow="sashValue(i)" aria-valuemin="0" aria-valuemax="100"
-                class="group/sash relative z-5 shrink-0 outline-none touch-none
-                    bg-UI-text-dark/10 dark:bg-UI-text-light/10"
-                :class="[
-                    isRow ? 'w-px' : 'h-px',
-                    canResize(i) ? (isRow ? 'cursor-col-resize' : 'cursor-row-resize') : 'cursor-default',
-                ]"
-                @pointerdown="onSashDown($event, i)" @keydown="onSashKeydown($event, i)" @dblclick="onSashDoubleClick(i)">
-                <!-- grab area and highlight -->
-                <span aria-hidden="true" class="absolute transition-300"
-                    :class="[
-                        isRow ? 'inset-y-0 -left-1 -right-1' : 'inset-x-0 -top-1 -bottom-1',
-                        activeSash === i ? 'bg-UI-primary-light/60 dark:bg-UI-primary-dark/60' : '',
-                        canResize(i) ? 'group-hover/sash:bg-UI-primary-light/40 dark:group-hover/sash:bg-UI-primary-dark/40 group-focus-visible/sash:bg-UI-primary-light/60 dark:group-focus-visible/sash:bg-UI-primary-dark/60' : '',
-                    ]"/>
-            </div>
+            <!-- SASH -->
+            <ContainersResizeHandle v-if="i < split!.children.length - 1" variant="line" :orientation="isRow ? 'vertical' : 'horizontal'"
+                :label="t('ui.panels.resize')" hide-tip :value="sashValue(i)" :disabled="!canResize(i)"
+                @start="onSashStart(i)" @move="onSashMove(i, $event)" @end="onSashEnd"
+                @step="(way, big) => moveSash(i, way * (big ? 64 : 16))" @jump="moveSash(i, $event * Infinity)" @reset="shareEqually(i)"/>
         </template>
     </div>
 </template>

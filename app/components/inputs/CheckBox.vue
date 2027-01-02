@@ -1,4 +1,4 @@
-<!-- @version 1.4.0 (InputsCheckBox, see utils/componentVersions.ts) -->
+<!-- @version 1.4.1 (InputsCheckBox, see utils/componentVersions.ts) -->
 <script setup lang="ts" generic="T extends boolean | CheckBoxGroupValue[] = boolean">
     // T: the v-model type, boolean for a single checkbox or an array in group mode (so a boolean v-model stays boolean)
     import { inputBaseProps } from '../../utils/inputs/props';
@@ -288,12 +288,10 @@
         </div>
 
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
-        <Transition name="fade" mode="out-in" appear>
-            <InputsHelpersMessages v-if="hint || errorMessage" :input-id="inputId" :slim="slim" :hint="hint" :class="{ 'mt-1' : !inlineAlign }"
-                :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :error-position="errorPosition" :error-style="errorStyle">
-                <template v-if="$slots.below" #hint> <slot name="below"/> </template>
-            </InputsHelpersMessages>
-        </Transition>
+        <InputsHelpersMessages :input-id="inputId" :slim="slim" :hint="hint" :class="{ 'mt-1' : !inlineAlign }"
+            :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+            <template v-if="$slots.below" #hint> <slot name="below"/> </template>
+        </InputsHelpersMessages>
 
     </div>
 </template>

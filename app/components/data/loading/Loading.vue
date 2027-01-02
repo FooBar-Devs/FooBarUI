@@ -1,4 +1,4 @@
-<!-- @version 1.0.3 (DataLoading, see utils/componentVersions.ts) -->
+<!-- @version 1.0.4 (DataLoading, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { PropType } from 'vue';
 
@@ -96,6 +96,21 @@
 
     // #endregion
 
+    // #region HEIGHT
+
+        // what is below does not jump when one view takes the place of another
+        let sizing: Animation | null = null;
+        watch(view, async () => {
+            const from = root.value?.offsetHeight; // before the page changes, also in the middle of a move
+            if (from === undefined) return;
+            await nextTick();
+            sizing?.cancel();
+            sizing = root.value ? animateHeight(root.value, from) : null;
+        });
+        onBeforeUnmount(() => sizing?.cancel());
+
+    // #endregion
+
     // #region FOCUS
 
         // locked content loses the focus; it gets it back when nothing else has taken it
@@ -127,7 +142,7 @@
         <span class="sr-only" role="status">{{ view === 'loading' ? loadingText : '' }}</span>
 
         <!-- ERROR (overlay: over the old content, which can still be used) -->
-        <div v-if="view === 'error'" role="alert" class="flex items-center min-w-0 text-UI-error-light dark:text-UI-error-dark"
+        <div v-if="view === 'error'" role="alert" class="loading-in flex items-center min-w-0 text-UI-error-light dark:text-UI-error-dark"
             :class="[
                 slim ? 'text-xs' : 'text-sm',
                 variant === 'overlay'
@@ -146,7 +161,7 @@
         </div>
 
         <!-- NOTHING -->
-        <div v-else-if="view === 'empty'" class="flex items-center min-w-0 opacity-60"
+        <div v-else-if="view === 'empty'" class="loading-in flex items-center min-w-0 opacity-60"
             :class="[
                 slim ? 'text-xs' : 'text-sm',
                 variant === 'inline' ? 'gap-2 py-1' : ['flex-col justify-center text-center', slim ? 'gap-1 p-3' : 'gap-2 p-6'],
@@ -206,7 +221,7 @@
 </template>
 
 <style scoped>
-    /* the spinner fades in; leaving it makes room for the content at once */
+    /* the spinner, the error and the note fade in; leaving, they make room for the next at once */
     .loading-in { animation: loading-in 300ms ease-out; }
     @keyframes loading-in { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .loading-in { animation: none; } }

@@ -1,4 +1,4 @@
-<!-- @version 1.1.1 (AppTutorial, see utils/componentVersions.ts) -->
+<!-- @version 1.1.2 (AppTutorial, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
 
@@ -68,7 +68,17 @@
         const ARROW = 16; // min arrow distance from the dialog corners
 
         const panel = useTemplateRef<HTMLElement>('panel');
-        const { width: dw, height: dh } = useElementSize(panel, undefined, { box: 'border-box' });
+        const { width: dw } = useElementSize(panel, undefined, { box: 'border-box' });
+
+        // the height the dialog will have: while the steps change places its own one is still on the way
+        const swap = useTemplateRef<ComponentPublicInstance>('swap');
+        const text = useTemplateRef<HTMLElement>('text');
+        const dh = ref(0);
+        const heightOf = (element: HTMLElement) => parseFloat(getComputedStyle(element).height) || 0;
+        useResizeObserver([panel, text], () => {
+            if (!panel.value || !swap.value || !text.value) return;
+            dh.value = Math.round(heightOf(panel.value) - heightOf(swap.value.$el) + heightOf(text.value));
+        });
 
         const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
         const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
@@ -192,13 +202,17 @@
                 </button>
 
                 <!-- CONTENT: text only, [highlights] become spans -->
-                <h2 id="tutorial-title" class="text-lg font-semibold leading-snug mb-2">{{ step.title }}</h2>
-                <p id="tutorial-text" class="text-sm leading-relaxed opacity-85 mb-4 wrap-break-word">
-                    <template v-for="(part, i) in parts" :key="i">
-                        <span v-if="part.highlight" class="font-bold text-UI-primary-light dark:text-UI-primary-dark">{{ part.text }}</span>
-                        <template v-else>{{ part.text }}</template>
-                    </template>
-                </p>
+                <MotionSwap ref="swap" :swap-key="tutorial.index" effect="slide" together :duration="400" focus="never" class="mb-4">
+                    <div ref="text">
+                        <h2 id="tutorial-title" class="text-lg font-semibold leading-snug mb-2">{{ step.title }}</h2>
+                        <p id="tutorial-text" class="text-sm leading-relaxed opacity-85 wrap-break-word">
+                            <template v-for="(part, i) in parts" :key="i">
+                                <span v-if="part.highlight" class="font-bold text-UI-primary-light dark:text-UI-primary-dark">{{ part.text }}</span>
+                                <template v-else>{{ part.text }}</template>
+                            </template>
+                        </p>
+                    </div>
+                </MotionSwap>
 
                 <!-- ACTIONS -->
                 <div class="flex items-center gap-2">

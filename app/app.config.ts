@@ -4,5 +4,6 @@ export default defineAppConfig({
         name: 'FooBar',                         // sent with bug reports
         versionHistory: [] as VersionEntry[],   // release notes, newest first (empty = no version button)
         pages: [] as RunnerPage[],              // pages listed in the runner (Ctrl+K)
+        mediaEmbedHosts: [] as string[],        // sites ContainersMediaGallery may embed pages from, subdomains too (empty = none)
     },
 });

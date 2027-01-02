@@ -13,9 +13,10 @@
 
     const documentedProps = [
         { property: 'v-model:open', description: 'Visibility.', type: 'boolean', default: false, required: false },
+        { property: 'items', description: 'Pictures and videos with their own alt and caption: { url, kind, alt, caption, thumb, poster }. Wins over images.', type: 'MediaEntry[]', default: '[]', required: false },
         { property: 'images', description: 'Images to show; ⇐/⇒ and thumbnails when there are several.', type: 'string[]', default: '[]', required: false },
         { property: 'v-model:index', description: 'Index of the shown image.', type: 'number', default: 0, required: false },
-        { property: 'alt', description: 'Text alternative of the images (also the dialog label).', type: 'string', default: "''", required: false },
+        { property: 'alt', description: 'Text alternative of images and of items without their own (also the dialog label).', type: 'string', default: "''", required: false },
         { property: 'pixelated', description: 'Forces pixel-art rendering on or off. null = automatic.', type: 'boolean | null', default: 'null', required: false },
         { property: 'pixelThreshold', description: 'Automatic pixel art when both sides are at most this many px.', type: 'number', default: 128, required: false },
         { property: 'minZoom', description: 'Smallest zoom: 1 = the image fitted to the screen, below 1 it can be zoomed out further (it stays centred).', type: 'number', default: 0.1, required: false },
@@ -51,7 +52,8 @@
 
             <DocsArticleSection id="basic-usage" title="Basic Usage">
                 <template #description>
-                    Control it with <b>v-model:open</b> and pass the <b>images</b>.
+                    Control it with <b>v-model:open</b> and pass the <b>images</b>, or <b>items</b> for captions, an alt text of each
+                    and videos (<b>kind: 'video'</b>; the picture tools are hidden then).
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Basic Template" description="Open a gallery, or click a thumbnail to start there.">{{ basicExample }}</DocsCodeExample>
                 <div class="flex flex-wrap items-center gap-2">

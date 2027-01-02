@@ -616,7 +616,9 @@
     "ui": {
         "collapse": {
             "expand": "Expand",
-            "collapse": "Collapse"
+            "collapse": "Collapse",
+            "more": "Show more",
+            "less": "Show less"
         },
         "tabs": {
             "close": "Close {name}",
@@ -964,7 +966,13 @@
             "position": "{n} / {total}",
             "show": "Show no. {n}",
             "thumbnails": "Thumbnails",
-            "empty": "No pictures or videos."
+            "empty": "No pictures or videos.",
+            "pause": "Pause turning",
+            "resume": "Turn by itself",
+            "more": "Show {n} more",
+            "play": "Play",
+            "enlarge": "Enlarge",
+            "embedBlocked": "This page can not be shown here: its site is not on the list of allowed ones."
         },
         "imageCrop": {
             "title": "Crop the image",
@@ -979,6 +987,13 @@
             "noImage": "No image is chosen.",
             "loadFailed": "The image can't be loaded. If its server does not allow access (CORS), upload it from your device.",
             "cropFailed": "The crop can't be saved. If the image's server does not allow access (CORS), upload it from your device."
+        },
+        "steps": {
+            "label": "Steps",
+            "progress": "Step {step} of {count}: {title}",
+            "back": "Back",
+            "next": "Next",
+            "finish": "Finish"
         },
         "activity": {
             "label": "Activity calendar",

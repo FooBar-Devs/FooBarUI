@@ -48,7 +48,7 @@ app/
 │  ├─ inputs/               form controls (Text, Number, Dropdown, CheckBox, Color…)
 │  │  └─ helpers/           building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
 │  ├─ text/                 inline text elements (Mark, Line, Ping)
-│  ├─ motion/               animated showing and swapping of content (Collapse, Swap)
+│  ├─ motion/               animated showing and swapping of content (Collapse, Accordion, Swap, SwapText, Steps)
 │  ├─ data/                 values, progress and time (ProgressBar, ProgressCircle, Countdown, ActivityGrid)
 │  ├─ containers/           layout containers (Block, ResizableDiv, BGEffect, ImagePreview)
 │  └─ docs/                 documentation site (shell, article, components)

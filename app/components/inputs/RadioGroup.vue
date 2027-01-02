@@ -1,4 +1,4 @@
-<!-- @version 1.4.0 (InputsRadioGroup, see utils/componentVersions.ts) -->
+<!-- @version 1.4.1 (InputsRadioGroup, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // One choice out of several: a labelled radio group with vee-validate integration. Built like InputsCheckBox
     // (same base props, sizes, states, label and messages); native radios, so arrow keys and screen readers work as usual.
@@ -278,12 +278,10 @@
         </div>
 
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
-        <Transition name="fade" mode="out-in" appear class="mt-1">
-            <InputsHelpersMessages v-if="hint || errorMessage" :input-id="name" :slim="slim" :hint="hint"
-                :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :error-position="errorPosition" :error-style="errorStyle">
-                <template v-if="$slots.below" #hint> <slot name="below"/> </template>
-            </InputsHelpersMessages>
-        </Transition>
+        <InputsHelpersMessages class="mt-1" :input-id="name" :slim="slim" :hint="hint"
+            :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+            <template v-if="$slots.below" #hint> <slot name="below"/> </template>
+        </InputsHelpersMessages>
 
     </div>
 </template>

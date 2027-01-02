@@ -1,4 +1,4 @@
-<!-- @version 2.4.5 (AppVersionHistoryDialog, see utils/componentVersions.ts) -->
+<!-- @version 2.4.7 (AppVersionHistoryDialog, see utils/componentVersions.ts) -->
 <script lang="ts">
     // icon and colour per change type (module-level: built once). Accent tokens go light/dark like everywhere else: a
     // theme writes only the current mode's accents, so the other mode's variable is stale and would not follow the theme
@@ -34,7 +34,6 @@
     const panelRef = useTemplateRef<HTMLElement>('panel');
     const closeRef = useTemplateRef<ComponentPublicInstance>('closeButton');
     const timelineRef = useTemplateRef<HTMLElement>('timeline');
-    const contentRef = useTemplateRef<HTMLElement>('content');
 
     const query = ref('');
     const selectedVersion = ref('');    // '' = the newest version found
@@ -300,9 +299,6 @@
     watch(() => active.value?.version, () => showActive('smooth'), { flush: 'post' });
     watch([results, isVertical, isCollapsed], () => showActive('auto'), { flush: 'post' });
 
-    // another version or tab starts at its top
-    watch([() => active.value?.version, activeTab], () => { contentRef.value?.scrollTo({ top: 0 }); }, { flush: 'post' });
-
     // focus in / back, Escape and the Tab trap (focus starts on the close button)
     useDialog(panelRef, visible, close, { initialFocus: () => closeRef.value?.$el as HTMLElement | undefined });
 </script>
@@ -343,11 +339,9 @@
                                 v-tip="$t(isCollapsed ? 'versionHistory.showTimeline' : 'versionHistory.hideTimeline')"/>
 
                             <!-- TIMELINE: horizontal, from lg vertical. It slides shut (height, from lg width); closed, nothing in it takes the focus -->
-                            <div id="version-history-timeline" :inert="isCollapsed"
-                                class="grid grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] shrink-0 min-h-0 overflow-clip
-                                    transition-[width,grid-template-rows,visibility] duration-500 ease-out motion-reduce:transition-none"
-                                :class="isCollapsed ? 'invisible max-lg:grid-rows-[0fr] lg:w-0' : 'max-lg:grid-rows-[1fr] lg:w-64'">
-                                <div class="flex flex-col min-h-0 overflow-hidden lg:w-64 lg:justify-self-end border-UI-bg-dark/15 dark:border-UI-bg-light/15 max-lg:border-b lg:border-r">
+                            <MotionCollapse id="version-history-timeline" :expanded="!isCollapsed" :horizontal="isVertical" effect="slide" :duration="500" render="always"
+                                class="shrink-0 min-h-0" content-class="h-full">
+                                <div class="flex flex-col h-full min-h-0 overflow-hidden lg:w-64 border-UI-bg-dark/15 dark:border-UI-bg-light/15 max-lg:border-b lg:border-r">
 
                                     <!-- opens and closes the earlier versions of all releases (a search shows all it finds) -->
                                     <div class="flex items-center lg:justify-between gap-2 shrink-0 h-7 max-lg:h-11 pl-6 pr-4">
@@ -459,7 +453,7 @@
                                         </TransitionGroup>
                                     </nav>
                                 </div>
-                            </div>
+                            </MotionCollapse>
 
                             <!-- THE PICKED VERSION -->
                             <section :aria-labelledby="`version-${active.version}`" class="@container flex flex-col grow min-w-0 min-h-0">
@@ -485,54 +479,56 @@
                                     </template>
                                 </div>
 
-                                <div ref="content" class="flex flex-col grow min-h-0 gap-5 px-4 sm:px-6 pt-4 pb-6 overflow-y-auto">
+                                <div class="grow min-h-0 px-4 sm:px-6 pt-4 pb-6 overflow-y-auto">
+                                    <MotionSwap :swap-key="`${active.version}|${activeTab}`" :duration="200" focus="never" to-top class="scroll-mt-4" content-class="flex flex-col gap-5">
 
-                                    <!-- its commit (the Commits tab lists it itself) -->
-                                    <p v-if="active.commit?.message && activeTab !== 'commits'" class="flex items-start gap-1.5 text-xs wrap-anywhere">
-                                        <Icon name="tabler:git-commit" aria-hidden="true" class="shrink-0 text-base opacity-60"/>
-                                        <span class="opacity-80">{{ active.commit.message }}</span>
-                                    </p>
-                                    <p v-else-if="!active.changes.length && !active.commits.length" class="text-xs opacity-60">{{ $t('versionHistory.noNotes') }}</p>
+                                        <!-- its commit (the Commits tab lists it itself) -->
+                                        <p v-if="active.commit?.message && activeTab !== 'commits'" class="flex items-start gap-1.5 text-xs wrap-anywhere">
+                                            <Icon name="tabler:git-commit" aria-hidden="true" class="shrink-0 text-base opacity-60"/>
+                                            <span class="opacity-80">{{ active.commit.message }}</span>
+                                        </p>
+                                        <p v-else-if="!active.changes.length && !active.commits.length" class="text-xs opacity-60">{{ $t('versionHistory.noNotes') }}</p>
 
-                                    <!-- COMMITS: each with its version, day, short hash and subject (newest first) -->
-                                    <ol v-if="activeTab === 'commits'" class="flex flex-col text-xs">
-                                        <li v-for="commit in [...active.commits].reverse()" :key="commit.hash"
-                                            class="flex flex-wrap sm:flex-nowrap items-baseline gap-x-3 gap-y-1 py-2 not-last:border-b border-UI-bg-dark/10 dark:border-UI-bg-light/10">
-                                            <span v-if="commit.version" class="shrink-0 w-14 font-bold tabular-nums">{{ commit.version }}</span>
-                                            <time :datetime="commit.date" class="shrink-0 w-22 opacity-60 tabular-nums whitespace-nowrap">{{ commitDate(commit) }}</time>
-                                            <code class="shrink-0 font-mono opacity-60">{{ commit.hash }}</code>
-                                            <!-- long subjects (squashed commits) stop at three lines; the tooltip has the whole text -->
-                                            <span class="w-full sm:w-auto min-w-0 opacity-80 wrap-anywhere line-clamp-3" v-tip="(commit.message?.length ?? 0) > 200 ? commit.message : ''">{{ commit.message }}</span>
-                                        </li>
-                                    </ol>
+                                        <!-- COMMITS: each with its version, day, short hash and subject (newest first) -->
+                                        <ol v-if="activeTab === 'commits'" class="flex flex-col text-xs">
+                                            <li v-for="commit in [...active.commits].reverse()" :key="commit.hash"
+                                                class="flex flex-wrap sm:flex-nowrap items-baseline gap-x-3 gap-y-1 py-2 not-last:border-b border-UI-bg-dark/10 dark:border-UI-bg-light/10">
+                                                <span v-if="commit.version" class="shrink-0 w-14 font-bold tabular-nums">{{ commit.version }}</span>
+                                                <time :datetime="commit.date" class="shrink-0 w-22 opacity-60 tabular-nums whitespace-nowrap">{{ commitDate(commit) }}</time>
+                                                <code class="shrink-0 font-mono opacity-60">{{ commit.hash }}</code>
+                                                <!-- long subjects (squashed commits) stop at three lines; the tooltip has the whole text -->
+                                                <span class="w-full sm:w-auto min-w-0 opacity-80 wrap-anywhere line-clamp-3" v-tip="(commit.message?.length ?? 0) > 200 ? commit.message : ''">{{ commit.message }}</span>
+                                            </li>
+                                        </ol>
 
-                                    <!-- CHANGES by type -->
-                                    <template v-else>
-                                        <div v-for="group in groups" :key="group.type" class="flex flex-col">
-                                            <h4 class="flex items-center gap-1.5 text-xs font-semibold" :class="CHANGE_STYLE[group.type].color">
-                                                <Icon :name="CHANGE_STYLE[group.type].icon" aria-hidden="true" class="text-base"/>
-                                                {{ $t(`versionHistory.groups.${group.type}`) }}
-                                            </h4>
-                                            <ul class="flex flex-col text-xs overflow-clip">
-                                                <li v-for="(change, index) in group.changes" :key="change.key" class="relative pt-1.5 pl-6 wrap-anywhere">
-                                                    <!-- the line from the icon of the heading: a bend to the first row of every change (lh: follows the text size).
-                                                         The last change draws the whole line, the others only their bend (as tall as its radius): the line starts far above and the list cuts it off at its top,
-                                                         so there are no joints between the changes -->
-                                                    <span class="absolute left-[calc(0.5rem-1px)] w-3 border-l-2 border-b-2 rounded-bl-lg pointer-events-none" aria-hidden="true"
-                                                        :class="[CHANGE_STYLE[group.type].color, CHANGE_LINE, index < group.changes.length - 1
-                                                            ? 'top-[calc(0.375rem+0.5lh+1px-0.5rem)] h-2'
-                                                            : 'top-[calc(0.375rem+0.5lh+1px-500rem)] h-[500rem]']"/>
-                                                    <Icon v-if="change.dev" name="tabler:code" :aria-label="$t('versionHistory.devOnly')" v-tip="$t('versionHistory.devOnly')"
-                                                        class="mr-1 align-text-bottom text-sm text-UI-primary-light dark:text-UI-primary-dark"/>
-                                                    <span v-if="change.component" class="mr-1.5 px-1 py-0.5 rounded-sm text-2xs font-semibold whitespace-nowrap
-                                                        bg-UI-bg-dark/10 dark:bg-UI-bg-light/10">{{ change.component }}</span>
-                                                    <span class="opacity-80">{{ change.text }}</span>
-                                                    <!-- the earlier version it came with -->
-                                                    <span v-if="change.version" class="ml-1.5 text-2xs tabular-nums whitespace-nowrap opacity-50">{{ change.version }}</span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </template>
+                                        <!-- CHANGES by type -->
+                                        <template v-else>
+                                            <div v-for="group in groups" :key="group.type" class="flex flex-col">
+                                                <h4 class="flex items-center gap-1.5 text-xs font-semibold" :class="CHANGE_STYLE[group.type].color">
+                                                    <Icon :name="CHANGE_STYLE[group.type].icon" aria-hidden="true" class="text-base"/>
+                                                    {{ $t(`versionHistory.groups.${group.type}`) }}
+                                                </h4>
+                                                <ul class="flex flex-col text-xs overflow-clip">
+                                                    <li v-for="(change, index) in group.changes" :key="change.key" class="relative pt-1.5 pl-6 wrap-anywhere">
+                                                        <!-- the line from the icon of the heading: a bend to the first row of every change (lh: follows the text size).
+                                                             The last change draws the whole line, the others only their bend (as tall as its radius): the line starts far above and the list cuts it off at its top,
+                                                             so there are no joints between the changes -->
+                                                        <span class="absolute left-[calc(0.5rem-1px)] w-3 border-l-2 border-b-2 rounded-bl-lg pointer-events-none" aria-hidden="true"
+                                                            :class="[CHANGE_STYLE[group.type].color, CHANGE_LINE, index < group.changes.length - 1
+                                                                ? 'top-[calc(0.375rem+0.5lh+1px-0.5rem)] h-2'
+                                                                : 'top-[calc(0.375rem+0.5lh+1px-500rem)] h-[500rem]']"/>
+                                                        <Icon v-if="change.dev" name="tabler:code" :aria-label="$t('versionHistory.devOnly')" v-tip="$t('versionHistory.devOnly')"
+                                                            class="mr-1 align-text-bottom text-sm text-UI-primary-light dark:text-UI-primary-dark"/>
+                                                        <span v-if="change.component" class="mr-1.5 px-1 py-0.5 rounded-sm text-2xs font-semibold whitespace-nowrap
+                                                            bg-UI-bg-dark/10 dark:bg-UI-bg-light/10">{{ change.component }}</span>
+                                                        <span class="opacity-80">{{ change.text }}</span>
+                                                        <!-- the earlier version it came with -->
+                                                        <span v-if="change.version" class="ml-1.5 text-2xs tabular-nums whitespace-nowrap opacity-50">{{ change.version }}</span>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </template>
+                                    </MotionSwap>
                                 </div>
                             </section>
                         </div>

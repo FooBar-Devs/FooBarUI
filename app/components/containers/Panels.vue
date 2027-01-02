@@ -1,4 +1,4 @@
-<!-- @version 1.2.1 (ContainersPanels, see utils/componentVersions.ts) -->
+<!-- @version 1.3.0 (ContainersPanels, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
     import { getTabDrag } from '../buttons/Tabs.vue';

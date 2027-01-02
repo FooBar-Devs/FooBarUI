@@ -1,4 +1,4 @@
-<!-- @version 0.1.0 (AppImageCropDialog, work in progress, see utils/componentVersions.ts) -->
+<!-- @version 0.1.1 (AppImageCropDialog, work in progress, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { PropType } from 'vue';
 
@@ -235,7 +235,7 @@
                     <p v-else-if="!error" role="status" class="absolute inset-0 flex-center text-xs opacity-70">{{ $t('ui.imageCrop.loading') }}</p>
                 </div>
                 <p :id="`${fieldId}-hint`" class="text-xs opacity-70 shrink-0">{{ $t('ui.imageCrop.hint') }}</p>
-                <p v-if="error" role="alert" class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
+                <InputsHelpersErrorMessage role="alert" aria-live="assertive" slim error-position="left" class="shrink-0" :error-message="error"/>
 
                 <!-- ZOOM AND TURN -->
                 <div class="image-crop-tools flex items-center gap-4 shrink-0">

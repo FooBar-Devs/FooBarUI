@@ -61,8 +61,8 @@
     };
     watch(() => route.path, openActiveSection, { immediate: true });
 
-    // keeps the current page visible in the list: scrolls only the list (not the page), after a section that just
-    // opened has finished its height transition (300 ms)
+    // keeps the current page visible in the list: scrolls only the list (not the page), also once a section that opens
+    // for it has finished
     const list = useTemplateRef<HTMLElement>('list');
     const revealActive = () => {
         const nav = list.value;
@@ -71,8 +71,18 @@
         const navBox = nav.getBoundingClientRect(), box = active.getBoundingClientRect();
         if (box.top < navBox.top || box.bottom > navBox.bottom) nav.scrollTop += box.top - navBox.top - nav.clientHeight / 3;
     };
-    watch(() => route.path, () => setTimeout(revealActive, 350));
-    onMounted(() => setTimeout(revealActive, 350));
+    let revealing = false; // the page has just changed
+    const revealSoon = () => {
+        revealing = true;
+        setTimeout(() => { revealActive(); setTimeout(() => { revealing = false; }, 500); }, 50);
+    };
+    const revealOpened = (section: DocsNavSection) => { if (revealing && hasActive(section)) revealActive(); };
+    watch(() => route.path, revealSoon);
+    onMounted(revealSoon);
+
+    // the sidebar and the drawer can both be mounted, so each has its own ids
+    const idPrefix = useId();
+    const listId = (section: DocsNavSection) => `${idPrefix}-${docsSections.findIndex((other) => other.title === section.title)}`;
 </script>
 
 <template>
@@ -132,7 +142,7 @@
                             :class="isSectionPage(section) ? '' : 'opacity-75'">{{ section.title }}</span>
                         <span class="text-2xs tabular-nums opacity-50">{{ section.items.length }}</span>
                     </NuxtLink>
-                    <button type="button" :aria-expanded="isOpen(section)" :disabled="filtering"
+                    <button type="button" :aria-expanded="isOpen(section)" :aria-controls="listId(section)" :disabled="filtering"
                         :aria-label="`${isOpen(section) ? 'Collapse' : 'Expand'} ${section.title}`"
                         v-tip="`${isOpen(section) ? 'Collapse' : 'Expand'} ${section.title}`"
                         class="flex-center shrink-0 size-7 rounded-md cursor-pointer transition-300 outline-none
@@ -144,10 +154,9 @@
                     </button>
                 </div>
 
-                <!-- pages: grid rows animate the height open / closed -->
-                <div class="grid transition-[grid-template-rows] duration-300"
-                    :class="isOpen(section) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'" :inert="!isOpen(section)">
-                    <ul class="min-h-0 overflow-hidden flex flex-col gap-0.5" :class="section.title ? 'ml-3.5 pl-2 border-l border-UI-bg-dark/10 dark:border-UI-bg-light/10 my-0.5' : 'mb-1'">
+                <!-- pages -->
+                <MotionCollapse :id="listId(section)" :expanded="isOpen(section)" effect="none" @opened="revealOpened(section)">
+                    <ul class="flex flex-col gap-0.5" :class="section.title ? 'ml-3.5 pl-2 border-l border-UI-bg-dark/10 dark:border-UI-bg-light/10 my-0.5' : 'mb-1'">
                         <li v-for="item in section.items" :key="item.title">
                             <NuxtLink v-if="item.path" :to="item.path" :aria-current="item.path === route.path ? 'page' : undefined"
                                 class="relative flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-300 outline-none
@@ -170,7 +179,7 @@
                             </NuxtLink>
                         </li>
                     </ul>
-                </div>
+                </MotionCollapse>
             </div>
 
             <p v-if="!sections.length" class="px-2 py-4 text-sm text-center opacity-60">No pages match “{{ query }}”.</p>

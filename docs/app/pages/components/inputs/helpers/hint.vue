@@ -9,6 +9,7 @@
         { property: 'hintAbsolute', description: 'Overlays below the input (fades) instead of pushing the layout, like errorAbsolute. Inputs: hintAbsolute, or messagesAbsolute for hint + error.', type: 'boolean', default: false, required: false },
         { property: 'position', description: 'Side of the text. In InputsHelpersMessages it is always the side opposite the error.', type: '"left" | "right"', default: '"left"', required: false },
         { property: 'slim', description: 'Spacing for the compact input variant.', type: 'boolean', default: false, required: false },
+        { property: 'appear', description: 'Opens with the animation when it is mounted with a hint.', type: 'boolean', default: false, required: false },
     ];
 
     const documentedSlots = [
